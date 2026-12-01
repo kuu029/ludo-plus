@@ -7,7 +7,11 @@
 <meta name="description" content="サイコロと、かけひきのボードゲーム。1人でも、友達とオンラインでも遊べます。">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22%3E%3Crect width=%2220%22 height=%2220%22 rx=%225%22 fill=%22%231f3a68%22/%3E%3Crect x=%223%22 y=%223%22 width=%226%22 height=%226%22 rx=%222%22 fill=%22%230072B2%22/%3E%3Crect x=%2211%22 y=%223%22 width=%226%22 height=%226%22 rx=%222%22 fill=%22%23E3B505%22/%3E%3Crect x=%223%22 y=%2211%22 width=%226%22 height=%226%22 rx=%222%22 fill=%22%23D55E00%22/%3E%3Crect x=%2211%22 y=%2211%22 width=%226%22 height=%226%22 rx=%222%22 fill=%22%23009E73%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#14233f">
+<meta name="apple-mobile-web-app-title" content="ルドー・プラス">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{
   --bg:#e8ecf3;--panel:#ffffff;--ink:#1d2433;--sub:#5b6577;--line:#d3d9e4;--accent:#1f3a68;--accent-ink:#fff;
@@ -80,6 +84,43 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;alig
 .dieBtn{flex:1;min-height:56px;border:2px solid var(--accent);border-radius:var(--r);background:var(--panel);font-weight:800;font-size:22px}
 .dieBtn.sel{background:var(--accent);color:var(--accent-ink)}
 .dieBtn.sel small{color:var(--accent-ink)}
+body.plaincfg #setup .fld:has(#stages),body.plaincfg #setup .chk:not(:has(#xAuto)){display:none}
+#netGame.lock{opacity:.6;pointer-events:none}
+#net .seg input{width:auto;min-height:0;padding:0}
+/* home: a board on a lit table, four heroes around the die */
+#home{background:radial-gradient(ellipse 90% 55% at 50% 40%,#3a63ad 0,#1d3567 45%,#0a1428 100%)}
+#hbg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#hbg .ray{position:absolute;left:50%;top:40%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;opacity:.1;background:repeating-conic-gradient(#ffe9a3 0 7deg,transparent 7deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 55%);mask:radial-gradient(circle,#000 8%,transparent 55%);animation:hspin 120s linear infinite;will-change:transform}
+#hbg svg{position:absolute;left:var(--x);bottom:-60px;width:var(--s);height:var(--s);opacity:0;animation:hrise var(--d) linear var(--w) infinite;will-change:transform,opacity}
+@keyframes hspin{to{transform:rotate(360deg)}}
+@keyframes hrise{0%{transform:none;opacity:0}12%{opacity:.5}80%{opacity:.35}100%{transform:translateY(-112vh) rotate(var(--r));opacity:0}}
+#home .title h2{filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))}
+#home .title h2 i{--t:min(22vw,12.5vh,120px);position:relative;border-radius:24%;box-shadow:0 .075em 0 var(--dk),0 .1em .06em rgba(0,0,0,.45),inset 0 .03em 0 rgba(255,255,255,.55),inset 0 -.04em .06em rgba(0,0,0,.22);text-shadow:0 .035em 0 rgba(0,0,0,.28)}
+#home .title h2 i::before{content:"";position:absolute;inset:5% 7% 52%;border-radius:22% 22% 46% 46%;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.02));pointer-events:none}
+#home .title h2 i::after{content:"";position:absolute;inset:7%;border:.018em solid rgba(255,255,255,.35);border-radius:20%;pointer-events:none}
+#home .title .r1 i:nth-child(1),#home .title .r2 i:nth-child(3){--dk:#8a3a00}#home .title .r1 i:nth-child(2){--dk:#00406b}#home .title .r1 i:nth-child(3){--dk:#946f00}#home .title .r2 i:nth-child(1){--dk:#005c42}#home .title .r2 i:nth-child(2){--dk:#b9a56c;text-shadow:none}
+#home .title .r2 i:nth-child(3){background:linear-gradient(135deg,#ffd75e,#e39a12);color:#4a2c00;--dk:#8f5a00}
+#hscene{position:relative;height:min(27vh,245px);width:min(560px,100%);margin:0 auto}
+#hscene>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#hscene .hero{animation:hbob 2.6s ease-in-out infinite;animation-delay:var(--w)}
+#hscene .die{animation:hbob 3.4s ease-in-out infinite}
+@keyframes hbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#home .title p{margin:min(1.6vh,14px) 0}
+#home .title nav{width:min(400px,100%);gap:10px}
+#home .primary{background:linear-gradient(#ffe08a,#f3b93c 55%,#e09a1c);border:0;color:#3a2400;box-shadow:0 5px 0 #9a6206,0 10px 22px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.6);text-shadow:0 1px 0 rgba(255,255,255,.4);min-height:58px}
+#home nav #rowResume[hidden]+.primary{background:linear-gradient(#ffe08a,#f3b93c 55%,#e09a1c)}
+@media (pointer:coarse){#hbg .ray{inset:0;width:auto;height:auto;margin:0;left:0;top:0;animation:none;will-change:auto;-webkit-mask:radial-gradient(circle at 50% 40%,#000 8%,transparent 75%);mask:radial-gradient(circle at 50% 40%,#000 8%,transparent 75%);background:repeating-conic-gradient(at 50% 40%,#ffe9a3 0 7deg,transparent 7deg 22.5deg)}}
+#home .primary:active{transform:translateY(4px);box-shadow:0 1px 0 #9a6206,inset 0 2px 0 rgba(255,255,255,.5)}
+#home .title #rowResume:not([hidden])+.primary{background:linear-gradient(#37598f,#233f70);color:#fff;border:2px solid #f0c05a;text-shadow:none;box-shadow:0 5px 0 #101f3d,inset 0 1px 0 rgba(255,255,255,.25)}
+#home .title nav .ghost{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);border-radius:14px}
+#home .title .duo .ghost{min-height:62px;display:grid;grid-template-columns:34px 1fr;column-gap:8px;align-items:center;text-align:left;padding:6px 10px;font-size:14px;line-height:1.25}
+#home .title .duo .ghost[hidden],#home .title .duo:not(:has(>:not([hidden]))){display:none}
+#home .title .duo svg{grid-row:1/3;width:34px;height:34px}#home .title .duo span{align-self:end}#home .title .duo small{align-self:start;display:block;font-weight:500;font-size:10.5px;opacity:.8;min-width:0}
+@media (hover:hover){#home nav .ghost:hover{background:rgba(255,255,255,.18)}#home .primary:hover{filter:brightness(1.06)}}
+@media (max-height:700px){#hscene{height:20vh}#home .title h2 i{--t:min(20vw,10.5vh)}#home .title nav{gap:8px}#home .primary{min-height:50px}#home .title .duo .ghost{min-height:52px}#home .title .sub .ghost{min-height:44px}#home .title p{margin:4px 0 8px}}
+@media (max-height:520px){#hscene{display:none}#home .title h2 i{--t:min(13vw,20vh)}#home .title p{margin:6px 0}#home .title .duo .ghost{min-height:46px}#home .primary{min-height:46px}}
+@media (prefers-reduced-motion:reduce){#hbg .ray,#hscene *{animation:none!important}#hbg svg{display:none}}
+#bPlain small{display:block;font-weight:500;font-size:11px;opacity:.8}#bPlain.sure{background:#8c2f1c;border-color:#ff9d8a}
 #net input{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;font:700 18px system-ui;box-sizing:border-box}
 #net .netjoin{display:flex;gap:8px}#net .netjoin button{flex:0 0 96px;min-height:48px}
 #netCode,#netShow{letter-spacing:.18em;text-transform:uppercase}
@@ -517,13 +558,18 @@ dialog li{margin:2px 0}
 <div id="amb" aria-hidden="true"></div>
 <div id="happen" aria-hidden="true" hidden></div>
 <div id="home" class="overlay">
+  <div id="hbg" aria-hidden="true"></div>
   <div class="title">
     <h2 aria-label="ルドー・プラス"><span class="r1" aria-hidden="true"><i>ル</i><i>ド</i><i>ー</i></span><span class="r2" aria-hidden="true"><i>プ</i><i>ラ</i><i>ス</i></span></h2>
+    <div id="hscene" aria-hidden="true"></div>
     <p>サイコロと、かけひきのボードゲーム</p>
     <nav>
       <div id="rowResume" hidden><button class="primary" id="bResume">つづきから</button></div>
       <button class="primary" id="bPlay">ゲームを始める</button>
-      <button class="ghost" id="bOnline">オンラインで遊ぶ</button>
+      <div class="sub duo">
+      <button class="ghost" id="bPlain" title="追加ルールなしのルドーを、すぐに始める"><span>ふつうのルドー</span><small>追加ルールなし</small></button>
+      <button class="ghost" id="bOnline"><span>オンライン</span><small>友達と合言葉で</small></button>
+      </div>
       <div class="sub"><button class="ghost" id="bHomeRules">ルール</button><button class="ghost" id="bHomeTheme">明るさ</button><button class="ghost" id="bHomeSound">音</button></div>
     </nav>
   </div>
@@ -532,6 +578,7 @@ dialog li{margin:2px 0}
 <div id="setup" class="overlay" hidden>
   <div class="sheet">
     <h2>ゲームの準備</h2>
+    <div class="fld"><span>ゲーム</span><div class="seg"><label><input type="radio" name="game" value="plus" checked>ルドー・プラス</label><label><input type="radio" name="game" value="plain">ふつうのルドー</label></div></div>
     <div class="fld"><span>ステージ</span><div id="stages" role="radiogroup" aria-label="ステージ"></div></div>
     <div class="fld"><span>人数</span>
       <div class="steps">
@@ -587,6 +634,7 @@ dialog li{margin:2px 0}
     <div id="netLobby" hidden>
       <h2>部屋</h2>
       <div class="fld"><span>合言葉</span><div class="netjoin"><output id="netShow"></output><button class="ghost" id="bNetCopy">コピー</button></div></div>
+      <div class="fld"><span>ゲーム</span><div class="seg" id="netGame"><label><input type="radio" name="netgame" value="plus" checked>ルドー・プラス</label><label><input type="radio" name="netgame" value="plain">ふつうのルドー</label></div></div>
       <div class="fld"><span>席</span><div id="netSeats"></div></div>
       <div class="fld"><span>ルール</span><div id="netCfgTxt"></div><button class="tb" id="bNetCfg">ルールを変える</button></div>
       <div class="row"><button class="ghost" id="bNetLeave">部屋を出る</button><button class="primary" id="bNetStart">はじめる</button></div>
@@ -621,6 +669,7 @@ dialog li{margin:2px 0}
     <li>★マスと開始マスは安全。そこでは取られません。</li>
     <li>ゴールにはぴったりの目が必要。先に規定数のコマをゴールさせた人から順位が決まり、全員がゴールするまで続きます。ゴールした人の残りのコマは盤から外れます。</li>
   </ul>
+  <p>ホームの「ふつうのルドー」は、この「基本」だけで遊びます（4コマ、CPU 3人）。友達と遊ぶときは、「ゲームの準備」かオンラインの部屋で「ふつうのルドー」を選びます。救済として、盤上に自分のコマがないとき、2回続けて出陣できなければ、次はどの目でも出陣できます。</p>
   <h3>特殊マス</h3>
   <ul>
     <li>+3・−3・カードは全ステージ共通です。色つきの丸は、ステージごとの仕掛けです。</li>
@@ -2238,7 +2287,7 @@ async function stageFx(g){
   try{await anim(g,2200,()=>{});el.classList.add('out');if(!RM)await anim(g,240,()=>{});}finally{if(g===gen){el.hidden=true;el.innerHTML='';el.className='';ff=false;}}
 }
 async function introDie(g){
-  await stageFx(g);await unpaused(g);if(g!==gen)return;
+  if(!S.settings.plain)await stageFx(g);await unpaused(g);if(g!==gen)return;
   const on=[0,1,2,3].filter(i=>S.settings.seats[i]!=='none'),faces=on.length===2?[on[0],on[1],on[0],on[1]]:[0,1,2,3].map(i=>on.includes(i)?i:-1),blank=faces.indexOf(-1);
   const rolls=[];if(blank>=0&&Math.random()<.25)rolls.push(blank); // three players: the star face means roll again
   const hits=[0,1,2,3].filter(i=>faces[i]===S.turn);rolls.push(hits[Math.random()*hits.length|0]);
@@ -2271,10 +2320,17 @@ function enter(state,undo,intro){
 }
 function start(settings){
   for(const k of['bounty','events'])if(settings[k]===undefined)settings[k]=true;
-  prefs.last=settings;saveP();$('log').innerHTML='';$('hint').textContent='';
+  if(!settings.plain)prefs.last=settings;saveP();$('log').innerHTML='';$('hint').textContent='';
   const seed=qs.has('seed')?+qs.get('seed'):((Date.now()^(Math.random()*4294967296))>>>0);
   enter(L.newGame(settings,seed),null,true);addLog('対局開始');
 }
+const PLAIN={plain:true,stage:'meadow',tiles:false,cards:false,blocks:false,roles:null,power:false,bounty:false,events:false};
+/* the traditional game in one press: you against three computers, nothing added; the saved setup stays as it is */
+function startPlain(){
+  snd.init();const p=prefs.last;
+  start(Object.assign({seats:['human','cpu','cpu','cpu'],teams:null,level:p?p.level:1,len:'full'},PLAIN));
+}
+function plainFace(sure){const b=$('bPlain');b.classList.toggle('sure',sure);b.querySelector('span').textContent=sure?'もう一度押す':'ふつうのルドー';b.querySelector('small').textContent=sure?'いまの対局は消えます':'追加ルールなし';}
 /* choose roles (one screen per human), then start */
 let pickSt=null;
 function launch(settings){
@@ -2446,7 +2502,7 @@ function openInfo(){
       <p>${R?`${R.i} ${R.n}　気合 ${S.power[s]}/${L.cost(S,s)}<br>スキル「${R.s}」：${R.d}<br>常時：${R.p}<br>`:''}ゴール ${L.goals(S,s)}/${L.need(S)}${S.settings.cards?`　手札 ${S.hands[s].length}枚${S.hands[s].length?S.hands[s].map(c=>'「'+CARD[c].n+'」').join(''):''}`:''}</p>
       <ul>${S.pieces.filter(p=>p.seat===s).map(p=>`<li>コマ${p.n+1}：${row(p)}</li>`).join('')}</ul></section>`;}
   const mines=Object.keys(S.mines);if(mines.length)h+=`<p>地雷：${mines.map(k=>seatName(S.mines[k])+'が1個').join('、')}</p>`;
-  h+=`<h3>マスの印</h3><p>ステージ「${STG[stg()].n}」の${gim().n}マス：${gim().t}<br>+3 進む　−3 戻る　? カード　★ 安全</p><h3>これまで</h3><ol>${[...document.querySelectorAll('#log li')].slice(0,12).map(l=>`<li>${l.textContent}</li>`).join('')}</ol>`;
+  h+=S.settings.plain?'<h3>マスの印</h3><p>★ 安全</p><h3>これまで</h3><ol>'+[...document.querySelectorAll('#log li')].slice(0,12).map(l=>`<li>${l.textContent}</li>`).join('')+'</ol>':`<h3>マスの印</h3><p>ステージ「${STG[stg()].n}」の${gim().n}マス：${gim().t}<br>+3 進む　−3 戻る　? カード　★ 安全</p><h3>これまで</h3><ol>${[...document.querySelectorAll('#log li')].slice(0,12).map(l=>`<li>${l.textContent}</li>`).join('')}</ol>`;
   $('infoBody').innerHTML=h;$('info').showModal();$('infoTitle').focus();$('info').scrollTop=0;
 }
 $('happen').onclick=()=>{ff=true;};
@@ -2454,7 +2510,10 @@ $('bInfo').onclick=openInfo;$('players').onclick=openInfo;$('log').onclick=openI
 ['home','setup','pick','net','win'].forEach(i=>{$(i).setAttribute('role','dialog');$(i).setAttribute('aria-modal','true');});
 $('home').setAttribute('aria-label','ホーム');$('setup').setAttribute('aria-label','ゲームの準備');$('pick').setAttribute('aria-labelledby','pickTitle');$('win').setAttribute('aria-labelledby','winTitle');
 $('bNew').onclick=()=>openHome();
-$('bAgain').onclick=()=>NET.on?netAgain():launch(prefs.last);
+$('bAgain').onclick=()=>NET.on?netAgain():S&&S.settings.plain?start(JSON.parse(JSON.stringify(S.settings))):launch(prefs.last);
+// one press starts it, except when that would throw away a game in progress
+$('bPlain').onclick=()=>{if(!$('rowResume').hidden&&!$('bPlain').classList.contains('sure'))return plainFace(true);plainFace(false);startPlain();};
+$('bPlain').onblur=()=>plainFace(false);
 $('bSetup').onclick=()=>openHome();
 $('bPlay').onclick=()=>{if(NET.on){netLeave();openHome();}else openSetup();};$('bBack').onclick=()=>NET.cfgMode?netCfgDone(null):openHome();
 $('bHomeRules').onclick=$('bRules').onclick;$('bHomeTheme').onclick=$('bTheme').onclick;$('bHomeSound').onclick=$('bSound').onclick;
@@ -2473,6 +2532,13 @@ function readStage(){
   else if(beforeDuel){const b=beforeDuel;beforeDuel=null;setSeats(b);}
 }
 document.querySelectorAll('input[name=stage]').forEach(r=>r.onchange=readStage);
+const plainSel=()=>document.querySelector('input[name=game]:checked').value==='plain';
+function readGame(byHand){
+  const p=plainSel();document.body.classList.toggle('plaincfg',p);
+  if(p&&duelSel()){document.querySelector('input[name=stage][value=meadow]').checked=true;readStage();}
+  if(byHand)document.querySelector(`input[name=len][value=${p?'full':'short'}]`).checked=true;
+}
+document.querySelectorAll('input[name=game]').forEach(r=>r.onchange=()=>readGame(true));
 $('pairs').innerHTML=L.PAIRS.map((p,i)=>`<label><input type="radio" name="pair" value="${i}" ${i?'':'checked'} aria-label="${teamName(0,p)} 対 ${teamName(1,p)}"><span class="pair">${[0,1].map(t=>[0,1,2,3].filter(s=>p[s]===t).map(chip).join('')).join('<em>対</em>')}</span></label>`).join('');
 function readTeam(){
   const on=document.querySelector('input[name=mode]:checked').value==='team';
@@ -2530,12 +2596,13 @@ function openSetup(){
     $('xTiles').checked=p.tiles;$('xCards').checked=p.cards;$('xBlocks').checked=p.blocks;
     $('xRoles').checked=p.roles!==null;$('xBounty').checked=p.bounty!==false;$('xEvents').checked=p.events!==false;}
   else setSeats(seatCfg);
+  document.querySelector(`input[name=game][value=${p&&p.plain?'plain':'plus'}]`).checked=true;readGame();
   $('xAuto').checked=prefs.auto;document.querySelector(`input[name=spd][value="${prefs.speed}"]`).checked=true;$('err').textContent='';
   $('win').hidden=true;$('home').hidden=true;$('pick').hidden=true;$('net').hidden=true;$('setup').hidden=false;$('app').inert=true;$('setup').scrollTop=0;$('bStart').focus({preventScroll:true});
 }
 function openHome(){
   const live=S&&S.phase!=='over';
-  $('net').hidden=true;$('bOnline').hidden=NET.on;
+  $('net').hidden=true;$('bOnline').hidden=$('bPlain').hidden=NET.on;plainFace(false);
   if(NET.on){$('rowResume').hidden=false;$('bResume').textContent=NET.phase==='play'&&live?'対局にもどる':'部屋にもどる';$('bPlay').textContent='部屋を出る';}
   else{$('rowResume').hidden=!(live||saved());$('bResume').textContent=live?'対局にもどる':'つづきから';$('bPlay').textContent=live?'新しいゲーム':'ゲームを始める';}
   $('win').hidden=true;$('setup').hidden=true;$('pick').hidden=true;$('home').hidden=false;$('app').inert=true;$($('rowResume').hidden?'bPlay':'bResume').focus();
@@ -2544,7 +2611,7 @@ $('bStart').onclick=()=>{
   const seats=seatCfg.slice();
   if(!NET.cfgMode&&seats.filter(v=>v!=='none').length<2){$('err').textContent='プレイヤーは2人以上にしてください。';return;}
   prefs.auto=$('xAuto').checked;prefs.speed=+document.querySelector('input[name=spd]:checked').value;chrome();snd.init();
-  (NET.cfgMode?netCfgDone:launch)({seats,stage:stageSel(),teams:teamCfg,level:+document.querySelector('input[name=lv]:checked').value,len:document.querySelector('input[name=len]:checked').value,tiles:$('xTiles').checked,cards:$('xCards').checked,blocks:$('xBlocks').checked,roles:$('xRoles').checked?['random','random','random','random']:null,bounty:$('xBounty').checked,events:$('xEvents').checked});
+  (NET.cfgMode?netCfgDone:launch)(Object.assign({seats,stage:stageSel(),teams:teamCfg,level:+document.querySelector('input[name=lv]:checked').value,len:document.querySelector('input[name=len]:checked').value,tiles:$('xTiles').checked,cards:$('xCards').checked,blocks:$('xBlocks').checked,roles:$('xRoles').checked?['random','random','random','random']:null,bounty:$('xBounty').checked,events:$('xEvents').checked},plainSel()?PLAIN:null));
 };
 $('bResume').onclick=()=>{
   snd.init();
@@ -2552,6 +2619,21 @@ $('bResume').onclick=()=>{
   if(S&&S.phase!=='over'){$('home').hidden=true;return;}
   const sv=saved();if(sv){$('log').innerHTML='';enter(sv.state,sv.undo);addLog('つづきから再開');}
 };
+/* Every looping decoration repaints the whole board. On phones they run at a low frame rate while waiting,
+   and hold still while pieces move or a screen covers the board, so the real motion gets the power. */
+if(matchMedia('(pointer:coarse)').matches){
+  const mine=new Set();let at=performance.now();
+  setInterval(()=>{
+    const t=performance.now(),dt=Math.min(250,t-at);at=t;if(document.hidden)return;
+    const hold=busy||!$('home').hidden||!$('setup').hidden||!$('pick').hidden||!$('net').hidden||!$('win').hidden;
+    for(const a of document.getAnimations()){
+      const el=a.effect&&a.effect.target;if(!el||a.effect.getTiming().iterations!==Infinity||!el.closest('#app,#amb')||el.id==='app')continue;
+      if(!mine.has(a)){a.pause();mine.add(a);}
+      else if(!hold)a.currentTime=(a.currentTime||0)+dt;
+    }
+    if(mine.size>200)for(const a of mine)if(a.playState==='idle')mine.delete(a);
+  },80);
+}
 /* ---------- online ---------- */
 const PROTO=1,ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>ABC[b%32]).join('');
 const RTC={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
@@ -2614,6 +2696,7 @@ function netHost(){
   snd.init();const name=netName();NET.code=rid(6);netBusy(true);netErr('部屋を作っています…',true);let up=false;const ep=++NET.epoch;
   const pcs=new Map(),c0=prefs.last&&Object.assign({},prefs.last,{stage:prefs.last.stage||'meadow',teams:prefs.last.teams||null});
   NET.cfg=okCfg(c0)?JSON.parse(JSON.stringify(c0)):{seats:['human','cpu','cpu','cpu'],stage:'meadow',teams:null,level:1,len:'short',tiles:true,cards:true,blocks:true,roles:['random','random','random','random'],bounty:true,events:true};
+  NET.plus=NET.cfg;if(prefs.netPlain)NET.cfg=Object.assign({},NET.cfg,PLAIN,{len:'full'});
   const sig=NET.sig=signal('ludoplus-'+NET.code,(k,m)=>{
     if(ep!==NET.epoch)return;
     if(k==='open'&&!up){up=true;netBusy(false);Object.assign(NET,{on:true,host:true,phase:'lobby',seat:0,kinds:['cpu','cpu','cpu','cpu'],players:[{cid:NET.cid,name:name||'部屋主',seat:0,l:null,me:true,at:0}]});
@@ -2795,7 +2878,8 @@ function drawLobby(){
   $('netSeats').innerHTML=[0,1,2,3].filter(s=>!duel||s%2===0).map(s=>{const p=NET.players.find(x=>x.seat===s),me=s===NET.seat;
     return`<div class="${p?(me?'me':''):NET.kinds[s]}" style="--sc:${COL[s]}">${chip(s)}<b>${p?p.name:NET.kinds[s]==='cpu'?'CPU':'なし'}<small>${NAMES[s]}${c.teams?'・チーム'+'AB'[c.teams[s]]:''}${p?(me?'・あなた':'')+(p.host||host&&p.me?'・部屋主':'')+((host?!p.me&&!p.l:p.off)?'・接続待ち':''):''}</small></b>${!p?`<button data-n="sit${s}" data-sit="${s}">座る</button>`:''}${!p&&host&&!duel&&!c.teams?`<button data-n="kind${s}" data-kind="${s}">${NET.kinds[s]==='cpu'?'なしにする':'CPUにする'}</button>`:''}</div>`;}).join('')
     +NET.players.filter(p=>p.seat<0).map(p=>`<div class="none" style="--sc:#888"><b>${p.name}<small>席がありません</small></b></div>`).join('');
-  $('netCfgTxt').textContent=`${STG[c.stage].n}・${c.teams?'チーム戦':'個人戦'}・${c.len==='full'?'標準':'短い'}・CPU ${['よわい','ふつう','つよい'][c.level]}`+[['tiles','特殊マス'],['cards','カード'],['roles','ロール'],['bounty','賞金首'],['events','ハプニング'],['blocks','ブロック']].filter(x=>x[0]==='roles'?c.roles===null:c[x[0]]===false).map(x=>'・'+x[1]+'なし').join('');
+  document.querySelector(`input[name=netgame][value=${c.plain?'plain':'plus'}]`).checked=true;$('netGame').classList.toggle('lock',!host);document.querySelectorAll('input[name=netgame]').forEach(r=>r.disabled=!host);
+  $('netCfgTxt').textContent=`${c.plain?'追加ルールなし':STG[c.stage].n}・${c.teams?'チーム戦':'個人戦'}・${c.len==='full'?'標準':'短い'}・CPU ${['よわい','ふつう','つよい'][c.level]}`+(c.plain?[]:[['tiles','特殊マス'],['cards','カード'],['roles','ロール'],['bounty','賞金首'],['events','ハプニング'],['blocks','ブロック']]).filter(x=>x[0]==='roles'?c.roles===null:c[x[0]]===false).map(x=>'・'+x[1]+'なし').join('');
   $('bNetCfg').hidden=!host;$('bNetStart').disabled=!host;$('bNetStart').textContent=host?'はじめる':'部屋主を待っています';
   const e=f&&document.querySelector(`#netSeats [data-n="${f}"]`);if(e)e.focus();else if(!$('net').contains(document.activeElement))(host?$('bNetStart'):$('bNetLeave')).focus();
 }
@@ -2811,6 +2895,9 @@ function showNetPick(st,picked){
   if(done)$('pickTitle').lastChild.textContent=`ほかの人を待っています（あと${n}人）`;
   else if(!$('pick').hidden&&!$('pick').contains(document.activeElement)){const b=$('pickGrid').querySelector('button:not(:disabled)');if(b)b.focus({preventScroll:true});}
 }
+/* the host switches between the two games; the extended rules are remembered for switching back */
+function netGame(p){prefs.netPlain=p;saveP();if(p){if(!NET.cfg.plain)NET.plus=NET.cfg;NET.cfg=Object.assign({},NET.cfg,PLAIN,{len:'full'});}else NET.cfg=Object.assign({},NET.plus,{seats:NET.cfg.seats});netErr('');netLobby();}
+document.querySelectorAll('input[name=netgame]').forEach(r=>r.onchange=()=>{if(NET.on&&NET.host&&NET.phase==='lobby')netGame(r.value==='plain');});
 function netPick(k){if(NET.host)hostPick(NET.seat,k);else if(NET.conn)NET.conn.send({t:'pick',r:k});}
 function netAgain(){
   if(NET.host){NET.phase='lobby';NET.players=NET.players.filter(p=>p.me||p.l);netStopGame();netLobby();netMenu();}
@@ -2821,7 +2908,7 @@ function netResume(){
   else if(NET.phase==='pick'&&pickSt){$('home').hidden=true;$('pick').hidden=false;}
   else netMenu();
 }
-function netCfgDone(c){NET.cfgMode=false;document.body.classList.remove('netcfg');$('setup').hidden=true;if(!NET.on)return openHome();if(c)NET.cfg=JSON.parse(JSON.stringify(c));netErr('');netLobby();netMenu();$('bNetCfg').focus();}
+function netCfgDone(c){NET.cfgMode=false;document.body.classList.remove('netcfg');$('setup').hidden=true;if(!NET.on)return openHome();if(c){NET.cfg=JSON.parse(JSON.stringify(c));prefs.netPlain=!!c.plain;saveP();if(!c.plain)NET.plus=NET.cfg;}netErr('');netLobby();netMenu();$('bNetCfg').focus();}
 function netEnter(t){if(NET.on){if(NET.host)netStart();}else if($('bNetHost').disabled)return;else if(t===$('netCode'))netJoin();else($('netCode').value?$('bNetJoin'):$('bNetHost')).focus();}
 function netEsc(){if(!NET.on){netReset();netErr('');}openHome();}
 $('bOnline').onclick=()=>{netErr('');netMenu();};
@@ -2832,6 +2919,22 @@ $('bNetCopy').onclick=async()=>{const web=location.protocol.startsWith('http'),t
 addEventListener('beforeunload',e=>{if(NET.on&&NET.host&&NET.players.length>1){e.preventDefault();e.returnValue='';}});
 function netBoot(){const m=/^#room=([A-Za-z0-9]{6})$/.exec(location.hash),c=m?m[1]:ses.get('room');if(c&&/^[A-Za-z0-9]{6}$/.test(c)){$('netCode').value=c.toUpperCase();netMenu();if(!m)netErr('前の部屋に戻るには「入る」を押してください。',true);}}
 $('net').setAttribute('aria-label','オンライン');
+/* home scenery: a tilted board, the die in the middle, and four roles that change every visit */
+{const face=(m,f,s)=>`<g transform="matrix(${m})"><rect width="1" height="1" rx=".12" fill="${f}" stroke="${f}" stroke-width=".07"/>${s}</g>`,pip=a=>a.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r=".1" fill="#1f3a68"/>`).join('');
+ const die=`<path d="M0-1L.866-.5V.5L0 1L-.866 .5V-.5Z" fill="#b9b6c9" stroke="#1f3a68" stroke-width=".14" stroke-linejoin="round"/>`+face('.866 .5 -.866 .5 0 -1','#fff','<path d="M.38 .16H.62V.38H.84V.62H.62V.84H.38V.62H.16V.38H.38Z" transform="rotate(45 .5 .5)" fill="#f5a800" stroke="#8a5200" stroke-width=".035" stroke-linejoin="round"/>')+face('.866 .5 0 1 -.866 -.5','#e3e6f2',pip([[.26,.26],[.74,.26],[.5,.5],[.26,.74],[.74,.74]]))+face('.866 -.5 0 1 0 0','#c3c9df',pip([[.25,.25],[.5,.5],[.75,.75]]));
+ const ks=Object.keys(ROLE).sort(()=>Math.random()-.5),hero=(s,x,y,z,k)=>`<ellipse cx="${x}" cy="${y+z*.42}" rx="${z*.46}" ry="${z*.15}" fill="#000" opacity=".4"/><g class="hero" style="--w:${-s*.65}s"><g transform="translate(${x} ${y}) scale(${z})">${PSH[k](s)}<g class="gl" fill="${s===2?'#3a2c00':'#fff'}">${glyph(s,.13)}</g></g></g>`;
+ let cells='';for(let r=0;r<15;r++)for(let c=0;c<15;c++){const v=c>5&&c<9,h=r>5&&r<9;if(!(v||h)||(v&&h))continue;
+  const col=r===7&&c>0&&c<6?COL[1]:r===7&&c>8&&c<14?COL[3]:c===7&&r>0&&r<6?COL[2]:c===7&&r>8&&r<14?COL[0]:r===13&&c===6?COL[0]:r===6&&c===1?COL[1]:r===1&&c===8?COL[2]:r===8&&c===13?COL[3]:'#fbf6e9';cells+=`<rect x="${c}" y="${r}" width="1" height="1" fill="${col}" stroke="#b9a77c" stroke-width=".05"/>`;}
+ const q=[[0,9,0],[0,0,1],[9,0,2],[9,9,3]].map(([x,y,s])=>`<rect x="${x+.15}" y="${y+.15}" width="5.7" height="5.7" rx=".7" fill="${COL[s]}"/><rect x="${x+.95}" y="${y+.95}" width="4.1" height="4.1" rx=".5" fill="#fbf6e9"/>`+[[2,2],[4,2],[2,4],[4,4]].map(p=>`<circle cx="${x+p[0]}" cy="${y+p[1]}" r=".7" fill="${COL[s]}" opacity=".25"/>`).join('')).join('');
+ // isometric: the board's corners point left, up, right and down
+ const bd=`<g transform="matrix(10.6 5 -10.6 5 220 12)"><path d="M-.7-.7H15.7V15.7H-.7Z" fill="#6b4318" stroke="#f0c05a" stroke-width=".35" stroke-linejoin="round"/><rect width="15" height="15" fill="#f1e6cb"/>${q}${cells}<path d="M6 6L9 6L7.5 7.5Z" fill="${COL[2]}"/><path d="M9 6V9L7.5 7.5Z" fill="${COL[3]}"/><path d="M9 9H6L7.5 7.5Z" fill="${COL[0]}"/><path d="M6 9V6L7.5 7.5Z" fill="${COL[1]}"/></g>`;
+ const edge='<path d="M46 90L220 173.5L394 90V102L220 186L46 102Z" fill="#4a2c0c"/>';
+ $('hscene').innerHTML=`<svg viewBox="8 -14 424 204"><ellipse cx="220" cy="158" rx="205" ry="30" fill="#000" opacity=".3"/>${edge}${bd}${hero(1,220,22,52,ks[1])}${hero(0,104,68,62,ks[0])}${hero(2,336,68,62,ks[2])}<ellipse cx="222" cy="106" rx="30" ry="9" fill="#000" opacity=".4"/><g class="die"><g transform="translate(220 76) scale(27)">${die}</g></g>${hero(3,220,141,66,ks[3])}</svg>`;
+ let h='<div class="ray"></div>';for(let i=0;i<10;i++){const s=i%4;h+=`<svg viewBox="-1.3 -1.3 2.6 2.6" style="--x:${(i*10.3+3)%98}%;--s:${18+i*7%22}px;--d:${14+i*3%11}s;--w:${-i*2.3}s;--r:${i%2?200:-220}deg"><g fill="${LITE[s]}">${glyph(s,1)}</g></svg>`;}
+ $('hbg').innerHTML=h;
+ const I=(id,s)=>$(id).insertAdjacentHTML('afterbegin',`<svg viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true">${s}</svg>`);
+ I('bPlain',`<g transform="scale(1.05)">${die}</g>`);
+ I('bOnline',[[-.62,0],[.62,2]].map(([x,s])=>`<g transform="translate(${x} .1)"><circle cy="-.45" r=".36" fill="${LITE[s]}"/><path d="M-.55 .75Q-.55-.02 0-.02T.55 .75Z" fill="${LITE[s]}"/></g>`).join('')+'<path d="M-.3-1.02Q0-1.25 .3-1.02" fill="none" stroke="#fff" stroke-width=".14" stroke-linecap="round"/>');}
 window.__ludo={NET,get state(){return S;},get busy(){return busy;},force(a){S.forced=a.slice();save();},set(st){enter(st);},refresh(){layout();refreshUI();}};
 $('roleList').innerHTML=Object.keys(ROLE).map(k=>`<li><b>${ROLE[k].i} ${ROLE[k].n}</b>：「${ROLE[k].s}」（気合${L.ROLES[k].cost}）${ROLE[k].d}。常時：${ROLE[k].p}。</li>`).join('');
 applyTheme();chrome();
