@@ -9,9 +9,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#14233f">
 <meta name="apple-mobile-web-app-title" content="ルドー・プラス">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <style>
 :root{
   --bg:#e8ecf3;--panel:#ffffff;--ink:#1d2433;--sub:#5b6577;--line:#d3d9e4;--accent:#1f3a68;--accent-ink:#fff;
@@ -243,6 +243,19 @@ body.netcfg #setup .fld:has(.steps),body.netcfg #setup .fld:has(#seats){display:
 #info h3 svg{width:11px;height:11px}
 #info p{margin:4px 0;font-size:13px}#info ul,#info ol{margin:4px 0;padding-left:1.3em;font-size:13px}
 #info h2:focus{outline:none}
+.rnb{cursor:pointer}
+.rtabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:8px 0 12px}
+.rtabs button{display:grid;justify-items:center;gap:2px;min-height:64px;padding:6px 2px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:700;font-size:12px}
+.rtabs button[aria-pressed=true]{border-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc);background:var(--panel)}
+.rtabs svg{width:32px;height:32px;padding:3px;border-radius:50%;background:#fffdf6}
+.rcard{border:3px solid var(--sc);border-radius:16px;overflow:hidden}
+.rhead{display:flex;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(135deg,var(--sc),var(--dk));color:#fff}
+.rhead svg{width:60px;height:60px;padding:6px;border-radius:50%;background:#fffdf6;flex:none}
+.rhead b{display:block;font-size:24px;line-height:1.2}.rhead span{font-size:13px}
+#info .rcard section{border:0;margin:0;padding:10px 14px}#info .rcard section+section{border-top:1px solid var(--line)}
+#info .rcard p{font-size:15px;line-height:1.6}#info .rcard h3{font-size:15px}
+.rgauge{display:flex;align-items:center;gap:5px;margin:6px 0 2px}.rgauge i{width:20px;height:10px;border-radius:5px;border:1.5px solid var(--dk)}.rgauge i.on{background:#f5b400}.rgauge b{margin-left:6px;font-size:13px}
+#info .rcard .rst{font-size:12px;color:var(--sub)}
 #info .row{position:sticky;bottom:-22px;background:var(--panel);padding:10px 0 22px;margin-bottom:-22px}
 .s2star{stroke:#3a2c00!important}
 
@@ -714,7 +727,7 @@ dialog li{margin:2px 0}
   <li>「戻す」と「1手ずつ」は使えません。メニューを開いていても対局は止まりません。</li></ul>
   <h3>キー操作</h3>
   <ul><li>対局：スペース/Enter 振る・決定　1〜4 コマ　矢印 候補（コマ・相手・出目・捨て札）の切替　Q/W/E カード　G スキル　Esc 取消</li>
-  <li>その他：Z 戻す　I 状況一覧　S 速さ　M 音　T 明るさ　R ルール　H ホーム</li>
+  <li>その他：Z 戻す　I 状況一覧　A ロールの能力（四隅の名札のタップでも。←→で切替）　S 速さ　M 音　T 明るさ　R ルール　H ホーム</li>
   <li>ホーム・準備・結果画面：↑↓ 項目の移動　←→ 値の変更　スペース 切替　Enter 決定　Esc もどる</li></ul>
   <div class="row"><button class="primary" id="bRulesClose">とじる</button></div>
 </dialog>
@@ -1453,8 +1466,8 @@ function cornerCard(s,i){
 function drawSeats(){
   for(let s=0;s<4;s++){const el=$('sd'+s);if(!el)continue;let h='';
     const r=S.roles&&S.roles[s],ink=s===2?'#3a2c00':'#fff';
-    if(r){const n=L.cost(S,s),v=S.power[s],full=v>=n,rank=S.ranks.indexOf(s),w=ROLE[r].n.length*.5+.62;
-      h+=`<path d="M-2.62-2.42H${-2.5+w}L${-2.72+w}-2.1L${-2.5+w}-1.78H-2.62Z" fill="${COL[s]}" stroke="${DARK[s]}" stroke-width=".05" stroke-linejoin="round"/><path d="M-2.62-1.78L-2.38-1.78V-1.62Z" fill="${DARK[s]}"/><text x="-2.4" y="-2.09" class="rn" fill="${ink}">${ROLE[r].n}</text>`;
+    if(r){const n=L.cost(S,s),v=S.power[s],full=v>=n,rank=S.ranks.indexOf(s),w=ROLE[r].n.length*.5+.98;
+      h+=`<g class="rnb" data-role="${s}"><rect x="-2.85" y="-2.85" width="${w+.7}" height="1.35" fill="transparent"/><path d="M-2.62-2.42H${-2.5+w}L${-2.72+w}-2.1L${-2.5+w}-1.78H-2.62Z" fill="${COL[s]}" stroke="${DARK[s]}" stroke-width=".05" stroke-linejoin="round"/><path d="M-2.62-1.78L-2.38-1.78V-1.62Z" fill="${DARK[s]}"/><text x="-2.4" y="-2.09" class="rn" fill="${ink}">${ROLE[r].n}</text><g transform="translate(${-2.9+w} -2.1)"><circle r=".18" fill="#fffdf6"/><circle cy="-.085" r=".032" fill="${DARK[s]}"/><path d="M0-.015V.1" stroke="${DARK[s]}" stroke-width=".055" stroke-linecap="round"/></g></g>`;
       if(rank>=0)h+=`<text x="2.2" y="-2.06" class="rn end" fill="${DARK[s]}">${rank+1}位</text>`;
       else for(let i=0;i<n;i++)h+=`<g transform="translate(${2.1-(n-1-i)*.37} -2.08) scale(.15)"><g style="animation-delay:${i*.09}s" class="pip" fill="${i<v?(full?'#f5b400':COL[s]):'none'}" stroke="${DARK[s]}" stroke-width="${i<v?.22:.16}" stroke-linejoin="round" opacity="${i<v?1:.4}">${PIP[r]}</g></g>`;
       // full: charged and waiting. ready: it can be used this very moment
@@ -2207,7 +2220,7 @@ function keyHelp(){
   else if(S.phase==='move')h=k('←')+k('→')+'または'+k('1')+'〜'+k('4')+'コマ '+k('Space')+'決定';
   else if(S.phase==='pickDie')h=k('←')+k('→')+'出目 '+k('Space')+'決定';
   else h=k('←')+k('→')+'または'+k('Q')+k('W')+k('E')+'カード '+k('Space')+'捨てる';
-  $('keys').innerHTML=h+'<br>'+k('Z')+'戻す '+k('S')+'速さ '+k('V')+'見返す '+k('M')+'音 '+k('T')+'明るさ '+k('I')+'状況 '+k('R')+'ルール '+k('H')+'ホーム';
+  $('keys').innerHTML=h+'<br>'+k('Z')+'戻す '+k('S')+'速さ '+k('V')+'見返す '+k('M')+'音 '+k('T')+'明るさ '+k('I')+'状況 '+(S.roles?k('A')+'能力 ':'')+k('R')+'ルール '+k('H')+'ホーム';
 }
 
 /* ---------- game flow ---------- */
@@ -2384,7 +2397,11 @@ function nearest(e,rad){
 }
 document.addEventListener('pointerdown',e=>{lastTouch=e.pointerType!=='mouse';},true);
 board.addEventListener('click',e=>{
-  snd.init();if(stepWait){stepGo=true;return;}if(busy){ff=true;return;}
+  snd.init();
+  // a name plate opens that player's role, whoever's turn it is
+  if(S&&S.roles&&S.phase!=='over'){const b=board.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*15,y=(e.clientY-b.top)/b.height*15; // by position: the plates are redrawn while effects play
+    for(let s=0;s<4;s++)if(S.roles[s]){const c=L.rotC([3,3],s+3),dx=x-c[1],dy=y-c[0];if(dx>-2.85&&dx<ROLE[S.roles[s]].n.length*.5-1.3&&dy>-2.85&&dy<-1.5)return openRole(s);}}
+  if(stepWait){stepGo=true;return;}if(busy){ff=true;return;}
   const hc=e.target.closest&&e.target.closest('.hc');
   if(hc&&!(ui.card&&ui.card.skill))return cornerCard(+hc.dataset.s,+hc.dataset.i);
   const t=nearest(e,lastTouch?.95:.62);
@@ -2444,6 +2461,9 @@ function overlayKey(e,box,k){
   else if(k==='m'&&box.id==='home')$('bHomeSound').onclick();
 }
 document.addEventListener('keydown',e=>{
+  if($('info').open&&roleAt>=0&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const k=keyOf(e);
+    if(k==='a'){e.preventDefault();return $('info').close();}
+    if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();const on=[0,1,2,3].filter(i=>S.roles[i]),i=on.indexOf(roleAt);return showRole(on[(i+(k==='ArrowRight'?1:on.length-1))%on.length]);}}
   if($('info').open&&keyOf(e)==='i'){e.preventDefault();return $('info').close();}
   if($('rules').open||$('info').open||e.ctrlKey||e.metaKey||e.altKey)return;
   lastTouch=true;const k=keyOf(e),box=!$('pick').hidden?$('pick'):!$('home').hidden?$('home'):!$('setup').hidden?$('setup'):!$('net').hidden?$('net'):!$('win').hidden?$('win'):null;
@@ -2461,6 +2481,7 @@ document.addEventListener('keydown',e=>{
   else if(k>='1'&&k<='4'){if(busy||!isHuman(S.turn))return;const id=L.mover(S)*4+(+k-1);if(ui.card){if($('pc'+id).classList.contains('tg'))pickTarget(id);}else pickPiece(id,true);}
   else if(k==='q')cardClick(0,true);else if(k==='w')cardClick(1,true);else if(k==='e')cardClick(2,true);
   else if(k==='i')openInfo();
+  else if(k==='a')openRole(S.phase!=='over'&&isHuman(S.turn)?S.turn:Math.max(0,meSeat()));
   else if(k==='z'||k==='Z')undo();
   else if(k==='h'){e.preventDefault();openHome();}
   else if(k==='s')$('bSpeed').onclick();
@@ -2486,6 +2507,23 @@ $('bSound').onclick=()=>{prefs.mute=!prefs.mute;saveP();chrome();snd.init();};
 $('bUndo').onclick=undo;$('bAim').onclick=toggleAim;
 $('bRules').onclick=()=>{if(!$('rules').open)$('rules').showModal();};$('bRulesClose').onclick=()=>$('rules').close();
 /* everything on the table in words: roles, gauges, hands, where each piece stands */
+let roleAt=-1;
+/* one player's role in full, with the numbers that apply to this game */
+function openRole(s){
+  if(!S||!S.roles||$('info').open||!$('home').hidden||!$('setup').hidden||!$('pick').hidden||!$('net').hidden||!$('win').hidden)return;
+  if(!S.roles[s])s=S.roles.findIndex(Boolean);if(s<0)return;
+  showRole(s);$('info').showModal();$('infoTitle').focus();$('info').scrollTop=0;
+}
+function showRole(s){
+  roleAt=s;const k=S.roles[s],R=ROLE[k],n=L.cost(S,s),v=S.power[s],done=S.ranks.includes(s);
+  $('infoTitle').textContent='ロールの能力';
+  $('infoBody').innerHTML=`<div class="rtabs" role="group" aria-label="プレイヤー">${[0,1,2,3].filter(i=>S.roles[i]).map(i=>`<button data-rs="${i}" aria-pressed="${i===s}" style="--sc:${COL[i]}">${art(tint(S.roles[i],i),'em')}<span>${ROLE[S.roles[i]].n}</span></button>`).join('')}</div>
+    <div class="rcard" style="--sc:${COL[s]};--dk:${DARK[s]}"><div class="rhead">${art(tint(k,s),'em')}<div><b>${R.n}</b><span>${seatName(s)}${isHuman(s)&&humans()===1?`（${NAMES[s]}）`:''}</span></div></div>
+    <section><h3>スキル「${R.s}」</h3><p>${R.d}</p><div class="rgauge" role="img" aria-label="気合 ${v}/${n}">${Array.from({length:n},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}<b>気合 ${v}/${n}</b></div><p class="rst">${done?'ゴール済みのため使えません':v>=n?'満タン：自分の番にサイコロを振る前に使えます（使える相手やコマがいるとき）':`あと${n-v}で使えます`}</p></section>
+    <section><h3>常時の効果</h3><p>${R.p}</p></section></div>`;
+  for(const b of $('infoBody').querySelectorAll('.rtabs button'))b.onclick=()=>{showRole(+b.dataset.rs);$('infoBody').querySelector(`[data-rs="${b.dataset.rs}"]`).focus();};
+}
+$('info').addEventListener('close',()=>{roleAt=-1;});
 function openInfo(){
   if(!S||$('info').open||!$('home').hidden||!$('setup').hidden||!$('pick').hidden||!$('win').hidden)return;
   const N=L.N,row=p=>{
@@ -2503,7 +2541,7 @@ function openInfo(){
       <ul>${S.pieces.filter(p=>p.seat===s).map(p=>`<li>コマ${p.n+1}：${row(p)}</li>`).join('')}</ul></section>`;}
   const mines=Object.keys(S.mines);if(mines.length)h+=`<p>地雷：${mines.map(k=>seatName(S.mines[k])+'が1個').join('、')}</p>`;
   h+=S.settings.plain?'<h3>マスの印</h3><p>★ 安全</p><h3>これまで</h3><ol>'+[...document.querySelectorAll('#log li')].slice(0,12).map(l=>`<li>${l.textContent}</li>`).join('')+'</ol>':`<h3>マスの印</h3><p>ステージ「${STG[stg()].n}」の${gim().n}マス：${gim().t}<br>+3 進む　−3 戻る　? カード　★ 安全</p><h3>これまで</h3><ol>${[...document.querySelectorAll('#log li')].slice(0,12).map(l=>`<li>${l.textContent}</li>`).join('')}</ol>`;
-  $('infoBody').innerHTML=h;$('info').showModal();$('infoTitle').focus();$('info').scrollTop=0;
+  roleAt=-1;$('infoTitle').textContent='状況一覧';$('infoBody').innerHTML=h;$('info').showModal();$('infoTitle').focus();$('info').scrollTop=0;
 }
 $('happen').onclick=()=>{ff=true;};
 $('bInfo').onclick=openInfo;$('players').onclick=openInfo;$('log').onclick=openInfo;$('bInfoClose').onclick=()=>$('info').close();
