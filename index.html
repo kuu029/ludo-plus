@@ -183,6 +183,8 @@ body.netcfg #setup .fld:has(.steps),body.netcfg #setup .fld:has(#seats){display:
 @keyframes uShake{10%{transform:translate(-6px,3px)}25%{transform:translate(5px,-4px)}40%{transform:translate(-4px,-2px)}55%{transform:translate(3px,4px)}70%{transform:translate(-2px,1px)}85%{transform:translate(1px,-1px)}}
 @media (prefers-reduced-motion:reduce){#bUlt.ready,#bUlt.ready::after,#boardWrap.ushake{animation:none!important}}#bAim kbd{font:600 11px system-ui;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 #evt{padding:5px 12px;font-size:12px;color:var(--sub)}
+#volc{padding:5px 12px;font-size:12px;color:var(--sub)}#volc.soon{color:var(--ink);border-color:#c43a12}#volc .warn{font-weight:700;animation:warn 1s ease-in-out infinite}
+.lava{fill:#f0641c;fill-opacity:.3;stroke:#c43a12;stroke-width:.06;animation:lava 1s ease-in-out infinite}@keyframes lava{50%{fill-opacity:.55}}
 #evt.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .pw{display:block;font-style:normal;white-space:nowrap}
 .dieBtn:disabled{opacity:.3}
@@ -397,7 +399,7 @@ body[data-ev=quake] .blk{animation:shkb .3s linear infinite}@keyframes shkb{50%{
 @media (max-width:820px){#evt.on{padding:2px 8px}#evt.on b{font-size:12px}#evt .hic{width:24px;height:24px}#evt .seq{font-size:11px;flex-wrap:nowrap;overflow:auto}#evt .sq small{display:none}#evt .fin small{display:inline}#evt.soon{display:block!important}}
 @media (max-width:820px) and (max-height:740px) and (orientation:portrait){main:has(#evt.on) #boardWrap{width:min(100%,calc(100dvh - 416px));min-width:150px}main:has(#evt.on):has(#recap:not([hidden])) #boardWrap{width:min(100%,calc(100dvh - 446px))}}
 @media (max-height:480px){#happen .hcard{padding:8px 22px}#happen .hic{width:44px}#happen h2{font-size:30px;margin:0}#happen .eff{font-size:18px}#happen .dur{margin-top:6px;padding:5px 12px}#happen .sq i{width:24px;height:24px}}
-@media (prefers-reduced-motion:reduce){#happen,#happen *,#amb,.bw,.slot,.blk,#evt .warn,body.shake #app{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#happen,#happen *,#amb,.bw,.slot,.blk,#evt .warn,#volc .warn,.lava,body.shake #app{animation:none!important}}
 #stages{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #stages label{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:6px;cursor:pointer;min-width:0}
 #stages input{position:absolute;opacity:0;pointer-events:none}
@@ -521,7 +523,7 @@ dialog li{margin:2px 0}
   #status{order:3;min-height:40px;padding:3px 8px}#msg{font-size:13px;line-height:1.3}#who{width:24px;height:24px}
   #recap{order:4;padding:1px 4px;font-size:11px;min-height:26px}#recap>div{display:flex;gap:10px;max-height:24px;overflow:auto hidden;white-space:nowrap}#recap button{min-height:24px;padding:0 6px;font-size:11px}#recap kbd{display:none}
   #hint{order:4;padding:2px 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:24px}
-  #evt{order:5;padding:1px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#evt:not(.on){display:none}
+  #evt{order:5;padding:1px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#evt:not(.on){display:none}#volc{order:5;padding:1px 10px}
   #actions{order:6}.primary,.dieBtn{min-height:50px}
   #bUlt{order:7;padding:2px 10px 5px;min-height:40px}#bUlt small,#bUlt kbd{display:none}
   #bAim{order:7;padding:3px 10px 6px;min-height:44px}#bAim small+small,#bAim kbd{display:none}#bAim small{line-height:1.2}
@@ -587,6 +589,7 @@ dialog li{margin:2px 0}
       <button id="bAim" hidden></button>
       <button id="bUlt" hidden></button>
       <div id="evt" class="box"></div>
+      <div id="volc" class="box" hidden></div>
       <div id="tray" aria-label="自分のコマ"></div>
       <div id="hand" aria-label="手札"></div>
       <div id="players"></div>
@@ -732,7 +735,7 @@ dialog li{margin:2px 0}
   <ul>
     <li>全員1コマ出陣した状態で始まります。盤上に自分のコマがなく（残りがすべて基地）、6以外が2回続いたら、2回目でそのまま1コマ出陣して番が終わります。この番は「動けなかった番」として気合もたまります。</li>
     <li>対局前に、1人1つロールを選びます（重複なし）。CPUは残りからランダムです。</li>
-    <li><b>逆転の追い風</b>：ロールありの対局で、ほかの全員より大きく遅れている人（チーム戦はチーム）は、外周のコマが1マス多く進みます（ぴったりゴールを越えない範囲）。上の欄に「🍃追い風」と出ます。</li>
+    <li><b>逆転の追い風</b>：ロールありの対局で、ほかの全員より大きく遅れている人（チーム戦はチーム）は、外周のコマが1マス多く進みます（ぴったりゴールを越えない範囲）。相手のだれかのコマが盤の半分を越えてから働きます。上の欄に「🍃追い風」、動かすコマの行き先に「🍃+1」と出ます。</li>
     <li><b>ぴったり待ちの救済</b>：ぴったりの目が出ずに動けない番が2回続くと、次の番はサイコロを2つ振って使う目をえらべます。</li>
     <li><b>コマの光</b>：青く光るコマは「風読み」中で押し戻されません。金色に光るコマは「不屈の陣」中で、取られても3マス戻るだけです。</li>
     <li><b>1の技</b>：サイコロで1が出たとき、ロールごとの小さな技が発動します。奇術師の「すり替え」だけは「振り直す」を押したときに使います（ねらい目で選んだ1は対象外）。</li>
@@ -778,6 +781,10 @@ const Ludo=(()=>{
 /* stages: every square except the 'warp' slot is common; that slot holds the stage's own gimmick g */
 const STAGES={meadow:{g:'warp'},ice:{g:'ice'},volcano:{g:'erupt'},sky:{g:'spring'},casino:{g:'roulette'},village:{g:'call'}};
 const stageOf=st=>Object.hasOwn(STAGES,st.stage)?st.stage:'meadow';
+/* the volcano erupts at the start of every 4th round: all craters at once */
+const seatsIn=s=>s.settings.seats.filter(x=>x!=='none').length,volcOn=s=>!!s.settings.tiles&&stageOf(s.settings)==='volcano',volcLeft=s=>{const P=4*seatsIn(s);return P-s.turns%P;};
+function craters(){const o=[];for(let i=0;i<N;i++)if(TILE[i]==='warp')o.push(i);return o;}
+const nearCrater=i=>craters().some(c=>Math.min((i-c+N)%N,(c-i+N)%N)<=1);
 /* every stage shares one board; use() stays as the hook a second board would need */
 let N,OFF,SAFE,TILE,CELL,LAST;
 const use=()=>{};
@@ -916,7 +923,9 @@ function refreshBlocks(s){
 
 /* nobody sits out for long: with no piece on the board, two failed rolls make the next one a sure sortie */
 /* a player (or team) behind every opponent by 8 progress (teams 12) gets the underdog tailwind */
-function underdog(s,seat){if(!s.roles||s.ranks.includes(seat))return false;const sc=u=>s.pieces.filter(p=>p.seat===u).map(prog).sort((x,y)=>y-x).slice(0,need(s)).reduce((x,y)=>x+y,0),ts=u=>sc(u)+(s.settings.teams?sc(partner(s,u)):0),al=alive(s).filter(u=>!friend(s,u,seat));return al.length>0&&ts(seat)<Math.min(...al.map(ts))-(s.settings.teams?12:8);}
+function underdog(s,seat){if(!s.roles||s.ranks.includes(seat))return false;
+  // not in the opening: only once an opponent's piece is past the halfway point
+  if(!s.pieces.some(q=>!friend(s,q.seat,seat)&&prog(q)>=36))return false;const sc=u=>s.pieces.filter(p=>p.seat===u).map(prog).sort((x,y)=>y-x).slice(0,need(s)).reduce((x,y)=>x+y,0),ts=u=>sc(u)+(s.settings.teams?sc(partner(s,u)):0),al=alive(s).filter(u=>!friend(s,u,seat));return al.length>0&&ts(seat)<Math.min(...al.map(ts))-(s.settings.teams?12:8);}
 const stranded=(s,seat)=>s.pieces.every(p=>p.seat!==seat||(p.zone!=='track'&&p.zone!=='home'));
 const sureOut=(s,seat)=>s.dry[seat]>=2&&stranded(s,seat);
 /* path a piece would take with die d; null if illegal */
@@ -1037,6 +1046,11 @@ function endTurn(s,ev,extra,why){
   const off=[];for(const p of s.pieces)if(p.seat===t&&s.shields[p.id]===1){delete s.shields[p.id];off.push(p.id);}
   if(off.length)ev.push({e:'shieldOff',ids:off});
   ev.push({e:'turn',seat:t});
+  if(volcOn(s)&&s.turns%(4*seatsIn(s))===0){const hits=[];
+    for(const q of s.pieces){if(q.zone!=='track'||!nearCrater(q.idx))continue;const pa=gustPath(s,q,-1,isRole(s,q.seat,'guardian')?2:3);if(pa){q.idx=pa[pa.length-1];refreshBlocks(s);hits.push({p:q.id,path:pa.map(i=>({zone:'track',idx:i}))});}}
+    ev.push({e:'eruptAll',hits});
+    // the hunter's passive: +2 for each opponent piece the eruption throws back
+    if(s.roles)for(let h=0;h<4;h++)if(isRole(s,h,'hunter')&&!s.ranks.includes(h)){const n=hits.filter(x=>!friend(s,x.p>>2,h)).length;if(n)gain(s,h,2*n,ev);}}
   if(s.roles)gain(s,t,1,ev);
   nextEvent(s,ev);
 }
@@ -1233,6 +1247,7 @@ function step(s0,a,preview){
     if(p.zone==='base'&&s.dice===1&&s.one&&isRole(s,seat,'runner')&&!sureOut(s,seat))ev.push({e:'one',seat,role:'runner',p:p.id});
     ev.push({e:'move',p:p.id,path,out:p.zone==='base',back:!!a.back});
     if(short&&isRole(s,seat,'runner'))help('over');
+    if(p.zone==='track'&&!a.back&&underdog(s,p.seat))ev.push({e:'underdog',p:p.id});
     if(p.zone!=='base'&&!a.back&&tail(s))help('tail');
     const last=path[path.length-1];p.zone=last.zone;p.idx=last.idx;s.dry[seat]=0;if(s.waitRun)s.waitRun[seat]=0;
     let captured=false,bonus=false;const goal=p.zone==='goal';
@@ -1247,16 +1262,13 @@ function step(s0,a,preview){
         const run=d=>{if(d>0?r0+d>LAST:r0+d<0)ok=null;else for(let k=1;k<=Math.abs(d);k++)fx.push((p.idx+(d>0?k:-k)+N)%N);};
         if(gim==='warp'){if(r0+13>LAST)ok=null;else fx.push((p.idx+13)%N);}
         else if(gim==='ice')run(a.back?-s.dice:s.dice);
+        else if(gim==='spring'&&s.sprint)ok=null;
         else if(gim==='spring'){let k=1;while(!SAFE.has((p.idx+k)%N))k++;if(r0+k>LAST)ok=null;else fx.push((p.idx+k)%N);}
-        else if(gim==='erupt'){
-          ok=null;const hits=[],near=s.pieces.filter(q=>q.zone==='track'&&!friend(s,q.seat,seat)&&Math.min((q.idx-p.idx+N)%N,(p.idx-q.idx+N)%N)<=6);
-          for(const q of near){const pa=gustPath(s,q,seat,isRole(s,q.seat,'guardian')?2:4);if(pa&&pa[pa.length-1]!==p.idx){q.idx=pa[pa.length-1];refreshBlocks(s);hits.push({p:q.id,path:pa.map(i=>({zone:'track',idx:i}))});}}
-          ev.push({e:'erupt',p:p.id,hits});
-          if(hits.length&&isRole(s,seat,'hunter')){const hb=s.power[seat];gain(s,seat,3*hits.length,ev);if(s.power[seat]>hb)help('erupt');}
-        }else if(gim==='roulette'){
+        else if(gim==='erupt')run(4);
+        else if(gim==='roulette'){
           if(preview){ok=null;ev.push({e:'roulette',p:p.id,k:-1});}
           else{const k=Math.floor(rnd(s)*6);ev.push({e:'roulette',p:p.id,seat,k});
-            if(k<3)run([6,3,-4][k]);else{ok=null;if(k===3){if(s.settings.cards&&(s.turn===seat||s.hands[seat].length<2))drawCard(s,ev,seat);else gain(s,seat,2,ev);}else if(k===4)gain(s,seat,3,ev);else bonus=true;}}
+            if(k<2)run([6,3][k]);else{ok=null;if(k===3){if(s.settings.cards&&(s.turn===seat||s.hands[seat].length<2))drawCard(s,ev,seat);else gain(s,seat,2,ev);}else if(k===4)gain(s,seat,3,ev);else if(k===5)bonus=true;}}
         }else if(gim==='call'){
           // the own outer-track piece furthest behind is called up to this square (base pieces are not); nobody else is touched
           ok=null;const q=s.pieces.filter(v=>v.seat===seat&&v!==p&&!s.stun[v.id]&&(v.zone==='track'&&rel(seat,v.idx)<r0)).sort((x,y)=>prog(x)-prog(y)||x.id-y.id)[0];
@@ -1346,6 +1358,7 @@ function value(s,seat){
   for(const id in s.stun)v+=(friend(s,id>>2,seat)?-2:1.5)*s.stun[id];
   for(const k in s.blocks)if(s.blocks[k].seat===seat&&s.blocks[k].age<3)v+=3;
   for(const k in s.mines)if(s.mines[k]===seat)for(const e of s.pieces)if(!friend(s,e.seat,seat)&&e.zone==='track'){const d=(+k-e.idx+N)%N;if(d>=1&&d<=12)v+=1.2;}
+  if(volcOn(s)&&volcLeft(s)<=seatsIn(s))for(const p of s.pieces)if(friend(s,p.seat,seat)&&p.zone==='track'&&!SAFE.has(p.idx)&&!s.shields[p.id]&&nearCrater(p.idx))v-=(p.seat===seat?1:.5)*4;
   return v+s.hands[seat].length*4+(gauge(s)?s.power[seat]*(s.roles?1:4):0);
 }
 /* the state as one seat sees it: opponents' mines are hidden (their zones stay: everyone saw which piece laid them) */
@@ -1526,7 +1539,7 @@ function runGame(settings,seed,errors,evc,level){
       if(!settings.power&&!settings.roles&&['aim','power','skill'].includes(e.e)||!settings.bounty&&e.e==='bounty'||!settings.events&&['event','eventEnd'].includes(e.e))err('rule event while off: '+e.e);
       if(e.e==='event')evc['event:'+e.k]=(evc['event:'+e.k]||0)+1;
       if(!settings.cards&&['draw','card','discard','dash','march'].includes(e.e))err('card event while off');
-      if(!settings.tiles&&['warp','boost','trap','fizzle','slide','spring','erupt','roulette','call'].includes(e.e))err('tile event while off');
+      if(!settings.tiles&&['warp','boost','trap','fizzle','slide','spring','erupt','eruptAll','roulette','call'].includes(e.e))err('tile event while off');
     }
     if(s.cardUsed&&a.t==='card'){err('two cards in one turn');break;}
     s=r.state;const c=check(s);if(c){err('invariant: '+c);break;}
@@ -1546,13 +1559,13 @@ function selftest(games,fair){
   fair=fair==null?1000:fair;
   for(let g=0;g<fair;g++){const s=runGame(all,10000+g,errors,evc);if(s.winner!=null)wins[s.winner]++;lens.push(s.turns);}
   lens.sort((a,b)=>a-b);
-  const want=['roll','die','move','pass','threeSix','warp','boost','trap','fizzle','slide','spring','erupt','roulette','call','dash','march','rescue','draw','discard','card','capture','goal','extra','turn','shieldOff','finish','win','help','teamWin','aim','power','passive','stunOff','bounty','boom','gust','event','eventEnd','event:wind','event:rush','event:quake','event:gift','event:charge','skill:wind','skill:engineer','skill:magician','skill:guardian','skill:general','skill:runner','skill:hunter','splitLeft',...['high','tweak','split','spirit','bet','tailwind','shortcut','quick','rally','march','run3','track'].map(k=>'card:'+k),...Object.keys(ROLES).map(k=>'ult:'+k),...Object.keys(ROLES).map(k=>'one:'+k)];
+  const want=['roll','die','move','pass','threeSix','warp','boost','trap','fizzle','slide','spring','eruptAll','roulette','call','underdog','dash','march','rescue','draw','discard','card','capture','goal','extra','turn','shieldOff','finish','win','help','teamWin','aim','power','passive','stunOff','bounty','boom','gust','event','eventEnd','event:wind','event:rush','event:quake','event:gift','event:charge','skill:wind','skill:engineer','skill:magician','skill:guardian','skill:general','skill:runner','skill:hunter','splitLeft',...['high','tweak','split','spirit','bet','tailwind','shortcut','quick','rally','march','run3','track'].map(k=>'card:'+k),...Object.keys(ROLES).map(k=>'ult:'+k),...Object.keys(ROLES).map(k=>'one:'+k)];
   const missing=want.filter(k=>!evc[k]);if(missing.length)errors.push('events never seen: '+missing.join(','));
   const rate=wins.map(w=>fair?Math.round(w/fair*1000)/10:0);
   if(fair>=500&&rate.some(r=>r<20||r>30))errors.push('seat win rate out of 25±5%: '+rate.join('/'));
   return{ok:!errors.length,errors,games:games+fair,events:evc,winRatePct:rate,medianTurns:lens[lens.length>>1]};
 }
-return{underdog,blind,relayPlan,mineArea,get N(){return N;},get OFF(){return OFF;},get SAFE(){return SAFE;},get TILE(){return TILE;},get CELL(){return CELL;},STAGES,stageOf,use,CARDS,RCARD,ultOpen,ultOk,rel,rotC,homeXY,baseXY,goalXY,rawXY,geomCheck,newGame,migrate,ROLES,cost,gauge,skillActions,heavy,tires,tail,TUNE,reachOf,sprintOf,gustOf,mineBack,sureOut,PAIRS,friend,partner,helps,mover,teamWinner,runGame,bounty,isEv,PMAX,need,goals,legalActions,step,choose,danger,prog,check,selftest,ownBlock};
+return{underdog,blind,relayPlan,mineArea,volcOn,volcLeft,craters,seatsIn,get N(){return N;},get OFF(){return OFF;},get SAFE(){return SAFE;},get TILE(){return TILE;},get CELL(){return CELL;},STAGES,stageOf,use,CARDS,RCARD,ultOpen,ultOk,rel,rotC,homeXY,baseXY,goalXY,rawXY,geomCheck,newGame,migrate,ROLES,cost,gauge,skillActions,heavy,tires,tail,TUNE,reachOf,sprintOf,gustOf,mineBack,sureOut,PAIRS,friend,partner,helps,mover,teamWinner,runGame,bounty,isEv,PMAX,need,goals,legalActions,step,choose,danger,prog,check,selftest,ownBlock};
 })();
 //</LOGIC>
 (()=>{
@@ -1582,7 +1595,7 @@ const ROLE={
   guardian:{n:'守護者',i:'🛡️',s:'鉄壁',d:'盤上の自分（と味方）のコマ全部を次の番まで守る',p:`突風は${L.TUNE.gGust}マス、地雷は${L.TUNE.gBack}マス戻るだけ（休みなし）に軽減。5の目（2人戦は4、その標準は3も）でも出陣できる`,type:'wall'},
   general:{n:'将軍',i:'🚩',s:'伝令',d:'外周で一番後ろの自分のコマを、一番前のコマのすぐ後ろまで進める（3マス以上。相手は取らず、特殊マスも働かない）',p:'動かせるコマがないとき、気合がさらに+1',type:'relay'},
   runner:{n:'走者',i:'👟',s:'疾走',d:'次の出目で進む数が2倍（チーム戦と3人以上の標準はさらに+2）。2人戦と標準の個人戦では、その出目が6でももう1回なし',p:'出目が余ってもゴールできる',type:'sprint'},
-  hunter:{n:'狩人',i:'🏹',s:'狙撃',d:`自分のコマの前方${L.TUNE.range}マス（チーム戦・2人戦は${L.TUNE.teamRange}マス）以内の相手を基地に戻す`,p:'相手を取ると気合+3（噴火に巻き込んでも1個につき+3）',type:'snipe'}};
+  hunter:{n:'狩人',i:'🏹',s:'狙撃',d:`自分のコマの前方${L.TUNE.range}マス（チーム戦・2人戦は${L.TUNE.teamRange}マス）以内の相手を基地に戻す`,p:'相手を取ると気合+3（火山の噴火で相手のコマが戻されると、1個につき+2）',type:'snipe'}};
 /* in a game, and while choosing for one, show only the numbers that apply there; the rules list them all */
 {const T=L.TUNE,cur=()=>pickSt?{settings:pickSt.st}:S,two=c=>c.settings.seats.filter(k=>k!=='none').length===2,full=c=>c.settings.len==='full',
   say=(k,f,t)=>{const all=ROLE[k][f];Object.defineProperty(ROLE[k],f,{get(){const c=cur();return c?t(c):all;}});};
@@ -1594,20 +1607,20 @@ const ROLE={
   say('guardian','p',c=>`突風は${T.gGust}マス、地雷は${T.gBack}マス戻るだけ（休みなし）に軽減。${two(c)?full(c)?'3・4・5':'4・5':'5'}の目でも出陣できる`);
   say('runner','d',c=>{const n=L.sprintOf(c,0);return'次の出目で進む数が2倍'+(n?`＋${n}`:'')+(L.tires(c.settings)?'。6でももう1回なし':'');});
   say('hunter','d',c=>`自分のコマの前方${c.settings.teams||two(c)?T.teamRange:T.range}マス以内の相手を基地に戻す`);
-  say('hunter','p',c=>'相手を取ると気合+3'+(L.stageOf(c.settings)==='volcano'?'（噴火に巻き込んでも1個につき+3）':''));}
+  say('hunter','p',c=>'相手を取ると気合+3'+(L.stageOf(c.settings)==='volcano'?'（火山の噴火で相手のコマが戻されると、1個につき+2）':''));}
 const roleOf=s=>S.roles?ROLE[S.roles[s]]:null;
 const ultGate=()=>S?Math.ceil(L.need(S)/2):1; // goals someone needs before the ults open
 /* each stage's own square: name, colour, drawing in a -1..1 box, what it does */
 const GIM={
   warp:{n:'ワープ',c:'#6b4fbb',t:'次のワープマスへ、13マス先まで飛ぶ',d:'<circle r=".62" fill="none" stroke="#fff" stroke-width=".17"/><circle r=".26" fill="#fff"/>'},
   ice:{n:'氷',c:'#1f86c2',t:'進んでいた向きへ、出目と同じ数だけ滑る',d:'<g stroke="#fff" stroke-width=".15" stroke-linecap="round"><path d="M0-.75V.75M-.65-.38L.65.38M-.65.38L.65-.38M-.2-.62L0-.42L.2-.62M-.2.62L0 .42L.2.62"/></g>'},
-  erupt:{n:'噴火',c:'#c43a12',t:'前後6マスの相手を、まとめて4マス吹き飛ばす（守護者は2マス）',d:'<path d="M-.78.66L-.24-.2H.24L.78.66Z" fill="#fff"/><path d="M-.24-.2L-.1.12L.06-.08L.24-.2Z" fill="#c43a12"/><path d="M0-.38V-.8M-.26-.4L-.46-.7M.26-.4L.46-.7" stroke="#fff" stroke-width=".15" stroke-linecap="round"/>'},
-  spring:{n:'跳び台',c:'#2f74c9',t:'次の安全マスまで、壁も越えて跳ぶ',d:'<path d="M0-.8L.5-.22H.2V.2H-.2V-.22H-.5Z" fill="#fff"/><path d="M-.55.4H.55M-.4.7H.4" stroke="#fff" stroke-width=".17" stroke-linecap="round"/>'},
-  roulette:{n:'ルーレット',c:'#a3262f',t:'+6・+3・−4・カード・気合+3・もう1回 のどれか',d:'<circle r=".76" fill="#fff"/><path d="M0 0V-.76A.76 .76 0 0 1 .66-.38ZM0 0L.66.38A.76 .76 0 0 1 0 .76ZM0 0L-.66.38A.76 .76 0 0 1-.66-.38Z" fill="#a3262f"/><circle r=".17" fill="#ffd23f"/>'},
+  erupt:{n:'火口',c:'#c43a12',t:'止まると溶岩で4マス先へ飛ぶ。4巡ごとに全部の火口が噴火し、火口と両隣のコマを3マス戻す（守護者は2マス。安全マス・シールド・ブロックは無事）',d:'<path d="M-.78.66L-.24-.2H.24L.78.66Z" fill="#fff"/><path d="M-.24-.2L-.1.12L.06-.08L.24-.2Z" fill="#c43a12"/><path d="M0-.38V-.8M-.26-.4L-.46-.7M.26-.4L.46-.7" stroke="#fff" stroke-width=".15" stroke-linecap="round"/>'},
+  spring:{n:'跳び台',c:'#2f74c9',t:'次の安全マスまで、壁も越えて跳ぶ（走者の疾走で止まったときは跳ばない）',d:'<path d="M0-.8L.5-.22H.2V.2H-.2V-.22H-.5Z" fill="#fff"/><path d="M-.55.4H.55M-.4.7H.4" stroke="#fff" stroke-width=".17" stroke-linecap="round"/>'},
+  roulette:{n:'ルーレット',c:'#a3262f',t:'+6・+3・はずれ・カード・気合+3・もう1回 のどれか',d:'<circle r=".76" fill="#fff"/><path d="M0 0V-.76A.76 .76 0 0 1 .66-.38ZM0 0L.66.38A.76 .76 0 0 1 0 .76ZM0 0L-.66.38A.76 .76 0 0 1-.66-.38Z" fill="#a3262f"/><circle r=".17" fill="#ffd23f"/>'},
   call:{n:'呼び笛',c:'#b8621b',t:'外周でいちばん後ろの自分のコマを、このマスへ呼び寄せる（基地のコマは呼べない）',d:'<path d="M-.8-.13H0L.4-.46V.46L0 .13H-.8Z" fill="#fff"/><path d="M.58-.3Q.72 0 .58.3M.76-.48Q.96 0 .76.48" fill="none" stroke="#fff" stroke-width=".13" stroke-linecap="round"/>'}};
-const STG={meadow:{n:'はじまりの草原',s:'基本のステージ'},ice:{n:'凍った湖',s:'滑って一気に差がつく'},volcano:{n:'噴火山',s:'まわりを巻き込む乱戦'},sky:{n:'雲の上',s:'安全マスへ跳ぶ快速戦'},casino:{n:'夜のカジノ',s:'何が出るかは運しだい'},village:{n:'ひだまりの村',s:'遅れた仲間を呼び寄せる'}};
+const STG={meadow:{n:'はじまりの草原',s:'基本のステージ'},ice:{n:'凍った湖',s:'滑って一気に差がつく'},volcano:{n:'噴火山',s:'溶岩で飛び、噴火の前に逃げる'},sky:{n:'雲の上',s:'安全マスへ跳ぶ快速戦'},casino:{n:'夜のカジノ',s:'何が出るかは運しだい'},village:{n:'ひだまりの村',s:'遅れた仲間を呼び寄せる'}};
 const stg=()=>L.stageOf(S.settings),gimOf=k=>GIM[L.STAGES[k].g],gim=()=>gimOf(stg());
-const WHEEL=['+6','+3','−4','カード','気合+3','もう1回'],WCOL=['#00965f','#2f74c9','#c8322b','#6b3fa8','#b7791f','#d55e00'];
+const WHEEL=['+6','+3','はずれ','カード','気合+3','もう1回'],WCOL=['#00965f','#2f74c9','#6b7280','#6b3fa8','#b7791f','#d55e00'];
 const typeName=c=>c.skill?roleOf(S.turn).s:CARD[c.type].n;
 const TIP={get warp(){return`${gim().n}：${gim().t}`;},boost:'ブースト：さらに3マス進む',trap:'トラップ：3マス戻る',item:'アイテム：カードを1枚引く',safe:'安全マス：ここでは取られない'};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
@@ -1841,6 +1854,9 @@ function layout(){
     for(const i of sq){const c=L.CELL[i];b+=`<g class="mz" transform="translate(${c[1]} ${c[0]})"><rect x="-.43" y="-.43" width=".86" height=".86" rx=".14" fill="${cl}" fill-opacity=".14" stroke="${cl}" stroke-width=".05" stroke-dasharray=".12 .08"/><path d="M-.43 .14L.14-.43M-.43 .43L.43-.43M-.14 .43L.43-.14" stroke="${cl}" stroke-width=".06" opacity=".55"/></g>`;}
     if(sq.length){const c=L.CELL[sq[0]];b+=`<g transform="translate(${c[1]-.3} ${c[0]-.3})"><circle r=".2" fill="#26323f" stroke="${cl}" stroke-width=".06"/><text y=".01" text-anchor="middle" fill="#fff" style="font-size:.28px;font-weight:900;dominant-baseline:central">?</text></g>`;}}
   for(const k in S.mines){if(eye>=0&&!L.friend(S,S.mines[k],eye))continue;const c=L.CELL[k];b+=`<g transform="translate(${c[1]} ${c[0]})"><path d="M0-.46V.46M-.46 0H.46M-.32-.32L.32 .32M.32-.32L-.32 .32" stroke="#26323f" stroke-width=".08"/><circle r=".28" fill="#26323f"/><circle r=".14" fill="${COL[S.mines[k]]}" stroke="#fff" stroke-width=".05"/></g>`;}
+  if(L.volcOn(S)&&S.phase!=='over'){const n=L.volcLeft(S),soon=n<=L.seatsIn(S);for(const c0 of L.craters()){
+    if(soon)for(const d of[-1,0,1]){const i=(c0+d+L.N)%L.N;if(L.SAFE.has(i))continue;const c=L.CELL[i];b+=`<rect class="lava" x="${c[1]-.45}" y="${c[0]-.45}" width=".9" height=".9" rx=".16"/>`;}
+    const c=L.CELL[c0];b+=`<g transform="translate(${c[1]+.3} ${c[0]-.3})"><circle r=".22" fill="${soon?'#c43a12':'#26323f'}" stroke="#fff" stroke-width=".05"/><text y=".01" text-anchor="middle" fill="#fff" style="font-size:.26px;font-weight:900;dominant-baseline:central">${n}</text></g>`;}}
   // the engineer's sandbags: a ring of bags around the square
   for(const k in S.walls||{}){const c=L.CELL[k];b+=`<g transform="translate(${c[1]} ${c[0]})" class="sand">${[0,1,2,3,4,5,6,7].map(i=>`<ellipse cx="${Math.cos(i*.785)*.4}" cy="${Math.sin(i*.785)*.4}" rx=".15" ry=".1" transform="rotate(${i*45+90} ${Math.cos(i*.785)*.4} ${Math.sin(i*.785)*.4})" fill="#c9a66b" stroke="#6b4a1f" stroke-width=".04"/>`).join('')}<circle r=".47" fill="none" stroke="${COL[S.walls[k]]}" stroke-width=".05" stroke-dasharray=".12 .08"/></g>`;}
   for(const k in S.blocks){const c=L.CELL[k],bl=S.blocks[k];b+=`<rect class="blk ${bl.age>=3||L.isEv(S,'quake')?'off':''}" x="${c[1]-.47}" y="${c[0]-.47}" width=".94" height=".94" rx=".22"/>`;}
@@ -2110,6 +2126,8 @@ async function happenEnd(k,g){
 }
 /* the standing notice: what is on and for whom, or how soon the next one comes */
 function drawEvt(){
+  {const v=$('volc'),on=L.volcOn(S)&&S.phase!=='over';v.hidden=!on;if(on){const n=L.volcLeft(S),soon=n<=L.seatsIn(S);v.classList.toggle('soon',soon);
+    v.innerHTML=soon?`<span class="warn">🌋 ${n===1?'この番が終わると噴火！':`まもなく噴火（あと${n}手番）`} 赤く光るマスのコマは3マス戻される</span>`:`🌋 次の噴火まで ${n}手番`;}}
   const ee=$('evt'),over=S.phase==='over',k=!over&&S.event?S.event.k:'';
   ee.hidden=!S.settings.events||over;document.body.dataset.ev=k;
   ee.classList.toggle('on',!!k);ee.classList.toggle('soon',!k&&S.eventCd<=3);
@@ -2180,7 +2198,7 @@ function tokens(events){
     else if(e.e==='ult')o.push('<b>🌟'+ULT[e.role].n+'</b>');else if(e.e==='skill')o.push('⚡'+ROLE[e.role].s);else if(e.e==='card')o.push('🃏'+CARD[e.card].n);
     else if(e.e==='move')o.push(e.out?`コマ${(e.p&3)+1}が出陣`:`コマ${(e.p&3)+1}が${e.path.length}マス${e.back?'後退':''}`);
     else if(e.e==='boost')o.push('+'+e.path.length);else if(e.e==='trap')o.push('−3');else if(e.e==='warp')o.push('ワープ');
-    else if(e.e==='slide')o.push(`${e.path.length}マス${stg()==='ice'?'滑る':'動く'}`);else if(e.e==='spring')o.push('ジャンプ');else if(e.e==='erupt')o.push(`<b class="${e.hits.some(h=>isHuman(h.p>>2))?'bad':''}">噴火×${e.hits.length}</b>`);
+    else if(e.e==='slide')o.push(`${e.path.length}マス${stg()==='ice'?'滑る':stg()==='volcano'?'飛ぶ':'動く'}`);else if(e.e==='spring')o.push('ジャンプ');else if(e.e==='erupt')o.push(`<b class="${e.hits.some(h=>isHuman(h.p>>2))?'bad':''}">噴火×${e.hits.length}</b>`);
     else if(e.e==='roulette')o.push('🎡'+WHEEL[e.k]);else if(e.e==='call')o.push(e.q<0?'呼べる仲間なし':'仲間を呼ぶ');    else if(e.e==='boom')o.push('<b class="bad">地雷！</b>');else if(e.e==='gust')o.push(`${seatName(e.p>>2)}を${e.path.length}マス戻す`);
     else if(e.e==='capture')o.push(`<b class="${isHuman(e.p>>2)?'bad':''}">${seatName(e.p>>2)}を捕獲</b>`);
     else if(e.e==='passive')o.push('✦'+PASS[e.role][e.k]);
@@ -2343,6 +2361,14 @@ async function play(events,g){
         await fx(g,slow()?900:450,u=>`<circle cx="${o.x}" cy="${o.y}" r="${u*3.2}" fill="#f0641c" opacity="${.35*(1-u)}"/>`+rays(o,u,'#f0641c',16,2.6)+rays(o,u,'#ffd23f',10,1.8)+T.map(t=>{const x=o.x+(t.x-o.x)*u,y=o.y+(t.y-o.y)*u-Math.sin(Math.PI*u)*2.2;return`<circle cx="${x}" cy="${y}" r=".32" fill="#c43a12"/><circle cx="${x}" cy="${y}" r=".18" fill="#ffd23f"/>`;}).join('')+(u>.8?T.map(t=>ringFx(t,(u-.8)*5,'#f0641c',.9)).join(''):''));
         board.classList.remove('jolt');if(g!==gen)return;
         await Promise.all(ev.hits.map(async h=>{for(const q of h.path){if(g!==gen)return;await hop(h.p,L.rawXY(h.p>>2,h.p&3,q),slow()?110:60,.3);}}));break;}
+      case'underdog':if(!sk)pop({x:disp[ev.p].x,y:disp[ev.p].y-.5},'🍃追い風 +1','#1f8a4c',.62,1300);break;
+      case'eruptAll':{addLog(ev.hits.length?`火山が噴火！ コマ${ev.hits.length}個が戻された`:'火山が噴火！（巻き込まれたコマなし）',ev.hits.some(h=>isHuman(h.p>>2))?'bad':'good');if(sk)break;
+        snd.boom();toast('🌋 火山が噴火！','',1500);
+        if(!RM&&!ff){board.classList.remove('jolt');void board.getBoundingClientRect();board.classList.add('jolt');}
+        const C=L.craters().map(i=>({x:L.CELL[i][1],y:L.CELL[i][0]}));
+        await fx(g,slow()?900:550,u=>C.map(o=>`<circle cx="${o.x}" cy="${o.y}" r="${u*1.7}" fill="#f0641c" opacity="${.4*(1-u)}"/>`+rays(o,u,'#f0641c',12,1.7)+rays(o,u,'#ffd23f',8,1.1)).join(''));
+        board.classList.remove('jolt');if(g!==gen)return;
+        await Promise.all(ev.hits.map(async h=>{for(const q of h.path){if(g!==gen)return;await hop(h.p,L.rawXY(h.p>>2,h.p&3,q),slow()?110:60,.3);}}));break;}
       case'roulette':{if(ev.k<0)break;const o={x:7.5,y:7.5};addLog(`${seatName(ev.seat)}のルーレット：${WHEEL[ev.k]}`,'good');if(sk)break;
         const turn=360*5-(ev.k*60+30),wheel=a=>WHEEL.map((w,i)=>{const p0=(i*60-90)*Math.PI/180,p1=((i+1)*60-90)*Math.PI/180;return`<path d="M0 0L${Math.cos(p0)*3} ${Math.sin(p0)*3}A3 3 0 0 1 ${Math.cos(p1)*3} ${Math.sin(p1)*3}Z" fill="${WCOL[i]}" stroke="#fff" stroke-width=".07"/><g transform="rotate(${i*60+30})"><text y="-2" class="cf" fill="#fff" style="font-size:.6px">${w}</text></g>`;}).join('');
         $('dice').classList.add('away');let lastT=-1;
@@ -2406,7 +2432,7 @@ function describe(a){
     else if(ev.e==='capture')tags.unshift('捕獲！');
     else if(ev.e==='goal')tags.unshift('ゴール！');
   }
-  return{pts,dest:pts[pts.length-1],label:a.part?`${a.part}マス（残り${S.dice-a.part}）`+(tags.length?'・'+tags.join('・'):''):(a.back?'↩ ':'')+(tags.join('・')||((S.sprint?L.sprintOf(S,a.part||S.dice):a.part||S.dice)+(L.isEv(S,'wind')?1:0)+(a.back?0:L.tail(S)+(S.plus||0)+(p.zone==='track'&&L.underdog(S,p.seat)?1:0)))+'マス')};
+  return{pts,dest:pts[pts.length-1],label:a.part?`${a.part}マス（残り${S.dice-a.part}）`+(tags.length?'・'+tags.join('・'):''):(a.back?'↩ ':'')+(tags.join('・')||((S.sprint?L.sprintOf(S,a.part||S.dice):a.part||S.dice)+(L.isEv(S,'wind')?1:0)+(a.back?0:L.tail(S)+(S.plus||0)+(p.zone==='track'&&L.underdog(S,p.seat)?1:0)))+'マス'+(!a.back&&p.zone==='track'&&L.underdog(S,p.seat)?'（🍃+1）':''))};
 }
 const cardActs=()=>L.legalActions(S).filter(a=>ui.card.skill?a.t==='skill':a.t==='card'&&a.i===ui.card.i);
 const mkAct=(c,a,b)=>c.skill?{t:'skill',a,b}:{t:'card',i:c.i,a,b};
