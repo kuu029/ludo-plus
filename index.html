@@ -3496,7 +3496,7 @@ const WORD=/^[\w+:\-]{0,24}$/;
 function plain(v,d){d=d||0;if(d>9)return false;if(typeof v==='string')return WORD.test(v);if(typeof v==='number')return isFinite(v);if(v===null||typeof v==='boolean')return true;
   return typeof v==='object'&&Object.keys(v).every(k=>k!=='__proto__'&&WORD.test(k)&&plain(v[k],d+1));}
 function okState(s){try{if(!plain(s)||s.v!==1||s.settings.seats.length!==4||!Object.hasOwn(L.STAGES,L.stageOf(s.settings)))return false;L.use(s);return L.check(s)===null;}catch(e){return false;}finally{if(S)L.use(S);}}
-const okCfg=c=>c&&plain(c)&&Object.hasOwn(L.STAGES,c.stage)&&['short','full'].includes(c.len)&&[0,1,2].includes(c.level)&&(c.teams===null||c.teams==='random'||L.PAIRS.some(p=>p.join()===String(c.teams)));
+const okCfg=c=>c&&plain(c)&&(Object.hasOwn(L.STAGES,c.stage)||c.stage==='random')&&['short','full'].includes(c.len)&&[0,1,2].includes(c.level)&&(c.teams===null||c.teams==='random'||L.PAIRS.some(p=>p.join()===String(c.teams)));
 /* broker for the first handshake only (PeerJS wire format); the game itself travels peer to peer */
 function signal(id,on){
   const tok=rid(12);let w=null,hb=0,dead=false,tries=0;
@@ -3548,7 +3548,7 @@ function netHost(o){
   snd.init();const back=o.back,name=back?cleanName(prefs.name):netName();NET.code=o.code;netBusy(true);netErr(back?'前の部屋を開き直しています…':'部屋を作っています…',true);let up=false;const ep=++NET.epoch;
   const pcs=new Map(),c0=prefs.last&&Object.assign({},prefs.last,{stage:prefs.last.stage||'meadow',teams:prefs.last.teams||null});
   NET.cfg=okCfg(c0)?JSON.parse(JSON.stringify(c0)):{seats:['human','cpu','cpu','cpu'],stage:'meadow',teams:null,level:1,len:'full',tiles:true,cards:true,blocks:true,roles:['random','random','random','random'],bounty:true,events:true};
-  if(!NET.cfg.teams){NET.cfg.teams=L.PAIRS[0];NET.cfg.seats=NET.cfg.seats.map(v=>v==='none'?'cpu':v);}
+  if(!NET.cfg.teams){NET.cfg.teams=L.PAIRS[0];NET.cfg.seats=NET.cfg.seats.map(v=>v==='none'?'cpu':v);}NET.cfg.len='full';
   NET.plus=NET.cfg;if(prefs.netPlain)NET.cfg=Object.assign({},NET.cfg,PLAIN,{len:'full'});
   if(back){NET.cfg=back.cfg;NET.plus=okCfg(back.plus)?back.plus:back.cfg;}
   const sig=NET.sig=signal('ludoplus-'+NET.code,(k,m)=>{
@@ -3751,7 +3751,7 @@ function drawLobby(){
     return`<div class="${p?(me?'me':''):NET.kinds[s]}" style="--sc:${COL[s]}">${chip(s)}<b>${p?p.name:NET.kinds[s]==='cpu'?'CPU':'なし'}<small>${NAMES[s]}${c.teams?'・チーム'+'AB'[c.teams[s]]:''}${p?(me?'・あなた':'')+(p.host||host&&p.me?'・部屋主':'')+((host?!p.me&&!p.l:p.off)?'・接続待ち':''):''}</small></b>${!p?`<button data-n="sit${s}" data-sit="${s}">座る</button>`:''}${!p&&host&&!c.teams?`<button data-n="kind${s}" data-kind="${s}">${NET.kinds[s]==='cpu'?'なしにする':'CPUにする'}</button>`:''}</div>`;}).join('')
     +NET.players.filter(p=>p.seat<0).map(p=>`<div class="none" style="--sc:#888"><b>${p.name}<small>席がありません</small></b></div>`).join('');
   document.querySelector(`input[name=netgame][value=${c.plain?'plain':'plus'}]`).checked=true;$('netGame').classList.toggle('lock',!host);document.querySelectorAll('input[name=netgame]').forEach(r=>r.disabled=!host);
-  $('netCfgTxt').textContent=`${c.plain?'追加ルールなし':STG[c.stage].n}・${c.teams==='random'?'チームはランダム':c.teams?'チーム戦':'個人戦'}・CPU ${['よわい','ふつう','つよい'][c.level]}`+(c.plain?[]:[['tiles','特殊マス'],['cards','カード'],['roles','ロール'],['bounty','賞金首'],['events','ハプニング'],['blocks','ブロック']]).filter(x=>x[0]==='roles'?c.roles===null:c[x[0]]===false).map(x=>'・'+x[1]+'なし').join('');
+  $('netCfgTxt').textContent=`${c.plain?'追加ルールなし':c.stage==='random'?'ステージおまかせ':STG[c.stage].n}・${c.teams==='random'?'チームはランダム':c.teams?'チーム戦':'個人戦'}・CPU ${['よわい','ふつう','つよい'][c.level]}`+(c.plain?[]:[['tiles','特殊マス'],['cards','カード'],['roles','ロール'],['bounty','賞金首'],['events','ハプニング'],['blocks','ブロック']]).filter(x=>x[0]==='roles'?c.roles===null:c[x[0]]===false).map(x=>'・'+x[1]+'なし').join('');
   $('bNetCfg').hidden=!host;$('bNetStart').disabled=!host;$('bNetStart').textContent=host?'はじめる':'部屋主を待っています';
   const e=f&&document.querySelector(`#netSeats [data-n="${f}"]`);if(e)e.focus();else if(!$('net').contains(document.activeElement))(host?$('bNetStart'):$('bNetLeave')).focus();
 }
