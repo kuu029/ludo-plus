@@ -229,7 +229,7 @@ body.netcfg #setup .fld:has(.steps),body.netcfg #setup .fld:has(#seats){display:
 #board .rn{font:800 .5px system-ui,sans-serif;dominant-baseline:central}#board .rn.end{text-anchor:end}
 #dice.away{visibility:hidden}
 #dtag{position:absolute;left:50%;top:calc(50% + 6.2cqw);transform:translateX(-50%);z-index:3;pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:.45em;font-size:clamp(11px,2.1cqw,16px);font-weight:800;line-height:1.2;padding:.35em .8em .35em .35em;border-radius:999px;background:#1d2433;color:#fff;border:2px solid var(--dc,#ffd23f);box-shadow:0 2px 8px rgba(0,0,0,.35)}
-#dtag[hidden]{display:none}
+#dtag[hidden]{display:none}#dtag .tx{display:inline-block;overflow:hidden;max-width:24em;transition:max-width .4s ease,opacity .3s}#dtag.mini{gap:0;padding:.2em;opacity:.92}#dtag.mini .tx{max-width:0;opacity:0}
 #dtag b{display:inline-grid;place-items:center;min-width:1.9em;height:1.9em;padding:0 .3em;border-radius:999px;background:var(--dc,#ffd23f);color:#fff;font-size:.95em}
 #dtag.in{animation:dtagIn .35s cubic-bezier(.3,1.6,.5,1)}@keyframes dtagIn{0%{transform:translateX(-50%) scale(.4);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){#dtag.in{animation:none}}
@@ -359,7 +359,7 @@ body.netcfg #setup .fld:has(.steps),body.netcfg #setup .fld:has(#seats){display:
 .pc.stun .bd{filter:grayscale(.3) brightness(.66)}
 .pc.calm .bd{filter:drop-shadow(0 0 .07px #5fd0ff) drop-shadow(0 0 .07px #5fd0ff)}
 .pc.hold .bd{filter:drop-shadow(0 0 .08px #ffd23f) drop-shadow(0 0 .05px #fff)}
-#gAim .aim{opacity:.8}#gAim .aim.big{opacity:.9;animation:warn 1s ease-in-out infinite}@media (prefers-reduced-motion:reduce){#gAim .aim.big{animation:none}}
+
 .pc .cnt{font:900 .28px system-ui,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}.pc .zz{font-size:.34px;text-anchor:middle;dominant-baseline:central}
 .ds0{transform:translate(-.38px,-.3px)}.ds1{transform:translate(.1px,-.18px)}.ds2{transform:translate(.28px,-.4px)}
 .pc.stun .ds{animation:diz 1.8s linear infinite}.pc.stun .ds1{animation-delay:-.6s}.pc.stun .ds2{animation-delay:-1.2s}
@@ -581,7 +581,7 @@ dialog li{margin:2px 0}
   .pw{display:flex;flex-wrap:wrap;align-items:center;gap:2px 3px;white-space:normal;width:100%}
   .pl .gbar,.pl .obar{margin-left:0;gap:1px}.pl .gbar i{width:4px;height:9px;border-width:1px;border-radius:1px}.pl .obar i{width:4px;height:4px;border-width:1px}
   .pl .tk1{width:17px;height:17px;font-size:10px;margin-left:5px}.pl .tk1::before{width:10px;height:10px;font-size:7px;line-height:10px;top:-5px;left:-5px}
-  .pl .ud{margin-left:0;padding:0 4px;font-size:10px}
+  .pl .ud{margin-left:0;padding:0 4px;font-size:10px}.pl .obar{display:none}
 }
 @media (max-width:820px) and (max-height:740px){#hint,#log{display:none}#boardWrap{width:min(100%,calc(100dvh - 402px))}}
 @media (max-width:820px) and (max-height:740px) and (orientation:portrait){#recap:not([hidden]){margin-top:0}main:has(#recap:not([hidden])) #boardWrap{width:min(100%,calc(100dvh - 432px))}}
@@ -794,7 +794,7 @@ dialog li{margin:2px 0}
   <ul>
     <li>突風・狙撃・入れ替えは、安全マス・シールド・ブロックの相手には使えません。地雷は自分のコマのマスか前方6マス以内に置け、相手には見えません。3個まで（4個目を置くと1つ消えます）で、特殊マスと安全マスには置けません。踏んだ相手は6マス戻って1回休み（そのコマだけ動かせません。取られると解けます）、置いた工兵は気合+1とカード1枚。戻る先に壁やシールドがあると、その場に留まります。</li>
     <li>入れ替えは、自分も相手も安全マス・シールド・ブロック以外にいて、どちらも自分のスタートやゴール入口をまたがない場合だけ使えます。</li>
-    <li>狙撃が届く距離は、狩人が最後に使った出目で決まります。1〜3なら3マス、4・5ならその数、6なら10マスです。狩人の気合が満タンになると、届くマスに照準の印が出ます。</li>
+    <li>狙撃が届く距離は、狩人が最後に使った出目で決まります。1〜3なら3マス、4・5ならその数、6なら10マスです。狩人の気合が満タンになると、届くマスに小さな点が、撃てる相手のコマに照準が出ます。</li>
     <li>狙撃で基地に戻しても、もう1回・狩人の気合・賞金首のごほうびはありません（普通に移動して取ったときだけ）。</li>
     <li>守護者のコマは、突風では2マスしか戻らず、地雷を踏んでも3マス戻るだけで休みません。</li>
   </ul>
@@ -1134,7 +1134,9 @@ function endTurn(s,ev,extra,why){
   // the engineer's sandbags and the wind's calm last until their owner's next turn
   if(s.walls)for(const k in s.walls)if(s.walls[k]===t){delete s.walls[k];ev.push({e:'wallOff',at:+k});}
   if(s.calm)s.calm[t]=0;
-  const off=[];for(const p of s.pieces)if(p.seat===t&&s.shields[p.id]===1){delete s.shields[p.id];off.push(p.id);}
+  // a shield lasts until its owner's next turn; the guardian's wall on an ally's piece lasts until the guardian's
+  const off=[];for(const p of s.pieces){const g=s.gshield&&s.gshield[p.id];if(s.shields[p.id]===1&&(g!=null?g===t:p.seat===t)){delete s.shields[p.id];off.push(p.id);}}
+  if(s.gshield)for(const id in s.gshield)if(s.gshield[id]===t||!s.shields[id])delete s.gshield[id];
   if(off.length)ev.push({e:'shieldOff',ids:off});
   ev.push({e:'turn',seat:t});
   if(volcOn(s)&&s.turns%(4*seatsIn(s))===0){const hits=[];
@@ -1281,7 +1283,7 @@ function ultDo(s,seat,ev){
 }
 /* a capture: home to base, or (under the guardian's unyielding stand) only up to three squares back */
 function knock(s,v,seat,ev,by){
-  delete s.shields[v.id];delete s.stun[v.id];s.caps[seat]++;
+  delete s.shields[v.id];if(s.gshield)delete s.gshield[v.id];delete s.stun[v.id];s.caps[seat]++;
   if(sanctOn(s,v.seat))for(let k=Math.min(3,rel(v.seat,v.idx));k>=1;k--){const to=(v.idx-k+N)%N;
     if(enemyBlock(s,to,v.seat)||!SAFE.has(to)&&s.pieces.some(q=>q!==v&&q.zone==='track'&&q.idx===to&&!friend(s,q.seat,v.seat)))continue;
     v.idx=to;ev.push({e:'capture',p:v.id,by,hold:true,to});return false;}
@@ -1328,7 +1330,7 @@ function step(s0,a,preview){
       if(m.length>=3)dropMine(s,m.sort((x,y)=>(at-x+N)%N-(at-y+N)%N)[0]);
       layMine(s,at,seat,A.idx);}
     else if(r==='magician'){const B=s.pieces[a.b],t=A.idx;A.idx=B.idx;B.idx=t;refreshBlocks(s);}
-    else if(r==='guardian'){for(const p of s.pieces)if(friend(s,p.seat,seat)&&p.zone==='track')s.shields[p.id]=s.shields[p.id]||1;}
+    else if(r==='guardian'){for(const p of s.pieces)if(friend(s,p.seat,seat)&&p.zone==='track'){if(!s.shields[p.id]&&p.seat!==seat){if(!s.gshield)s.gshield={};s.gshield[p.id]=seat;}s.shields[p.id]=s.shields[p.id]||1;}}
     else if(r==='general'){const rp=relayPlan(s,seat);rp.p.idx=rp.path[rp.path.length-1];refreshBlocks(s);ev.push({e:'relay',p:rp.p.id,path:rp.path.map(i=>({zone:'track',idx:i}))});}
     else if(r==='runner')s.sprint=true;
     else if(r==='hunter'){const by=shooter(s,A,seat).id;knock(s,A,seat,ev,by);gain(s,A.seat,2,ev,'hit');refreshBlocks(s);}
@@ -1442,7 +1444,7 @@ function step(s0,a,preview){
       if(one&&techOf(s,seat)==='engineer'&&!SAFE.has(p.idx)){s.walls[p.idx]=seat;ev.push({e:'one',seat,role:'engineer',p:p.id,at:p.idx});}
       if(one&&techOf(s,seat)==='hunter'){s.shields[p.id]=Math.max(s.shields[p.id]||0,2);ev.push({e:'one',seat,role:'hunter',p:p.id});}
     }
-    if(goal){delete s.shields[p.id];ev.push({e:'goal',p:p.id});happen(s,ev,seat);}
+    if(goal){delete s.shields[p.id];if(s.gshield)delete s.gshield[p.id];ev.push({e:'goal',p:p.id});happen(s,ev,seat);}
     refreshBlocks(s);
     if(goals(s,seat)>=need(s)){
       // finished: leave the race, clear leftovers so they cannot block the others forever, and let the rest play on
@@ -1601,7 +1603,7 @@ function check(s){
       if(!SAFE.has(p.idx)){if(occ[p.idx]!=null&&!friend(s,occ[p.idx],p.seat))return'mixed cell '+p.idx;occ[p.idx]=p.seat;}}
     else if(p.zone==='home'){if(!(p.idx>=0&&p.idx<=4))return'home idx '+p.id;}
     else if(!['base','goal','none'].includes(p.zone))return'zone '+p.id;
-    if(s.shields[p.id]===1&&p.seat===s.turn&&!s.cardUsed&&!s.skillUsed&&s.phase!=='over')return'stale shield '+p.id;
+    if(s.shields[p.id]===1&&p.seat===s.turn&&!(s.gshield&&s.gshield[p.id]!=null)&&!s.cardUsed&&!s.skillUsed&&s.phase!=='over')return'stale shield '+p.id;
     if(s.shields[p.id]&&![1,2,3].includes(s.shields[p.id]))return'shield value '+p.id;
     if(s.shields[p.id]&&p.zone==='base')return'shield in base '+p.id;
   }
@@ -1724,21 +1726,21 @@ const ROLE={
   wind:{n:'風使い',i:'🌀',s:'突風',d:`相手のコマ1つを${L.TUNE.gust}マス（標準は${L.TUNE.gust+1}）戻す。使った番は進む数+3`,p:'トラップ（−3）で戻されない',type:'gust'},
   engineer:{n:'工兵',i:'💣',s:'地雷',d:`自分のコマのマスか前方6マス以内に地雷（相手には見えない）。止まった相手は${L.TUNE.back}マス戻って${L.TUNE.stun}回休み、工兵は気合+1とカード1枚`,p:'相手のブロックを通り抜け、+3のマスでは5マス進む',type:'mine'},
   magician:{n:'奇術師',i:'🎩',s:'入れ替え',d:`自分の前方${L.TUNE.reach}マス（標準は${L.TUNE.longReach}）以内の相手と入れ替わる`,p:'相手の入れ替え（スキル・スワップ・大入れ替え）で動かされない',type:'swap'},
-  guardian:{n:'守護者',i:'🛡️',s:'鉄壁',d:'盤上の自分（と味方）のコマ全部を次の番まで守る',p:`突風は${L.TUNE.gGust}マス、地雷は${L.TUNE.gBack}マス戻るだけ（休みなし）に軽減。5の目でも出陣できる`,type:'wall'},
+  guardian:{n:'守護者',i:'🛡️',s:'鉄壁',d:'盤上の自分と味方のコマ全部を、自分の次の番まで守る',p:`突風は${L.TUNE.gGust}マス、地雷は${L.TUNE.gBack}マス戻るだけ（休みなし）に軽減。5の目でも出陣できる`,type:'wall'},
   general:{n:'将軍',i:'🚩',s:'伝令',d:'外周で一番後ろの自分のコマを、一番前のコマのすぐ後ろまで進める（3マス以上。相手は取らず、特殊マスも働かない）',p:'動かせるコマがないとき、気合がさらに+1',type:'relay'},
   runner:{n:'走者',i:'👟',s:'疾走',d:'次の出目で進む数が2倍＋3',p:'出目が余ってもゴールできる',type:'sprint'},
-  hunter:{n:'狩人',i:'🏹',s:'狙撃',d:'自分のコマの前方の相手を基地に戻す。届く距離は最後に使った出目で決まる（3以下は3マス、6なら10マス）',p:'相手を取ると気合+3（火山の噴火で相手のコマが戻されると、1個につき+2）',type:'snipe'}};
+  hunter:{n:'狩人',i:'🏹',s:'狙撃',d:'前方の相手を基地に戻す。届く距離は最後の出目（3以下は3、6なら10）',p:'相手を取ると気合+3（火山の噴火で相手のコマが戻されると、1個につき+2）',type:'snipe'}};
 /* in a game, and while choosing for one, show only the numbers that apply there; the rules list them all */
 {const T=L.TUNE,cur=()=>pickSt?{settings:pickSt.st}:S,two=c=>c.settings.seats.filter(k=>k!=='none').length===2,full=c=>c.settings.len==='full',
   say=(k,f,t)=>{const all=ROLE[k][f];Object.defineProperty(ROLE[k],f,{get(){const c=cur();return c?t(c):all;}});};
   say('wind','d',c=>`相手のコマ1つを${L.gustOf(c)}マス戻す`+(two(c)?'':'。この番は進む数+3'));
-  say('guardian','d',c=>'盤上の自分（と味方）のコマ全部を次の番まで守る');
+  say('guardian','d',c=>'盤上の自分と味方のコマ全部を、自分の次の番まで守る');
   say('engineer','d',c=>`自分のコマのマスか前方6マス以内に地雷（相手には見えない）。止まった相手は${L.mineBack(c)}マス戻って${T.stun}回休み、工兵は気合+1${c.cards?'とカード1枚':''}`);
   say('engineer','p',c=>'相手のブロックを通り抜け、+3のマスでは5マス進む'+(two(c)?'。−3も効かない':''));
   say('magician','d',c=>`自分の前方${L.reachOf(c)}マス以内の相手と入れ替わる`);
   say('guardian','p',c=>`突風は${T.gGust}マス、地雷は${T.gBack}マス戻るだけ（休みなし）に軽減。${two(c)?full(c)?'3・4・5':'4・5':'5'}の目でも出陣できる`);
   say('runner','d',c=>{const n=L.sprintOf(c,0);return'次の出目で進む数が2倍'+(n?`＋${n}`:'')+(L.tires(c.settings)?'。6でももう1回なし':'');});
-  say('hunter','d',c=>c.settings.teams||two(c)?'自分のコマの前方の相手を基地に戻す。届く距離は最後に使った出目で決まる（3以下は3マス、6なら10マス）':`自分のコマの前方${T.range}マス以内の相手を基地に戻す`);
+  say('hunter','d',c=>c.settings.teams||two(c)?'前方の相手を基地に戻す。届く距離は最後の出目（3以下は3、6なら10）':`自分のコマの前方${T.range}マス以内の相手を基地に戻す`);
   say('hunter','p',c=>'相手を取ると気合+3'+(L.stageOf(c.settings)==='volcano'?'（火山の噴火で相手のコマが戻されると、1個につき+2）':''));}
 const roleOf=s=>S.roles?ROLE[S.roles[s]]:null;
 const ultGate=()=>S?Math.ceil(L.need(S)/2):1; // goals someone needs before the ults open
@@ -2677,12 +2679,17 @@ function rangeBand(c,ids,who){
   return h+tags;
 }
 /* a charged hunter's sights: crosshairs on every square the snipe reaches; a 6 stretches them to 10 */
-function drawAim(){const el=$('gAim');if(!el)return;let h='',k='';
-  if(S.roles&&S.phase!=='over')for(let t=0;t<4;t++){if(S.roles[t]!=='hunter'||S.ranks.includes(t)||S.power[t]<L.cost(S,t))continue;const R=L.snipeRange(S,t),big=R>=L.TUNE.jackpot,seen=new Set();k+=t+':'+R+';';
-    for(const p of S.pieces){if(p.seat!==t||p.zone!=='track')continue;k+=p.idx+',';for(let d=1;d<=R;d++){const i=(p.idx+d)%L.N;if(seen.has(i))continue;seen.add(i);const c=L.CELL[i];
-      h+=`<g class="aim${big?' big':''}" transform="translate(${c[1]} ${c[0]})"><circle r=".3" fill="none" stroke="${big?'#e5392f':COL[t]}" stroke-width=".06"/><path d="M0-.42V-.18M0 .18V.42M-.42 0H-.18M.18 0H.42" stroke="${big?'#e5392f':COL[t]}" stroke-width=".06" stroke-linecap="round"/></g>`;}
-      const c=L.CELL[(p.idx+R)%L.N];h+=`<g transform="translate(${c[1]+.32} ${c[0]-.32})"><circle r=".24" fill="${big?'#e5392f':COL[t]}" stroke="#fff" stroke-width=".05"/><text class="rgn" y=".02">${R}</text></g>`;}}
-  if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=h;}}
+function drawAim(){const el=$('gAim');if(!el)return;let h='';
+  if(S.roles&&S.phase!=='over')for(let t=0;t<4;t++){if(S.roles[t]!=='hunter'||S.ranks.includes(t)||S.power[t]<L.cost(S,t))continue;
+    const R=L.snipeRange(S,t),col=R>=L.TUNE.jackpot?'#e5392f':COL[t],own=S.pieces.filter(p=>p.seat===t&&p.zone==='track'),seen=new Set();
+    // a quiet dot on each square in reach, the number at the far end
+    for(const p of own){for(let d=1;d<=R;d++){const i=(p.idx+d)%L.N;if(seen.has(i))continue;seen.add(i);const c=L.CELL[i];h+=`<circle cx="${c[1]}" cy="${c[0]}" r=".07" fill="${col}" opacity=".55"/>`;}
+      const c=L.CELL[(p.idx+R)%L.N];h+=`<g transform="translate(${c[1]+.32} ${c[0]-.32})"><circle r=".2" fill="${col}" stroke="#fff" stroke-width=".04"/><text class="rgn" y=".02" style="font-size:.24px">${R}</text></g>`;}
+    // the sights only on the pieces it could really hit
+    for(const e of S.pieces){if(e.zone!=='track'||L.friend(S,e.seat,t)||L.SAFE.has(e.idx)||S.shields[e.id]||L.ownBlock(S,e.idx,e.seat))continue;
+      if(!own.some(p=>{const d=(e.idx-p.idx+L.N)%L.N;return d>=1&&d<=R;}))continue;const c=L.CELL[e.idx];
+      h+=`<g transform="translate(${c[1]} ${c[0]})" opacity=".9"><circle r=".5" fill="none" stroke="${col}" stroke-width=".06"/><path d="M0-.62V-.4M0 .4V.62M-.62 0H-.4M.4 0H.62" stroke="${col}" stroke-width=".07" stroke-linecap="round"/></g>`;}}
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;}}
 function drawMarks(){drawAim();
   let mk='',fx=trailHTML;targets=[];
   board.querySelectorAll('.pc').forEach(e=>e.classList.remove('mv','tg','sel','dim'));
@@ -2882,7 +2889,9 @@ function diceWhy(){
   return null;
 }
 function drawDiceTag(){const e=$('dtag');if(!e)return;const w=diceWhy();e.hidden=!w;if(!w){e.dataset.k='';return;}
-  const k=w.join('|');if(e.dataset.k===k)return;e.dataset.k=k;e.style.setProperty('--dc',w[2]);e.innerHTML=`<b>${w[0]}</b>${w[1]}`;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');}
+  const k=w.join('|');if(e.dataset.k===k)return;e.dataset.k=k;e.style.setProperty('--dc',w[2]);e.innerHTML=`<b>${w[0]}</b><span class="tx">${w[1]}</span>`;e.classList.remove('in','mini');void e.offsetWidth;e.classList.add('in');
+  // the words show for a moment, then fold away to the badge alone so the board stays clear
+  clearTimeout(e._fold);e._fold=setTimeout(()=>e.classList.add('mini'),2400);}
 /* sixes in a row this turn: a third one ends the turn */
 function drawSixes(){const e=$('sixes');if(!e)return;const n=S.phase==='over'?0:S.sixCount||0,safe=S.roles&&S.roles[S.turn]==='gambler';e.hidden=!n;if(!n){e.dataset.k='';return;}const k=n+'|'+safe;if(e.dataset.k===k)return;e.dataset.k=k;
   e.title=safe?'6が'+n+'回つづいた（勝負師は3回目でも手番が終わらない）':n>=2?'6が2回つづいた：次も6だと手番終了':'6が1回出た（3回つづくと手番終了）';
@@ -3553,7 +3562,7 @@ function netHost(o){
   if(back){NET.cfg=back.cfg;NET.plus=okCfg(back.plus)?back.plus:back.cfg;}
   const sig=NET.sig=signal('ludoplus-'+NET.code,(k,m)=>{
     if(ep!==NET.epoch)return;
-    if(k==='open'&&!up){up=true;netBusy(false);Object.assign(NET,{on:true,host:true,phase:'lobby',seat:0,kinds:['cpu','cpu','cpu','cpu'],players:[{cid:NET.cid,name:name||'部屋主',seat:0,l:null,me:true,at:0}]});
+    if(k==='open'&&!up){up=true;netBusy(false);Object.assign(NET,{on:true,host:true,phase:'lobby',seat:0,kinds:['cpu','cpu','cpu','cpu'],players:[{cid:NET.cid,name:name||'部屋主',seat:[0,1,2,3].includes(prefs.netSeat)?prefs.netSeat:0,l:null,me:true,at:0}]});
       netErr('');NET.timer=setInterval(netTick,1000);
       if(back)return netReopen(back);
       netLobby();netMenu();$('bNetCopy').focus();}
@@ -3597,7 +3606,7 @@ function hostMsg(l,m){
       if(!/^\w{16}$/.test(cid))return l.send({t:'no',why:'bad'});
       if(NET.phase!=='lobby')return l.send({t:'no',why:'playing'});
       if(NET.players.length>=4)return l.send({t:'no',why:'full'});
-      p={cid,seat:-1,l:null,at:0};p.seat=[2,1,3,0].find(s=>seatFree(s)&&NET.kinds[s]==='cpu')??-1;NET.players.push(p);
+      p={cid,seat:-1,l:null,at:0};p.seat=[+m.want,2,1,3,0].find(s=>seatFree(s)&&NET.kinds[s]==='cpu')??-1;NET.players.push(p);
     }
     const old=p.l;p.l=l;p.at=0;p.name=name||p.name||'プレイヤー'+NET.players.length;if(old&&old!==l)old.close();
     if(name)friendAdd(String(m.my),name);
@@ -3646,7 +3655,7 @@ function netAllPick(){netAll(pickMsg());showNetPick(NET.st,NET.picked);}
 function hostPick(s,r){if(NET.phase!=='pick'||NET.picked[s]||!(r==='random'||Object.hasOwn(L.ROLES,r)&&!NET.st.roles.includes(r)))return;NET.st.roles[s]=r;NET.picked[s]=true;netAllPick();hostPickCheck();}
 function hostPickCheck(){if(NET.phase!=='pick')return;const late=Date.now()-NET.turnAt>60000;if([0,1,2,3].every(s=>NET.picked[s]||late||NET.off[s]&&Date.now()-playerOf(s).at>8000))netBegin();}
 function netBegin(){
-  pickSt=null;NET.phase='play';NET.n=0;netWho();$('log').innerHTML='';$('hint').textContent='';
+  pickSt=null;NET.phase='play';NET.n=0;prefs.netSeat=NET.seat;saveP();netWho();$('log').innerHTML='';$('hint').textContent='';
   for(const p of NET.players)p.act=null;
   const s=L.newGame(NET.st,crypto.getRandomValues(new Uint32Array(1))[0]);
   for(const p of NET.players)if(p.l)p.l.send({t:'start',n:0,seat:p.seat,state:Object.assign({},s,{rng:1})});
@@ -3691,7 +3700,7 @@ function netDial(){
     if(k==='open'&&!NET.conn&&!done){
       const pc=new RTCPeerConnection(RTC),l=NET.conn=link(pc,(kind,d)=>{
         if(ep!==NET.epoch)return;
-        if(kind==='open'){done=true;clearTimeout(to);l.send({t:'hello',v:PROTO,cid:NET.cid,name:NET.name,my:me.code});setTimeout(()=>sig.close(),8000);}
+        if(kind==='open'){done=true;clearTimeout(to);l.send({t:'hello',v:PROTO,cid:NET.cid,name:NET.name,my:me.code,want:prefs.netSeat});setTimeout(()=>sig.close(),8000);}
         else if(kind==='msg')guestMsg(d);
         else if(NET.conn===l){NET.conn=null;if(!done)fail('つながりませんでした。');else if(NET.on)netRetry();else{netBusy(false);netErr('接続が切れました。');}}});
       l.use(pc.createDataChannel(cn,{ordered:true}));
@@ -3727,7 +3736,7 @@ function guestMsg(m){
     joined();NET.phase='pick';NET.cfg=m.cfg;showNetPick(Object.assign({},m.cfg,{seats:[0,1,2,3].map(i=>String(m.seats[i])),roles:[0,1,2,3].map(i=>String(m.roles[i]))}),m.picked);
   }else if(m.t==='start'){
     if(!okState(m.state)||![0,1,2,3].includes(m.seat)||!Number.isInteger(m.n))return;
-    joined();pickSt=null;NET.phase='play';NET.seat=m.seat;NET.n=m.n;NET.inbox=[];NET.wait=false;
+    joined();pickSt=null;NET.phase='play';NET.seat=m.seat;prefs.netSeat=m.seat;saveP();NET.n=m.n;NET.inbox=[];NET.wait=false;
     if(!m.sync){$('log').innerHTML='';$('hint').textContent='';}
     enter(m.state,null,!m.sync);addLog(m.sync?'対局に戻りました':'対局開始');if(S.phase==='over')showWin();
   }else if(m.t==='step'){
@@ -3756,7 +3765,7 @@ function drawLobby(){
   const e=f&&document.querySelector(`#netSeats [data-n="${f}"]`);if(e)e.focus();else if(!$('net').contains(document.activeElement))(host?$('bNetStart'):$('bNetLeave')).focus();
 }
 $('netSeats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.sit!=null){const s=+b.dataset.sit;if(!NET.host){if(NET.conn)NET.conn.send({t:'seat',s});}else if(seatFree(s)){NET.players[0].seat=s;netLobby();}}
+  if(b.dataset.sit!=null){const s=+b.dataset.sit;prefs.netSeat=s;saveP();if(!NET.host){if(NET.conn)NET.conn.send({t:'seat',s});}else if(seatFree(s)){NET.players[0].seat=s;netLobby();}}
   else{const s=+b.dataset.kind;NET.kinds[s]=NET.kinds[s]==='cpu'?'none':'cpu';netErr('');netLobby();}});
 function showNetPick(st,picked){
   if(NET.seat<0)return;
