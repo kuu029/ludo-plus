@@ -359,7 +359,7 @@ body.netcfg #setup .fld:has(.steps),body.netcfg #setup .fld:has(#seats){display:
 .pc.stun .bd{filter:grayscale(.3) brightness(.66)}
 .pc.calm .bd{filter:drop-shadow(0 0 .07px #5fd0ff) drop-shadow(0 0 .07px #5fd0ff)}
 .pc.hold .bd{filter:drop-shadow(0 0 .08px #ffd23f) drop-shadow(0 0 .05px #fff)}
-#gAim .aim{opacity:.55}#gAim .aim.big{opacity:.8;animation:warn 1s ease-in-out infinite}@media (prefers-reduced-motion:reduce){#gAim .aim.big{animation:none}}
+#gAim .aim{opacity:.8}#gAim .aim.big{opacity:.9;animation:warn 1s ease-in-out infinite}@media (prefers-reduced-motion:reduce){#gAim .aim.big{animation:none}}
 .pc .cnt{font:900 .28px system-ui,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}.pc .zz{font-size:.34px;text-anchor:middle;dominant-baseline:central}
 .ds0{transform:translate(-.38px,-.3px)}.ds1{transform:translate(.1px,-.18px)}.ds2{transform:translate(.28px,-.4px)}
 .pc.stun .ds{animation:diz 1.8s linear infinite}.pc.stun .ds1{animation-delay:-.6s}.pc.stun .ds2{animation-delay:-1.2s}
@@ -687,8 +687,6 @@ dialog li{margin:2px 0}
     <div class="fld" id="fldPair"><span>チームの組み合わせ（2対2）</span><div class="seg" id="pairs"></div></div>
     <div class="fld"><span>CPU の強さ</span>
       <div class="seg"><label><input type="radio" name="lv" value="0">よわい</label><label><input type="radio" name="lv" value="1" checked>ふつう</label><label><input type="radio" name="lv" value="2">つよい</label></div></div>
-    <div class="fld"><span>対局の長さ</span>
-      <div class="seg"><label><input type="radio" name="len" value="short" checked>短い（2コマでゴール）</label><label><input type="radio" name="len" value="full">標準（4コマ）</label></div></div>
     <details>
       <summary>詳細設定</summary>
       <label class="chk"><input type="checkbox" id="xTiles" checked><span>特殊マス<small>ブースト(+3)・トラップ(−3)・ステージの仕掛け</small></span></label>
@@ -789,7 +787,7 @@ dialog li{margin:2px 0}
     <li><b>ぴったり待ちの救済</b>：ぴったりの目が出ずに動けない番が2回続くと、次の番はサイコロを2つ振って使う目をえらべます。</li>
     <li><b>コマの光</b>：青く光るコマは「風読み」中で押し戻されません。金色に光るコマは「不屈の陣」中で、取られても3マス戻るだけです。</li>
     <li><b>1の技</b>：最初はだれも持っていません。宝石を拾うと、まだ持っていない人は8種類からランダムで1つ覚え、それからはサイコロで1が出るたびに発動します（ねらい目で選んだ1は対象外）。「すり替え」だけは「振り直す」を押したときに使います。<ul id="techList"></ul></li>
-    <li><b>ウルト</b>：ロールごとの切り札。1試合に1回だけ、だれかがゴールに必要なコマの半分（短い対局は1コマ、標準は2コマ）をゴールさせると全員解禁されます。自分の番にサイコロを振る前に、ボタンか U キーを2回押して使います（気合は使いません）。</li>
+    <li><b>ウルト</b>：ロールごとの切り札。1試合に1回だけ、だれかがゴールに必要なコマの半分（2コマ）をゴールさせると全員解禁されます。自分の番にサイコロを振る前に、ボタンか U キーを2回押して使います（気合は使いません）。</li>
     <li>気合は自分の番が来ると+1、コマを取られると+2、動かせるコマがないと+1（将軍は+2）。満タンになると、サイコロを振る前にスキルを使えます。</li>
   </ul>
   <ul id="roleList"></ul>
@@ -3367,7 +3365,6 @@ const stageSel=()=>document.querySelector('input[name=stage]:checked').value;
 const plainSel=()=>document.querySelector('input[name=game]:checked').value==='plain';
 function readGame(byHand){
   const p=plainSel();document.body.classList.toggle('plaincfg',p);
-  if(byHand)document.querySelector(`input[name=len][value=${p?'full':'short'}]`).checked=true;
 }
 document.querySelectorAll('input[name=game]').forEach(r=>r.onchange=()=>readGame(true));
 $('pairs').innerHTML=L.PAIRS.map((p,i)=>`<label><input type="radio" name="pair" value="${i}" ${i?'':'checked'} aria-label="${teamName(0,p)} 対 ${teamName(1,p)}"><span class="pair">${[0,1].map(t=>[0,1,2,3].filter(s=>p[s]===t).map(chip).join('')).join('<em>対</em>')}</span></label>`).join('')+'<label><input type="radio" name="pair" value="r" aria-label="ランダム"><span class="pair">ランダム</span></label>';
@@ -3420,7 +3417,7 @@ function openSetup(){
   if(p&&(STG[p.stage]||p.stage==='random'))document.querySelector(`input[name=stage][value="${p.stage}"]`).checked=true;
   if(p){seatCfg=p.seats.map(v=>v==='none'?'cpu':v);const pi=p.teams==='random'?'r':Array.isArray(p.teams)?Math.max(0,L.PAIRS.findIndex(x=>x.join()===p.teams.join())):0;
     document.querySelector(`input[name=pair][value="${pi}"]`).checked=true;
-    readTeam();document.querySelector(`input[name=lv][value="${p.level}"]`).checked=true;document.querySelector(`input[name=len][value="${p.len}"]`).checked=true;
+    readTeam();document.querySelector(`input[name=lv][value="${p.level}"]`).checked=true;
     $('xTiles').checked=p.tiles;$('xCards').checked=p.cards;$('xBlocks').checked=p.blocks;
     $('xRoles').checked=p.roles!==null;$('xBounty').checked=p.bounty!==false;$('xEvents').checked=p.events!==false;}
   else readTeam();
@@ -3435,7 +3432,7 @@ function openHome(){
   else{$('rowResume').hidden=!(live||saved());$('bResume').textContent=live?'対局にもどる':'つづきから';$('bPlay').textContent=live?'新しいゲーム':'ゲームを始める';}
   $('win').hidden=true;$('setup').hidden=true;$('pick').hidden=true;$('home').hidden=false;$('app').inert=true;$($('rowResume').hidden?'bPlay':'bResume').focus();
 }
-const cfgNow=()=>({seats:seatCfg.slice(),stage:stageSel(),teams:teamCfg,level:+document.querySelector('input[name=lv]:checked').value,len:document.querySelector('input[name=len]:checked').value,tiles:$('xTiles').checked,cards:$('xCards').checked,blocks:$('xBlocks').checked,roles:$('xRoles').checked?['random','random','random','random']:null,bounty:$('xBounty').checked,events:$('xEvents').checked});
+const cfgNow=()=>({seats:seatCfg.slice(),stage:stageSel(),teams:teamCfg,level:+document.querySelector('input[name=lv]:checked').value,len:'full',tiles:$('xTiles').checked,cards:$('xCards').checked,blocks:$('xBlocks').checked,roles:$('xRoles').checked?['random','random','random','random']:null,bounty:$('xBounty').checked,events:$('xEvents').checked});
 function keepCfg(){if(NET.cfgMode)return;try{if(!plainSel())prefs.last=Object.assign({},prefs.last||{},cfgNow());prefs.auto=$('xAuto').checked;prefs.tap2=$('xTap2').checked;prefs.speed=+document.querySelector('input[name=spd]:checked').value;saveP();}catch(e){}}
 $('setup').addEventListener('change',keepCfg);$('setup').addEventListener('click',keepCfg);
 $('bStart').onclick=()=>{
@@ -3550,7 +3547,7 @@ function netHost(o){
   o=o&&o.code?o:{code:me.code,tries:0};
   snd.init();const back=o.back,name=back?cleanName(prefs.name):netName();NET.code=o.code;netBusy(true);netErr(back?'前の部屋を開き直しています…':'部屋を作っています…',true);let up=false;const ep=++NET.epoch;
   const pcs=new Map(),c0=prefs.last&&Object.assign({},prefs.last,{stage:prefs.last.stage||'meadow',teams:prefs.last.teams||null});
-  NET.cfg=okCfg(c0)?JSON.parse(JSON.stringify(c0)):{seats:['human','cpu','cpu','cpu'],stage:'meadow',teams:null,level:1,len:'short',tiles:true,cards:true,blocks:true,roles:['random','random','random','random'],bounty:true,events:true};
+  NET.cfg=okCfg(c0)?JSON.parse(JSON.stringify(c0)):{seats:['human','cpu','cpu','cpu'],stage:'meadow',teams:null,level:1,len:'full',tiles:true,cards:true,blocks:true,roles:['random','random','random','random'],bounty:true,events:true};
   if(!NET.cfg.teams){NET.cfg.teams=L.PAIRS[0];NET.cfg.seats=NET.cfg.seats.map(v=>v==='none'?'cpu':v);}
   NET.plus=NET.cfg;if(prefs.netPlain)NET.cfg=Object.assign({},NET.cfg,PLAIN,{len:'full'});
   if(back){NET.cfg=back.cfg;NET.plus=okCfg(back.plus)?back.plus:back.cfg;}
@@ -3754,7 +3751,7 @@ function drawLobby(){
     return`<div class="${p?(me?'me':''):NET.kinds[s]}" style="--sc:${COL[s]}">${chip(s)}<b>${p?p.name:NET.kinds[s]==='cpu'?'CPU':'なし'}<small>${NAMES[s]}${c.teams?'・チーム'+'AB'[c.teams[s]]:''}${p?(me?'・あなた':'')+(p.host||host&&p.me?'・部屋主':'')+((host?!p.me&&!p.l:p.off)?'・接続待ち':''):''}</small></b>${!p?`<button data-n="sit${s}" data-sit="${s}">座る</button>`:''}${!p&&host&&!c.teams?`<button data-n="kind${s}" data-kind="${s}">${NET.kinds[s]==='cpu'?'なしにする':'CPUにする'}</button>`:''}</div>`;}).join('')
     +NET.players.filter(p=>p.seat<0).map(p=>`<div class="none" style="--sc:#888"><b>${p.name}<small>席がありません</small></b></div>`).join('');
   document.querySelector(`input[name=netgame][value=${c.plain?'plain':'plus'}]`).checked=true;$('netGame').classList.toggle('lock',!host);document.querySelectorAll('input[name=netgame]').forEach(r=>r.disabled=!host);
-  $('netCfgTxt').textContent=`${c.plain?'追加ルールなし':STG[c.stage].n}・${c.teams==='random'?'チームはランダム':c.teams?'チーム戦':'個人戦'}・${c.len==='full'?'標準':'短い'}・CPU ${['よわい','ふつう','つよい'][c.level]}`+(c.plain?[]:[['tiles','特殊マス'],['cards','カード'],['roles','ロール'],['bounty','賞金首'],['events','ハプニング'],['blocks','ブロック']]).filter(x=>x[0]==='roles'?c.roles===null:c[x[0]]===false).map(x=>'・'+x[1]+'なし').join('');
+  $('netCfgTxt').textContent=`${c.plain?'追加ルールなし':STG[c.stage].n}・${c.teams==='random'?'チームはランダム':c.teams?'チーム戦':'個人戦'}・CPU ${['よわい','ふつう','つよい'][c.level]}`+(c.plain?[]:[['tiles','特殊マス'],['cards','カード'],['roles','ロール'],['bounty','賞金首'],['events','ハプニング'],['blocks','ブロック']]).filter(x=>x[0]==='roles'?c.roles===null:c[x[0]]===false).map(x=>'・'+x[1]+'なし').join('');
   $('bNetCfg').hidden=!host;$('bNetStart').disabled=!host;$('bNetStart').textContent=host?'はじめる':'部屋主を待っています';
   const e=f&&document.querySelector(`#netSeats [data-n="${f}"]`);if(e)e.focus();else if(!$('net').contains(document.activeElement))(host?$('bNetStart'):$('bNetLeave')).focus();
 }
