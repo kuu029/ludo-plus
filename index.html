@@ -47,6 +47,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;alig
 #boardWrap{position:relative;aspect-ratio:1;width:min(100%,calc(100dvh - 76px));margin:0 auto;container-type:inline-size}
 #board{width:100%;height:100%;display:block;border-radius:4.2cqw;box-shadow:var(--shadow);cursor:default}
 #panel{display:flex;flex-direction:column;gap:10px;min-width:0}
+/* the CPU replay strip comes and goes: keep it under the roll button so the button never jumps */
+@media (min-width:821px) and (min-height:501px){#panel>*{order:2}#panel>#status,#panel>#actions{order:0}#panel>#recap,#panel>#hint{order:1}#panel>#status{min-height:67px}}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
 
 #status{display:flex;gap:8px;align-items:center;min-height:52px;font-weight:700}
@@ -80,13 +82,14 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;alig
 .primary:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .primary:disabled{opacity:.45;box-shadow:none}
 .primary.go{animation:nudge 1.6s ease-in-out infinite}
+#bMain.stop{background:var(--panel);color:var(--ink,inherit);border:2px solid var(--line);animation:none}
 @keyframes nudge{50%{filter:brightness(1.18)}}
 .dieBtn{flex:1;min-height:56px;border:2px solid var(--accent);border-radius:var(--r);background:var(--panel);font-weight:800;font-size:22px}
 .dieBtn.sel{background:var(--accent);color:var(--accent-ink)}
 #bUlt.flash{animation:ultGlow 1.1s ease-out 3}@keyframes ultGlow{0%{box-shadow:0 0 0 0 rgba(255,210,63,.95)}100%{box-shadow:0 0 0 16px rgba(255,210,63,0)}}
 .pl .ud{font-style:normal;font-size:11px;font-weight:800;color:#145c32;background:#d9f3e2;border-radius:9px;padding:0 6px;margin-left:4px;white-space:nowrap}
 .dieBtn.reroll{flex:0 0 32%;font-size:17px}
-.dieBtn.rw{font-size:16px}
+.dieBtn.rw{font-size:16px}#bAim.boost{box-shadow:0 0 0 2px #ffd23f,0 0 14px 2px rgba(255,190,0,.5);animation:bstGlow 1.6s ease-in-out infinite}@keyframes bstGlow{50%{box-shadow:0 0 0 2px #ffd23f,0 0 24px 7px rgba(255,190,0,.75)}}.bst{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;background:linear-gradient(#fff07a,#f5b400);color:#5a3a00;font-size:11px;font-weight:900;font-style:normal;vertical-align:middle;animation:bstPop 1.6s ease-in-out infinite}@keyframes bstPop{50%{transform:scale(1.12)}}.dieBtn.num.six{background:linear-gradient(#fff07a,#f5b400);color:#5a3a00;border-color:#c98a00;box-shadow:0 0 12px rgba(255,190,0,.6);line-height:1}.dieBtn.num.six small{display:block;font-size:9px;font-weight:800;white-space:nowrap;letter-spacing:-.02em}.ovd.bsd{filter:drop-shadow(0 0 .06px #ffd23f)}@media (prefers-reduced-motion:reduce){#bAim.boost,.bst{animation:none}}#pickGrid.two>button:not(.offer){display:none}.dieBtn.lt{font-size:14px;line-height:1.25;padding:6px 8px}.dieBtn.lt small{display:block;font-size:11px;font-weight:600;opacity:.85}.dieBtn.lt .td{display:inline-grid;place-items:center;width:1.4em;height:1.4em;margin-right:4px;border-radius:4px;background:#fff;color:#222;font-weight:900;box-shadow:inset 0 0 0 1.5px #222}
 .gbar,.obar{display:inline-flex;gap:2px;vertical-align:middle;margin-left:3px}.gbar i,.obar i{display:inline-block;width:7px;height:11px;border-radius:2px;border:1.5px solid currentColor;opacity:.35}.gbar i.f{background:currentColor;opacity:1}.gbar.full i{background:#f5b400;border-color:#b07800;opacity:1}
 .obar i{width:6px;height:6px;border-radius:50%;border-color:#c26a00}.obar i.f{background:#f08c00;opacity:1}
 .tk1{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:4px;border-radius:5px;background:#fffdf6;border:1.5px solid var(--sub);position:relative;font-style:normal;font-size:13px;vertical-align:middle}.tk1::before{content:'1';position:absolute;top:-6px;left:-6px;width:13px;height:13px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:9px;font-weight:900;line-height:13px;text-align:center}.tk1.no{border-style:dashed;opacity:.55}.tk1.no::before{background:#8a93a3;color:#fff}
@@ -322,7 +325,7 @@ body.netcfg #setup .fld:has(.steps),body.netcfg #setup .fld:has(#seats){display:
 #info .row{position:sticky;bottom:-22px;background:var(--panel);padding:10px 0 22px;margin-bottom:-22px}
 .s2star{stroke:#3a2c00!important}
 
-#players{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}
+#players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:12px}#players>.pl{min-width:0;overflow:hidden}
 .pl{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--panel)}
 .pl>i{grid-row:span 2}.pl>b{white-space:nowrap}.pl span{font-size:11px}
 .pl.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
@@ -552,7 +555,7 @@ dialog li{margin:2px 0}
   #status{min-height:44px;padding:6px 10px}
   #msg{font-size:14px}
   .primary{min-height:64px}
-  #players{grid-template-columns:repeat(4,1fr)}
+  #players{grid-template-columns:repeat(4,minmax(0,1fr))}
   .pl{display:flex;flex-direction:column;gap:0;padding:3px;font-size:10px;text-align:center}
   .pl span{margin:0}
   #log{max-height:2.4em;overflow:hidden;padding:4px 10px}
@@ -563,12 +566,14 @@ dialog li{margin:2px 0}
   #panel{display:contents}
   #players{order:1;gap:4px}#boardWrap{order:2;width:min(100%,calc(100dvh - 448px));min-width:min(100%,270px)}
   #status{order:3;min-height:40px;padding:3px 8px}#msg{font-size:13px;line-height:1.3}#who{width:24px;height:24px}
-  #recap{order:4;padding:1px 4px;font-size:11px;min-height:26px}#recap>div{display:flex;gap:10px;max-height:24px;overflow:auto hidden;white-space:nowrap}#recap button{min-height:24px;padding:0 6px;font-size:11px}#recap kbd{display:none}
-  #hint{order:4;padding:2px 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:24px}
+  #recap{order:5;padding:1px 4px;font-size:11px;min-height:26px}#recap>div{display:flex;gap:10px;max-height:24px;overflow:auto hidden;white-space:nowrap}#recap button{min-height:24px;padding:0 6px;font-size:11px}#recap kbd{display:none}
+  #hint{order:5;padding:2px 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:24px}
   #evt{order:5;padding:1px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#evt:not(.on){display:none}#volc{order:5;padding:1px 10px}
-  #actions{order:6}.primary,.dieBtn{min-height:50px}
+  #actions{order:4}.primary,.dieBtn{min-height:50px}
   #bUlt{order:7;padding:2px 10px 5px;min-height:40px}#bUlt small,#bUlt kbd{display:none}
-  #bAim{order:7;padding:3px 10px 6px;min-height:44px}#bAim small+small,#bAim kbd{display:none}#bAim small{line-height:1.2}
+  #bAim{order:7;padding:3px 10px 6px;min-height:44px}#bAim small,#bAim kbd{display:none}
+  /* the replay strip and the hint share one row under the button, so the hand stays on screen */
+  main:has(#recap:not([hidden])) #hint{display:none}
   #tray{order:8}.tk{min-height:44px;padding:1px;font-size:11px;line-height:1.15}
   #hand{order:9}.card{min-height:46px;padding:3px 8px;line-height:1.2}.card kbd{display:none}
   #log{order:10;font-size:11px;max-height:26px;padding:3px 10px}#keys{order:11}
@@ -783,19 +788,19 @@ dialog li{margin:2px 0}
   <ul>
     <li>全員1コマ出陣した状態で始まります。盤上に自分のコマがなく（残りがすべて基地）、6以外が2回続いたら、2回目でそのまま1コマ出陣して番が終わります。この番は「動けなかった番」として気合もたまります。</li>
     <li>対局前に、1人1つロールを選びます（重複なし）。CPUは残りからランダムです。</li>
-    <li><b>逆転の追い風</b>：ロールありの対局で、ほかの全員より大きく遅れている人（チーム戦はチーム）は、外周のコマが1マス多く進みます（ぴったりゴールを越えない範囲）。相手のだれかのコマが盤の半分を越えてから働きます。上の欄に「🍃追い風」、動かすコマの行き先に「🍃+1」と出ます。</li>
+    <li><b>逆転の追い風</b>：ロールありの対局で、相手よりゴールしたコマが少なく、しかも大きく遅れている人（チーム戦はチーム）は、相手にコマを取られたり、突風や地雷で戻されたりしたとき、気合がさらに+2たまります。相手のだれかのコマが盤の半分を越えてから働きます。上の欄に「🍃追い風」と出ます。</li>
     <li><b>ぴったり待ちの救済</b>：ぴったりの目が出ずに動けない番が2回続くと、次の番はサイコロを2つ振って使う目をえらべます。</li>
-    <li><b>コマの光</b>：青く光るコマは「風読み」中で押し戻されません。金色に光るコマは「不屈の陣」中で、取られても3マス戻るだけです。</li>
-    <li><b>1の技</b>：最初はだれも持っていません。宝石を拾うと、まだ持っていない人は8種類からランダムで1つ覚え、それからはサイコロで1が出るたびに発動します（ねらい目で選んだ1は対象外）。「すり替え」だけは「振り直す」を押したときに使います。<ul id="techList"></ul></li>
+    <li><b>コマの光</b>：青く光るコマは「踏んばり」中で押し戻されません。金色に光るコマは「不屈の陣」中で、取られても3マス戻るだけです。</li>
+    <li><b>1の技</b>：最初はだれも持っていません。宝石を拾うと、まだ持っていない人は、8種類からランダムに出る2つのうち1つを選んで覚え、それからはサイコロで1が出るたびに発動します（ねらい目で選んだ1は対象外）。「振り直し」だけは「振り直す」を押したときに使います。<ul id="techList"></ul></li>
     <li><b>ウルト</b>：ロールごとの切り札。1試合に1回だけ、だれかがゴールに必要なコマの半分（2コマ）をゴールさせると全員解禁されます。自分の番にサイコロを振る前に、ボタンか U キーを2回押して使います（気合は使いません）。</li>
     <li>気合は自分の番が来ると+1、コマを取られると+2、動かせるコマがないと+1（将軍は+2）。満タンになると、サイコロを振る前にスキルを使えます。</li>
   </ul>
   <ul id="roleList"></ul>
   <ul>
-    <li>突風・狙撃・入れ替えは、安全マス・シールド・ブロックの相手には使えません。地雷は自分のコマのマスか前方6マス以内に置け、相手には見えません。3個まで（4個目を置くと1つ消えます）で、特殊マスと安全マスには置けません。踏んだ相手は6マス戻って1回休み（そのコマだけ動かせません。取られると解けます）、置いた工兵は気合+1とカード1枚。戻る先に壁やシールドがあると、その場に留まります。</li>
+    <li>突風・射抜き・入れ替えは、安全マス・シールド・ブロックの相手には使えません。地雷は自分のコマのマスか前方6マス以内に置け、相手には見えません。3個まで（4個目を置くと1つ消えます）で、特殊マスと安全マスには置けません。踏んだ相手は6マス戻って1回休み（そのコマだけ動かせません。取られると解けます）、置いた工兵は気合+1とカード1枚。戻る先に壁やシールドがあると、その場に留まります。</li>
     <li>入れ替えは、自分も相手も安全マス・シールド・ブロック以外にいて、どちらも自分のスタートやゴール入口をまたがない場合だけ使えます。</li>
-    <li>狙撃が届く距離は、狩人が最後に使った出目で決まります。1〜3なら3マス、4・5ならその数、6なら10マスです。狩人の気合が満タンになると、届くマスに小さな点が、撃てる相手のコマに照準が出ます。</li>
-    <li>狙撃で基地に戻しても、もう1回・狩人の気合・賞金首のごほうびはありません（普通に移動して取ったときだけ）。</li>
+    <li>射抜きは、狩人のコマの前方6マスまで届きます。安全マスにいるコマからは8マス届きます（待ち伏せ）。狩人の気合が満タンになると、届くマスに小さな点が、撃てる相手のコマに照準が出ます。</li>
+    <li>射抜かれたコマは、すぐ後ろの安全マスまで戻ります。⚡あふれ2つで基地まで戻したときも、もう1回・賞金首のごほうびはありません（普通に移動して取ったときだけ）。</li>
     <li>守護者のコマは、突風では2マスしか戻らず、地雷を踏んでも3マス戻るだけで休みません。</li>
   </ul>
   <h3>賞金首</h3>
@@ -803,6 +808,8 @@ dialog li{margin:2px 0}
   <h3>宝石とゴールのごほうび</h3>
   <ul><li>特殊マスがあるとき、盤に宝石がなければ約2周ごとに1つ現れます。最初に止まった人は、1の技を持っていなければ1の技を覚え、持っていればカード1枚か気合+3（どちらかランダム）をもらえます。</li>
     <li><b>あふれ</b>：気合が満タンのときに入った気合は、ゲージの横の「あふれ」にたまり、5つたまるとカードが1枚もらえます（手札が2枚なら、空くまで待ちます）。</li>
+    <li><b>⚡あふれ強化</b>：あふれが2つ以上あると、奇術師・走者・守護者・狩人のスキルが強くなります（勝負師は1つで強くなります）。強化が役に立つときだけ、必要な数のあふれを使います。使えるときは、スキルのボタンが金色に光ります。</li>
+    <li><b>🤝おすそわけ</b>（チーム戦）：ゲージもあふれも満タンのときに入った気合は、味方のゲージに届きます。</li>
     <li>コマをゴールさせるたびに（最後の1コマ以外）、カード1枚・気合+3・このあとの移動+2から1つえらべます。</li></ul>
   <h3>ハプニング</h3>
   <ul><li>対局の最初の番と、どれかのコマがゴールするたびに起こります。ルールは変わりません。</li>
@@ -838,7 +845,9 @@ const Ludo=(()=>{
 const STAGES={meadow:{g:'warp'},ice:{g:'ice'},volcano:{g:'erupt'},sky:{g:'spring'},casino:{g:'roulette'},village:{g:'call'}};
 const stageOf=st=>Object.hasOwn(STAGES,st.stage)?st.stage:'meadow';
 /* the volcano erupts at the start of every 4th round: all craters at once */
-const seatsIn=s=>s.settings.seats.filter(x=>x!=='none').length,volcOn=s=>!!s.settings.tiles&&stageOf(s.settings)==='volcano',volcLeft=s=>{const P=4*seatsIn(s);return P-s.turns%P;};
+const seatsIn=s=>s.settings.seats.filter(x=>x!=='none').length,volcOn=s=>!!s.settings.tiles&&stageOf(s.settings)==='volcano',volcLeft=s=>{if(s.volcCd!=null)return s.volcCd;const P=4*seatsIn(s);return P-s.turns%P;},
+  /* seats still taking turns: the eruption keeps to every 4 rounds even after some have finished */
+  inTurn=s=>[0,1,2,3].filter(t=>s.settings.seats[t]!=='none'&&(!s.ranks.includes(t)||helps(s,t))).length||1;
 function craters(){const o=[];for(let i=0;i<N;i++)if(TILE[i]==='warp')o.push(i);return o;}
 const nearCrater=i=>craters().some(c=>Math.min((i-c+N)%N,(c-i+N)%N)<=1);
 /* every stage shares one board; use() stays as the hook a second board would need */
@@ -851,8 +860,8 @@ const COMMON={shield:3,double:3,split:2,high:2,tweak:2,spirit:2};
 const RCARD={gambler:'bet',wind:'tailwind',engineer:'shortcut',magician:'quick',guardian:'rally',general:'march',runner:'run3',hunter:'track'},RCHANCE=.3;
 /* roles: one passive each, plus a skill that costs this much spirit */
 /* prices stay close together; strength is balanced through what the skills do */
-const ROLES={gambler:{cost:5},wind:{cost:6},engineer:{cost:4},magician:{cost:5},guardian:{cost:4},general:{cost:6},runner:{cost:5},hunter:{cost:5}};
-const TUNE={aim:5,gust:5,reach:10,longReach:13,back:6,longBack:6,stun:1,range:10,minRange:3,jackpot:10,gGust:2,gBack:3,gStun:0};
+const ROLES={gambler:{cost:5},wind:{cost:6},engineer:{cost:4},magician:{cost:5},guardian:{cost:6},general:{cost:6},runner:{cost:5},hunter:{cost:5}};
+const TUNE={udTeam:16,udGoal:1,ovBoost:2,farReach:20,aim:5,gust:5,reach:10,longReach:13,back:6,longBack:6,stun:1,range:10,minRange:3,jackpot:10,gGust:2,gBack:3,gStun:0};
 const isRole=(s,seat,k)=>!!s.roles&&s.roles[seat]===k;
 const gauge=s=>!!(s.settings.power||s.roles);
 /* cost(): gauge needed for the seat's skill */
@@ -866,6 +875,13 @@ const tires=st=>duel(st)||full(st)&&!st.teams;
 const heavy=s=>!!s.roles&&(isRole(s,s.turn,'guardian')?false:isRole(s,s.turn,'runner')&&s.sprint&&!s.settings.teams);
 const tail=s=>(s.skillUsed&&!duel(s.settings)&&isRole(s,s.turn,'wind')?3:0)+(s.ranks.includes(s.turn)?0:(s.sanct&&s.sanct[s.turn]>0?2:0)+(s.ultRun&&s.ultRun[s.turn]>0?3:0));
 const cost=(s,seat)=>s.roles&&s.roles[seat]?ROLES[s.roles[seat]].cost:PMAX;
+/* overflow boosts: two overflow marks make a skill stronger. Spent only when the boost actually does something */
+// overflow marks a boost costs: the gambler's 6 needs only one
+const ovNeed=(s,seat)=>isRole(s,seat,'gambler')?1:TUNE.ovBoost,
+  ovOk=(s,seat)=>!!s.roles&&!!s.over&&s.over[seat]>=ovNeed(s,seat),
+  ovSpend=(s,seat,ev,k)=>{s.over[seat]-=ovNeed(s,seat);ev.push({e:'ovUse',seat,k,v:s.over[seat]});},
+  nextSafe=(s,p)=>{let k=1;while(k<N&&!SAFE.has((p.idx+k)%N))k++;return k;},
+  swapReach=(s,seat)=>ovOk(s,seat)?TUNE.farReach:reachOf(s);
 const PMAX=3,PAIRS=[[0,1,0,1],[0,0,1,1],[0,1,1,0]];
 /* teams: settings.teams is null or the team number of each seat */
 const friend=(s,a,b)=>a===b||(!!s.settings.teams&&s.settings.teams[a]===s.settings.teams[b]);
@@ -939,7 +955,9 @@ if(!s.ranks)s.ranks=[];if(!s.power)s.power=[0,0,0,0];if(!s.mines)s.mines={};if(!
 const isEv=(s,k)=>!!s.event&&s.event.k===k;
 const alive=s=>[0,1,2,3].filter(i=>s.settings.seats[i]!=='none'&&!s.ranks.includes(i));
 function gain(s,seat,n,ev,why){if(!gauge(s)||s.ranks.includes(seat))return;const b=s.power[seat];s.power[seat]=Math.min(cost(s,seat),b+n);if(s.power[seat]!==b)ev.push({e:'power',seat,v:s.power[seat],n:s.power[seat]-b,why:why||''});
-  const ov=b+n-s.power[seat];if(ov>0&&s.settings.cards&&s.over){const o0=s.over[seat];s.over[seat]=Math.min(OVMAX,o0+ov);if(s.over[seat]!==o0)ev.push({e:'over',seat,v:s.over[seat],n:s.over[seat]-o0});overCash(s,seat,ev);}}
+  const ov=b+n-s.power[seat];if(ov>0&&s.settings.cards&&s.over){const o0=s.over[seat];s.over[seat]=Math.min(OVMAX,o0+ov);
+    // team play: what spills past a full overflow goes to the partner's gauge (once, not back again)
+    const left=o0+ov-s.over[seat];if(left>0&&why!=='team'&&s.settings.teams){const q=partner(s,seat),room=s.ranks.includes(q)?0:cost(s,q)-s.power[q]+OVMAX-s.over[q];if(room>0){const m=Math.min(left,room);ev.push({e:'spill',from:seat,to:q,n:m});gain(s,q,m,ev,'team');}}if(s.over[seat]!==o0)ev.push({e:'over',seat,v:s.over[seat],n:s.over[seat]-o0});overCash(s,seat,ev);}}
 /* the single most advanced piece on the outer track carries the bounty */
 function bounty(s){
   if(!s.settings.bounty)return null;let b=null,bv=19,tie=false;
@@ -982,23 +1000,28 @@ function refreshBlocks(s){
 }
 
 /* nobody sits out for long: with no piece on the board, two failed rolls make the next one a sure sortie */
-/* a player (or team) behind every opponent by 8 progress (teams 12) gets the underdog tailwind */
+/* the underdog tailwind (+2 power when hit): fewer pieces home than every opposing side, and behind them by 8 progress or more (teams TUNE.udTeam) */
 function underdog(s,seat){if(!s.roles||s.ranks.includes(seat))return false;
   // not in the opening: only once an opponent's piece is past the halfway point
-  if(!s.pieces.some(q=>!friend(s,q.seat,seat)&&prog(q)>=36))return false;const sc=u=>s.pieces.filter(p=>p.seat===u).map(prog).sort((x,y)=>y-x).slice(0,need(s)).reduce((x,y)=>x+y,0),ts=u=>sc(u)+(s.settings.teams?sc(partner(s,u)):0),al=alive(s).filter(u=>!friend(s,u,seat));return al.length>0&&ts(seat)<Math.min(...al.map(ts))-(s.settings.teams?12:8);}
+  if(!s.pieces.some(q=>!friend(s,q.seat,seat)&&prog(q)>=36))return false;
+  // fewer pieces home than every opposing side
+  const gl=u=>goals(s,u)+(s.settings.teams?goals(s,partner(s,u)):0),og=alive(s).filter(u=>!friend(s,u,seat));if(!og.length||gl(seat)>Math.min(...og.map(gl))-TUNE.udGoal)return false;const sc=u=>s.pieces.filter(p=>p.seat===u).map(prog).sort((x,y)=>y-x).slice(0,need(s)).reduce((x,y)=>x+y,0),ts=u=>sc(u)+(s.settings.teams?sc(partner(s,u)):0),al=alive(s).filter(u=>!friend(s,u,seat));return al.length>0&&ts(seat)<=Math.min(...al.map(ts))-(s.settings.teams?TUNE.udTeam:8);}
+/* hit while in the tailwind (captured, blown back, mined): +2 気合 on top */
+const hurt=(s,ev,u)=>{if(underdog(s,u))gain(s,u,2,ev,'underdog');};
 const stranded=(s,seat)=>s.pieces.every(p=>p.seat!==seat||(p.zone!=='track'&&p.zone!=='home'));
 const sureOut=(s,seat)=>s.dry[seat]>=2&&stranded(s,seat);
 /* path a piece would take with die d; null if illegal */
 function moveTarget(s,p,d,back){
   const path=[],even=d%2===0;
-  if(s.stun[p.id])return null; // caught by a mine
+  if(s.stun[p.id]||fresh(s,p))return null; // caught by a mine; or just sent out by the general's relay
   if(p.zone!=='base'){
     if(s.sprint)d=sprintOf(s,d);
     if(s.bet&&even)d*=2;
+    const left=p.zone==='home'?5-p.idx:LAST+6-rel(p.seat,p.idx),d0=d;
     if(isEv(s,'wind'))d++;
     if(!back)d+=tail(s)+(s.plus||0)+(s.gplus||0);
-    // underdog tailwind: one square more on the outer track, never past an exact finish
-    if(!back&&p.zone==='track'&&underdog(s,p.seat)){const r=rel(p.seat,p.idx);d=Math.min(d+1,Math.max(d,LAST+6-r));}
+    // the bonuses that come on their own never push past a finish the die itself could reach
+    if(!back&&d0<=left&&d>left)d=left;
     // the runner may overshoot the goal
     if(!back&&isRole(s,p.seat,'runner'))d=p.zone==='home'?Math.min(d,5-p.idx):p.zone==='track'?Math.min(d,LAST+6-rel(p.seat,p.idx)):d;
   }
@@ -1024,19 +1047,23 @@ function moveParts(s,p,d,back){const o=[{k:'dice',n:d}];if(p.zone==='base'||back
   if(s.skillUsed&&!duel(s.settings)&&isRole(s,s.turn,'wind'))add('gust',3);
   if(!s.ranks.includes(s.turn)){if(s.sanct&&s.sanct[s.turn]>0)add('guard',2);if(s.ultRun&&s.ultRun[s.turn]>0)add('run',3);}
   add('card',s.plus||0);add('gplus',s.gplus||0);
-  if(p.zone==='track'&&underdog(s,p.seat))add('underdog',1);
-  return o;}
+  // bonuses stop at a finish the die itself reaches (as in moveTarget): trim them from the last one back
+  const left=p.zone==='home'?5-p.idx:p.zone==='track'?LAST+6-rel(p.seat,p.idx):99,base=o.filter(q=>q.k==='dice'||q.k==='sprint'||q.k==='bet').reduce((a,b)=>a+b.n,0);
+  let over=o.reduce((a,b)=>a+b.n,0)-left;if(base<=left&&over>0)for(let i=o.length-1;i>0&&over>0;i--){if(o[i].k==='sprint'||o[i].k==='bet')continue;const c=Math.min(over,o[i].n);o[i].n-=c;over-=c;}
+  return o.filter((q,i)=>i===0||q.n>0);}
 /* why a piece of the mover cannot move with this roll */
-function stuckWhy(s,p){if(s.stun[p.id])return'stun';if(p.id===s.splitFrom)return'split';if(p.zone==='base')return'base';if(p.zone!=='track'&&p.zone!=='home')return'';
-  const tot=moveParts(s,p,s.dice,false).filter(q=>q.k!=='underdog').reduce((a,b)=>a+b.n,0),left=p.zone==='home'?5-p.idx:LAST+6-rel(p.seat,p.idx);
-  if(tot>left&&!isRole(s,p.seat,'runner'))return'exact:'+left;
+const fresh=(s,p)=>!!s.fresh&&s.fresh.id===p.id&&s.fresh.t===s.turns;
+function stuckWhy(s,p){if(s.stun[p.id])return'stun';if(fresh(s,p))return'fresh';if(p.id===s.splitFrom)return'split';if(p.zone==='base')return'base';if(p.zone!=='track'&&p.zone!=='home')return'';
+  const parts=moveParts(s,p,s.dice,false),left=p.zone==='home'?5-p.idx:LAST+6-rel(p.seat,p.idx);
+  if(parts.filter(q=>q.k==='dice'||q.k==='sprint'||q.k==='bet').reduce((a,b)=>a+b.n,0)>left&&!isRole(s,p.seat,'runner'))return'exact:'+left;
+  const tot=parts.reduce((a,b)=>a+b.n,0);
   if(p.zone==='track'){const r=rel(p.seat,p.idx),ghost=isRole(s,p.seat,'engineer')||s.ultRun&&s.ultRun[p.seat]>0&&isRole(s,p.seat,'runner');
     for(let k=1;k<=Math.min(tot,LAST-r);k++){const i=(p.idx+k)%N;if(enemyBlock(s,i,p.seat)&&!(ghost&&k<tot))return'block';}
     if(r+tot<=LAST&&shieldedEnemy(s,(p.idx+tot)%N,p.seat))return'shield';}
   return'';}
 /* why an opponent's piece cannot be swapped with piece aId */
 function swapWhy(s,aId,bId,reach){const a=s.pieces[aId],b=s.pieces[bId];if(b.zone!=='track')return'';
-  if(SAFE.has(b.idx))return'安全マスにいる';if(s.shields[b.id])return'シールド中';if(s.walls&&s.walls[b.idx]!=null)return'土のうの上にいる';
+  if(SAFE.has(b.idx))return'安全マスにいる';if(s.shields[b.id])return'シールド中';if(s.walls&&s.walls[b.idx]!=null)return'通せんぼのマスにいる';
   if(s.pieces.filter(q=>q.zone==='track'&&q.idx===b.idx).length>1)return'ほかのコマと同じマスにいる';
   if(isRole(s,b.seat,'magician'))return'奇術師は入れ替えられない';
   if(reach){const d=(b.idx-a.idx+N)%N;if(d<1||d>reach)return`えらんだコマの前方${reach}マスの外`;if(rel(a.seat,a.idx)+d>LAST)return'自分のコマがゴール前の入口を越えてしまう';if(rel(b.seat,b.idx)<d)return'相手のコマが開始マスより後ろへ戻ってしまう';}
@@ -1052,7 +1079,7 @@ function moves(s){
   return out;
 }
 function swapPairs(s,seat,reach){ // reach: the magician's range; neither side may be carried across its own start or home entry
-  const out=[],alone=p=>p.zone==='track'&&!SAFE.has(p.idx)&&!s.shields[p.id]&&!(s.walls&&s.walls[p.idx]!=null)&&s.pieces.filter(q=>q.zone==='track'&&q.idx===p.idx).length===1;
+  const out=[],alone=p=>p.zone==='track'&&(isRole(s,seat,'magician')||!SAFE.has(p.idx))&&!s.shields[p.id]&&!(s.walls&&s.walls[p.idx]!=null)&&s.pieces.filter(q=>q.zone==='track'&&q.idx===p.idx).length===1;
   for(const a of s.pieces){if(a.seat!==seat||!alone(a))continue;
     for(const b of s.pieces){if(friend(s,b.seat,seat)||!alone(b)||isRole(s,b.seat,'magician'))continue; // a magician can't be swapped by others
       if(reach){const d=(b.idx-a.idx+N)%N;if(d<1||d>reach||rel(a.seat,a.idx)+d>LAST||rel(b.seat,b.idx)<d)continue;}
@@ -1062,10 +1089,11 @@ function swapPairs(s,seat,reach){ // reach: the magician's range; neither side m
 }
 function skillActions(s,seat){
   const r=s.roles[seat],own=s.pieces.filter(p=>p.seat===seat),out=[];
-  if(r==='wind'){for(const p of s.pieces)if(gustPath(s,p,seat))out.push({t:'skill',a:p.id});}
+  // the wind: an opponent is blown back, or a teammate's piece is carried on to the next safe square
+  if(r==='wind'){for(const p of s.pieces)if(gustPath(s,p,seat))out.push({t:'skill',a:p.id});else if(p.zone==='track'&&p.seat!==seat&&friend(s,p.seat,seat)&&!s.stun[p.id]&&nudge(s,p,nextSafe(s,p)))out.push({t:'skill',a:p.id});}
   // the engineer lays a mine on its piece's square or up to 6 ahead (not on safe or special squares)
   else if(r==='engineer'){const seen=new Set();for(const p of own)if(p.zone==='track'&&!s.stun[p.id])for(let k=0;k<=6;k++){const i=(p.idx+k)%N;if(rel(p.seat,p.idx)+k>LAST)break;if(SAFE.has(i)||TILE[i]||seen.has(i)||s.mines[i]!=null&&friend(s,s.mines[i],seat))continue;seen.add(i);out.push({t:'skill',a:p.id,at:i});}}
-  else if(r==='magician'){for(const pr of swapPairs(s,seat,reachOf(s)))out.push({t:'skill',a:pr[0],b:pr[1]});}
+  else if(r==='magician'){for(const pr of swapPairs(s,seat,swapReach(s,seat)))out.push({t:'skill',a:pr[0],b:pr[1]});}
   else if(r==='guardian'){if(own.some(p=>p.zone==='track'&&!s.shields[p.id]))out.push({t:'skill'});}
   else if(r==='general'){if(relayPlan(s,seat))out.push({t:'skill'});}
   else if(r==='runner'){if(own.some(p=>p.zone==='track'))out.push({t:'skill'});}
@@ -1073,9 +1101,9 @@ function skillActions(s,seat){
   return out;
 }
 /* the hunter's piece that has e within range ahead */
-/* the snipe's reach follows the hunter's last die: at least 3, and a 6 reaches 10 */
-const snipeRange=(s,seat)=>{if(!(s.settings.teams||duel(s.settings)))return TUNE.range;const d=s.lastRoll?s.lastRoll[seat]:3;return d===6?TUNE.jackpot:Math.max(TUNE.minRange,d);};
-const shooter=(s,e,seat)=>s.pieces.find(p=>p.seat===seat&&p.zone==='track'&&(e.idx-p.idx+N)%N>=1&&(e.idx-p.idx+N)%N<=snipeRange(s,seat));
+/* the shot reaches 6 squares ahead; from a safe square (the ambush) 8 */
+const snipeRange=(s,seat,p)=>(s.settings.teams||duel(s.settings)?6:TUNE.range)+(p&&SAFE.has(p.idx)?2:0);
+const shooter=(s,e,seat)=>s.pieces.find(p=>p.seat===seat&&p.zone==='track'&&(e.idx-p.idx+N)%N>=1&&(e.idx-p.idx+N)%N<=snipeRange(s,seat,p));
 function legalActions(s){
   use(s);
   const seat=s.turn;
@@ -1084,7 +1112,7 @@ function legalActions(s){
     const full=gauge(s)&&s.power[seat]>=cost(s,seat)&&!s.ranks.includes(seat);
     if(full&&s.roles&&!s.skillUsed)out.push(...skillActions(s,seat));
     if(s.roles&&ultOk(s,seat))out.push({t:'ult'});
-    if(full&&(s.roles?isRole(s,seat,'gambler'):s.settings.power)&&(!s.double||s.waitDbl))for(let d=1;d<=(s.roles?TUNE.aim:6);d++){
+    if(full&&(s.roles?isRole(s,seat,'gambler'):s.settings.power)&&(!s.double||s.waitDbl))for(let d=1;d<=(s.roles?(ovOk(s,seat)?6:TUNE.aim):6);d++){
       if(d===6&&s.sixCount>=2&&!s.roles)continue;
       if(s.pieces.some(p=>p.seat===seat&&(moveTarget(s,p,d,false)||(s.reverse&&moveTarget(s,p,d,true)))))out.push({t:'aim',d});
     }
@@ -1109,6 +1137,7 @@ function legalActions(s){
   }
   if(s.phase==='pickDie')return s.dice2.map((x,k)=>({t:'die',k}));
   if(s.phase==='reward')return s.rw.opts.map(k=>({t:'reward',k}));
+  if(s.phase==='learn')return s.lp.opts.map(k=>({t:'learn',k}));
   if(s.phase==='move'){const m=moves(s);if(s.reroll)m.push({t:'reroll'});if(m.length&&helps(s,s.turn))m.push({t:'skip'});return m;}
   if(s.phase==='discard')return s.hands[seat].map((c,i)=>({t:'discard',i}));
   return[];
@@ -1130,7 +1159,8 @@ function endTurn(s,ev,extra,why){
   let t=seat;do{t=(t+1)%4;}while(s.settings.seats[t]==='none'||(s.ranks.includes(t)&&!helps(s,t)));
   s.turn=t;s.turns++;s.phase='roll';
   // two exact-finish waits in a row: this turn rolls two dice and picks one
-  if(s.waitRun&&s.waitRun[t]>=2){s.double=true;s.waitDbl=true;ev.push({e:'waitDice',seat:t});}
+  // counted for whoever moves this turn: a finished player rolling for the partner uses the partner's count
+  {const mw=mover(s);if(s.waitRun&&s.waitRun[mw]>=2){s.double=true;s.waitDbl=true;ev.push({e:'waitDice',seat:mw});}}
   // the engineer's sandbags and the wind's calm last until their owner's next turn
   if(s.walls)for(const k in s.walls)if(s.walls[k]===t){delete s.walls[k];ev.push({e:'wallOff',at:+k});}
   if(s.calm)s.calm[t]=0;
@@ -1139,11 +1169,10 @@ function endTurn(s,ev,extra,why){
   if(s.gshield)for(const id in s.gshield)if(s.gshield[id]===t||!s.shields[id])delete s.gshield[id];
   if(off.length)ev.push({e:'shieldOff',ids:off});
   ev.push({e:'turn',seat:t});
-  if(volcOn(s)&&s.turns%(4*seatsIn(s))===0){const hits=[];
+  if(volcOn(s)&&(s.volcCd=(s.volcCd!=null?s.volcCd:4*seatsIn(s)-(s.turns-1)%(4*seatsIn(s)))-1)<=0){s.volcCd=4*inTurn(s);const hits=[];
     for(const q of s.pieces){if(q.zone!=='track'||!nearCrater(q.idx))continue;const pa=gustPath(s,q,-1,isRole(s,q.seat,'guardian')?2:3);if(pa){q.idx=pa[pa.length-1];refreshBlocks(s);hits.push({p:q.id,path:pa.map(i=>({zone:'track',idx:i}))});}}
     ev.push({e:'eruptAll',hits});
-    // the hunter's passive: +2 for each opponent piece the eruption throws back
-    if(s.roles)for(let h=0;h<4;h++)if(isRole(s,h,'hunter')&&!s.ranks.includes(h)){const n=hits.filter(x=>!friend(s,x.p>>2,h)).length;if(n)gain(s,h,2*n,ev,'erupt');}}
+}
   if(s.roles)gain(s,t,1,ev,'turn');overCash(s,t,ev);
   if(s.startRain){s.startRain=false;happen(s,ev,null);}
   nextEvent(s,ev);gemTick(s,ev);
@@ -1162,7 +1191,9 @@ function gemFor(s,seat){const c=[];for(const p of s.pieces)if(p.seat===seat&&p.z
 /* 1-techs: nobody starts with one; a gem teaches one at random (one each, kept for the game) */
 const OVMAX=5;const TECHS=['general','guardian','engineer','magician','runner','wind','gambler','hunter'];
 const techOf=(s,seat)=>s.tech?s.tech[seat]:null;
-function learn(s,seat,ev){if(!s.tech)s.tech=[null,null,null,null];const held=s.tech.filter(Boolean),pool=TECHS.filter(k=>!held.includes(k)),from=pool.length?pool:TECHS,k=from[Math.floor(rnd(s)*from.length)];s.tech[seat]=k;ev.push({e:'learn',seat,k});}
+/* a gem offers two techs (ones nobody holds first); the mover picks one once the move is done */
+function learn(s,seat,ev){if(!s.tech)s.tech=[null,null,null,null];const held=s.tech.filter(Boolean),pool=TECHS.filter(k=>!held.includes(k)),rest=TECHS.filter(k=>!pool.includes(k)),pick=a=>a.splice(Math.floor(rnd(s)*a.length),1)[0],opts=[];
+  while(opts.length<2&&(pool.length||rest.length))opts.push(pick(pool.length?pool:rest));s.lp={seat,opts};ev.push({e:'learnAsk',seat,opts});}
 /* the happening, at the start and whenever a piece reaches its goal: a rain of gems while someone lacks a 1-tech, then a delivery of cards for the side that did not score */
 function happen(s,ev,scorer){if(!s.settings.events||s.settings.plain)return;
   const live=alive(s).filter(t=>t!==scorer||goals(s,t)<need(s)),lack=live.filter(t=>!techOf(s,t));
@@ -1192,7 +1223,7 @@ function applyDie(s,d,ev){
     s.dry[w]=st&&!A?Math.min(2,s.dry[w]+1):0;ev.push({e:'pass',seat,d,rescue:!!A});
     if(A){A.zone='track';A.idx=OFF[w];refreshBlocks(s);ev.push({e:'move',p:A.id,path:[{zone:'track',idx:A.idx}],out:true,back:false});}
    // exact-finish waits: every piece on the board needs an exact roll it did not get
-   {const own=s.pieces.filter(p=>p.seat===w&&(p.zone==='track'||p.zone==='home'));const ew=!A&&own.length>0&&own.every(p=>!s.stun[p.id]&&(p.zone==='home'?5-p.idx:LAST+6-rel(p.seat,p.idx))<=6);if(!s.waitRun)s.waitRun=[0,0,0,0];s.waitRun[w]=ew?s.waitRun[w]+1:0;if(ew)ev.push({e:'waitN',seat:w,n:s.waitRun[w]});}
+   {const own=s.pieces.filter(p=>p.seat===w&&(p.zone==='track'||p.zone==='home'));const ew=!A&&own.length>0&&own.every(p=>!s.stun[p.id]&&(p.zone==='home'?5-p.idx:LAST+6-rel(p.seat,p.idx))<=6);if(!s.waitRun)s.waitRun=[0,0,0,0];if(!ew)s.waitRun[w]=0;else if(s.waitAt!==s.turns){s.waitAt=s.turns;s.waitRun[w]++;ev.push({e:'waitN',seat:w,n:s.waitRun[w]});}}
    oneMiss(s,seat,ev);const pb=s.power[seat];gain(s,seat,isRole(s,seat,'general')?2:1,ev,'pass');if(s.power[seat]-pb===2)ev.push({e:'passive',seat,role:'general',k:'pass'});const hv=d===6&&heavy(s);if(hv)ev.push({e:'passive',seat,role:s.roles[seat],k:'heavy'});endTurn(s,ev,d===6&&!hv&&!s.six,'six');}
 }
 function drawCard(s,ev,seat){
@@ -1221,7 +1252,13 @@ const cardStep=(s,c,p)=>{
 const STEPCARD={dash:1,run3:1,shortcut:1,track:1,rally:1};
 /* the general's march: every outer-track piece one square on, front first */
 /* the general's 伝令: the rearmost outer piece runs up to just behind the frontmost (at least 3 squares; no capture, no square effect) */
-function relayPlan(s,seat){const o=s.pieces.filter(p=>p.seat===seat&&p.zone==='track'&&!s.stun[p.id]).sort((a,b)=>rel(seat,a.idx)-rel(seat,b.idx));if(o.length<2)return null;const R=o[0],F=o[o.length-1];for(let d=rel(seat,F.idx)-1-rel(seat,R.idx);d>=3;d--){const path=nudge(s,R,d);if(path)return{p:R,path};}return null;}
+function relayPlan(s,seat){const o=s.pieces.filter(p=>p.seat===seat&&p.zone==='track'&&!s.stun[p.id]).sort((a,b)=>rel(seat,a.idx)-rel(seat,b.idx)),F=o[o.length-1];
+  // with nothing on the outer track, a base piece comes out instead
+  const B=s.pieces.find(p=>p.seat===seat&&p.zone==='base'),st=OFF[seat];
+  if(B&&!s.pieces.some(q=>q.seat===seat&&q.zone==='track')&&!enemyBlock(s,st,seat)&&(SAFE.has(st)||!s.pieces.some(q=>q.zone==='track'&&q.idx===st&&!friend(s,q.seat,seat)))){
+    return{p:B,path:[st],out:true};}
+  // with one piece out, a base piece comes out too, but it may not move until the next turn
+  if(o.length<2){if(o.length===1&&B&&!enemyBlock(s,st,seat)&&(SAFE.has(st)||!s.pieces.some(q=>q.zone==='track'&&q.idx===st&&!friend(s,q.seat,seat))))return{p:B,path:[st],out:true,fresh:true};return null;}const R=o[0];for(let d=rel(seat,F.idx)-1-rel(seat,R.idx);d>=3;d--){const path=nudge(s,R,d);if(path)return{p:R,path};}return null;}
 function marchPlan(s,seat){
   const t=JSON.parse(JSON.stringify(s.pieces)),out=[];
   for(const p of t.filter(p=>p.seat===seat&&p.zone==='track').sort((a,b)=>rel(seat,b.idx)-rel(seat,a.idx))){
@@ -1260,7 +1297,7 @@ function ultOk(s,seat){
     case'engineer':return!!tunnelPiece(s);
     case'magician':return!!grandSwap(s,seat);
     case'guardian':return on||own.some(p=>p.zone==='base');
-    case'general':return on;
+    case'general':return own.some(p=>{if(p.zone!=='track')return false;for(let d=1;d<=16;d++)if(nudge(s,p,d))return true;return false;});
     case'runner':return own.some(p=>p.zone==='track'||p.zone==='home'||p.zone==='base');
     case'hunter':return!!arrowTarget(s,seat);}
   return false;
@@ -1282,7 +1319,7 @@ function ultDo(s,seat,ev){
   else if(r==='hunter'){const A=arrowTarget(s,seat);ev.push({e:'arrow',seat,p:A.id});knock(s,A,seat,ev,seat*4);gain(s,A.seat,2,ev,'hit');refreshBlocks(s);}
 }
 /* a capture: home to base, or (under the guardian's unyielding stand) only up to three squares back */
-function knock(s,v,seat,ev,by){
+function knock(s,v,seat,ev,by){hurt(s,ev,v.seat);
   delete s.shields[v.id];if(s.gshield)delete s.gshield[v.id];delete s.stun[v.id];s.caps[seat]++;
   if(sanctOn(s,v.seat))for(let k=Math.min(3,rel(v.seat,v.idx));k>=1;k--){const to=(v.idx-k+N)%N;
     if(enemyBlock(s,to,v.seat)||!SAFE.has(to)&&s.pieces.some(q=>q!==v&&q.zone==='track'&&q.idx===to&&!friend(s,q.seat,v.seat)))continue;
@@ -1298,7 +1335,7 @@ function oneRoll(s,seat,ev){
   const r=techOf(s,seat);if(!r)return;
   if(r==='gambler'){ev.push({e:'one',seat,role:r});if(s.settings.cards&&s.hands[seat].length<2)drawCard(s,ev,seat);else gain(s,seat,1,ev,'luck');}
   else if(r==='wind'){s.calm[seat]=1;ev.push({e:'one',seat,role:r});}
-  else if(r==='guardian'){const e=pushTarget(s,seat);if(e){s.oneDone=true;const path=gustPath(s,e,seat,3);e.idx=path[path.length-1];refreshBlocks(s);ev.push({e:'one',seat,role:r,p:e.id});ev.push({e:'gust',p:e.id,path:path.map(i=>({zone:'track',idx:i}))});}}
+  else if(r==='guardian'){const e=pushTarget(s,seat);if(e){s.oneDone=true;const path=gustPath(s,e,seat,3);e.idx=path[path.length-1];refreshBlocks(s);ev.push({e:'one',seat,role:r,p:e.id});ev.push({e:'gust',p:e.id,path:path.map(i=>({zone:'track',idx:i}))});hurt(s,ev,e.seat);}}
 }
 /* preview: stop before the turn passes on, so hints cannot reveal upcoming random events */
 function step(s0,a,preview){
@@ -1306,7 +1343,7 @@ function step(s0,a,preview){
   const s=JSON.parse(JSON.stringify(s0)),ev=[],seat=a.t==='move'?mover(s):s.turn;
   if(s.phase==='over')return{state:s,events:ev};
   if(a.t==='roll'){
-    const r=()=>s.forced.length?s.forced.shift():s.six?6:s.high?4+Math.floor(rnd(s)*3):1+Math.floor(rnd(s)*6);
+    const r=()=>s.forced.length?s.forced.shift():s.six?6:s.high||s.sprint?4+Math.floor(rnd(s)*3):1+Math.floor(rnd(s)*6);
     if(s.double){s.double=false;s.dice2=[r(),r()];s.phase='pickDie';ev.push({e:'roll',seat,d:s.dice2.slice()});}
     else if(s.tweak){s.tweak=false;const d=r();s.tweakRoll=d;s.dice2=[d-1,d,d+1].filter(x=>x>=1&&x<=6);s.phase='pickDie';ev.push({e:'roll',seat,d:[d]});}
     else{const d=r();ev.push({e:'roll',seat,d:[d]});s.one=d===1&&!s.ranks.includes(seat); // finished players lend their rolls, not their techs
@@ -1316,6 +1353,8 @@ function step(s0,a,preview){
       else{s.reroll=s.one&&techOf(s,seat)==='magician';s.six0=s.sixCount;applyDie(s,d,ev);}}
   }else if(a.t==='reward'){if(s.phase!=='reward'||!s.rw||!s.rw.opts.includes(a.k))throw new Error('illegal reward');
     const t=s.rw;s.rw=null;s.phase='move';giveReward(s,t.seat,a.k,ev);moveTail(s,ev,t.seat,t);
+  }else if(a.t==='learn'){if(s.phase!=='learn'||!s.lp||!s.lp.opts.includes(a.k))throw new Error('illegal learn');
+    const L0=s.lp,t=L0.tl;s.lp=null;s.phase='move';s.tech[L0.seat]=a.k;ev.push({e:'learn',seat:L0.seat,k:a.k});moveTail(s,ev,t.seat,t);
   }else if(a.t==='skip'){ev.push({e:'skip',seat:s.turn});endTurn(s,ev,false);
   }else if(a.t==='reroll'){
     s.reroll=false;s.one=false;s.sixCount=s.six0||0;ev.push({e:'one',seat,role:'magician'});
@@ -1323,20 +1362,24 @@ function step(s0,a,preview){
   }else if(a.t==='skill'){
     const r=s.roles[seat];s.power[seat]=0;s.skillUsed=true;ev.push({e:'skill',seat,role:r,a:a.a,b:a.b});
     const A=a.a!=null?s.pieces[a.a]:null;
-    if(r==='wind'){const path=gustPath(s,A,seat);A.idx=path[path.length-1];refreshBlocks(s);ev.push({e:'gust',p:A.id,path:path.map(i=>({zone:'track',idx:i}))});if(isRole(s,A.seat,'guardian'))ev.push({e:'passive',seat:A.seat,role:'guardian',k:'gust',p:A.id});}
+    if(r==='wind'&&friend(s,A.seat,seat)){const path=nudge(s,A,nextSafe(s,A));A.idx=path[path.length-1];refreshBlocks(s);ev.push({e:'breeze',p:A.id,path:path.map(i=>({zone:'track',idx:i}))});}
+    else if(r==='wind'){const path=gustPath(s,A,seat);A.idx=path[path.length-1];refreshBlocks(s);ev.push({e:'gust',p:A.id,path:path.map(i=>({zone:'track',idx:i}))});if(isRole(s,A.seat,'guardian'))ev.push({e:'passive',seat:A.seat,role:'guardian',k:'gust',p:A.id});hurt(s,ev,A.seat);}
     else if(r==='engineer'){const m=Object.keys(s.mines).filter(k=>s.mines[k]===seat);
       // three at a time: a fourth replaces the one nearest behind the new spot
       const at=a.at!=null?a.at:A.idx;
       if(m.length>=3)dropMine(s,m.sort((x,y)=>(at-x+N)%N-(at-y+N)%N)[0]);
       layMine(s,at,seat,A.idx);}
-    else if(r==='magician'){const B=s.pieces[a.b],t=A.idx;A.idx=B.idx;B.idx=t;refreshBlocks(s);}
-    else if(r==='guardian'){for(const p of s.pieces)if(friend(s,p.seat,seat)&&p.zone==='track'){if(!s.shields[p.id]&&p.seat!==seat){if(!s.gshield)s.gshield={};s.gshield[p.id]=seat;}s.shields[p.id]=s.shields[p.id]||1;}}
-    else if(r==='general'){const rp=relayPlan(s,seat);rp.p.idx=rp.path[rp.path.length-1];refreshBlocks(s);ev.push({e:'relay',p:rp.p.id,path:rp.path.map(i=>({zone:'track',idx:i}))});}
+    else if(r==='magician'){const B=s.pieces[a.b],t=A.idx;if((B.idx-A.idx+N)%N>reachOf(s))ovSpend(s,seat,ev,'far');A.idx=B.idx;B.idx=t;refreshBlocks(s);}
+    // the guardian's wall: its own pieces for two rounds; with two overflow marks the teammate's pieces as well
+    else if(r==='guardian'){const al=s.pieces.filter(p=>p.seat!==seat&&friend(s,p.seat,seat)&&p.zone==='track'),bo=al.length>0&&ovOk(s,seat);if(bo)ovSpend(s,seat,ev,'ally');
+      for(const p of s.pieces)if(p.zone==='track'&&(p.seat===seat||bo&&al.includes(p))){if(p.seat!==seat){if(!s.gshield)s.gshield={};s.gshield[p.id]=seat;}s.shields[p.id]=Math.max(s.shields[p.id]||0,3);}}
+    else if(r==='general'){const rp=relayPlan(s,seat);rp.p.zone='track';rp.p.idx=rp.path[rp.path.length-1];refreshBlocks(s);if(rp.fresh)s.fresh={id:rp.p.id,t:s.turns};ev.push({e:'relay',p:rp.p.id,out:rp.out,path:rp.path.map(i=>({zone:'track',idx:i}))});}
     else if(r==='runner')s.sprint=true;
-    else if(r==='hunter'){const by=shooter(s,A,seat).id;knock(s,A,seat,ev,by);gain(s,A.seat,2,ev,'hit');refreshBlocks(s);}
+    // the hunter's shot: back to the safe square behind it; with two overflow marks all the way to base
+    else if(r==='hunter'){const by=shooter(s,A,seat).id;if(!ovOk(s,seat)){const path=[];let i=A.idx;do{i=(i-1+N)%N;path.push(i);}while(!SAFE.has(i));A.idx=i;ev.push({e:'pierce',seat,by,p:A.id,path:path.map(x=>({zone:'track',idx:x}))});hurt(s,ev,A.seat);}else{ovSpend(s,seat,ev,'base');knock(s,A,seat,ev,by);gain(s,A.seat,2,ev,'hit');}refreshBlocks(s);}
   }else if(a.t==='ult'){ultDo(s,seat,ev);
   }else if(a.t==='aim'){
-    s.power[seat]=0;s.skillUsed=true;s.one=false;s.double=false;s.waitDbl=false;ev.push({e:'aim',seat,d:a.d});applyDie(s,a.d,ev);
+    s.power[seat]=0;s.skillUsed=true;s.one=false;s.double=false;s.waitDbl=false;ev.push({e:'aim',seat,d:a.d});if(s.roles&&a.d>TUNE.aim)ovSpend(s,seat,ev,'six');applyDie(s,a.d,ev);
   }else if(a.t==='die'){
     const d=s.dice2[a.k];ev.push({e:'die',seat,k:a.k,d});s.dice2=null;
     if(s.tweakRoll!=null){const r0=s.tweakRoll;s.tweakRoll=null;s.one=d===1&&!s.ranks.includes(seat);}
@@ -1345,7 +1388,7 @@ function step(s0,a,preview){
   }else if(a.t==='card'){
     const c=s.hands[seat].splice(a.i,1)[0];s.cardUsed=true;ev.push({e:'card',seat,card:c,a:a.a,b:a.b,i:a.i});
     if(c==='shield')s.shields[a.a]=1;
-    else if(c==='gust'){const v=s.pieces[a.a],path=gustPath(s,v,seat);v.idx=path[path.length-1];refreshBlocks(s);ev.push({e:'gust',p:v.id,path:path.map(i=>({zone:'track',idx:i}))});}
+    else if(c==='gust'){const v=s.pieces[a.a],path=gustPath(s,v,seat);v.idx=path[path.length-1];refreshBlocks(s);ev.push({e:'gust',p:v.id,path:path.map(i=>({zone:'track',idx:i}))});hurt(s,ev,v.seat);}
     else if(c==='mine'){for(const k in s.mines)if(s.mines[k]===seat)dropMine(s,k);layMine(s,s.pieces[a.a].idx,seat,s.pieces[a.a].idx);}
     else if(c==='double')s.double=true;
     else if(c==='reverse')s.reverse=true;
@@ -1376,7 +1419,6 @@ function step(s0,a,preview){
     if(p.zone==='base'&&s.dice===1&&s.one&&techOf(s,seat)==='runner'&&!sureOut(s,seat))ev.push({e:'one',seat,role:'runner',p:p.id});
     ev.push({e:'move',p:p.id,path,out:p.zone==='base',back:!!a.back});
     if(short&&isRole(s,seat,'runner'))help('over');
-    if(p.zone==='track'&&!a.back&&underdog(s,p.seat))ev.push({e:'underdog',p:p.id});
     if(p.zone!=='base'&&!a.back&&tail(s))help('tail');
     const last=path[path.length-1];p.zone=last.zone;p.idx=last.idx;s.dry[seat]=0;if(s.waitRun)s.waitRun[seat]=0;
     let captured=false,bonus=false,join=false;const goal=p.zone==='goal';
@@ -1407,7 +1449,8 @@ function step(s0,a,preview){
         else for(let k=1;k<=(tile==='boost'&&isRole(s,seat,'engineer')?5:3);k++)fx.push((p.idx+sgn*k+N)%N);
         if(skip)ev.push({e:'tileSkip',p:p.id,why:skip});
         if(ok!==null){
-          if(fx.some(i=>enemyBlock(s,i,seat))||shieldedEnemy(s,fx[fx.length-1],seat))ev.push({e:'fizzle',p:p.id,kind:tile});
+          // the crater's lava flies over walls: only its landing square must be open
+          if((gim==='erupt'?fx.slice(-1):fx).some(i=>enemyBlock(s,i,seat))||shieldedEnemy(s,fx[fx.length-1],seat))ev.push({e:'fizzle',p:p.id,kind:tile});
           else{p.idx=fx[fx.length-1];
             if(gim==='warp')ev.push({e:'warp',p:p.id,to:p.idx});
             else if(gim==='spring')ev.push({e:'spring',p:p.id,to:p.idx});
@@ -1425,11 +1468,11 @@ function step(s0,a,preview){
         {const n=rest+(s.turn===seat?1:0);if(n>0)s.stun[p.id]=n;} // the turn under way counts as one
         // the engineer is rewarded when a mine goes off: +1 gauge and a card
         gain(s,owner,1,ev,'mine');if(s.settings.cards&&s.hands[owner].length<2&&!s.ranks.includes(owner))drawCard(s,ev,owner);
-        ev.push({e:'boom',p:p.id,owner,n:rest,path:ok?bp.map(i=>({zone:'track',idx:i})):[]});
+        ev.push({e:'boom',p:p.id,owner,n:rest,path:ok?bp.map(i=>({zone:'track',idx:i})):[]});hurt(s,ev,p.seat);
         if(tough)help('mine');
       }
       if(!SAFE.has(p.idx))for(const v of s.pieces)if(v.zone==='track'&&v.idx===p.idx&&!friend(s,v.seat,seat)){
-        knock(s,v,seat,ev,p.id);captured=true;gain(s,v.seat,s.roles?2:1,ev,'hit');if(isRole(s,seat,'hunter')){const hb=s.power[seat];gain(s,seat,3,ev,'hunt');if(s.power[seat]>hb)help('hunt');}
+        knock(s,v,seat,ev,p.id);captured=true;gain(s,v.seat,s.roles?2:1,ev,'hit');
         if(v.id===king){ev.push({e:'bounty',seat,p:v.id});gain(s,seat,2,ev,'bounty');if(s.settings.cards&&s.hands[seat].length<2)drawCard(s,ev,seat);}}
       if(s.gems&&s.gems.includes(p.idx)){s.gems.splice(s.gems.indexOf(p.idx),1);if(!s.gems.length)s.gemCd=seatsIn(s)*2;
         if(!techOf(s,seat)){ev.push({e:'gem',seat,p:p.id,k:'tech'});learn(s,seat,ev);}
@@ -1445,6 +1488,8 @@ function step(s0,a,preview){
       if(one&&techOf(s,seat)==='hunter'){s.shields[p.id]=Math.max(s.shields[p.id]||0,2);ev.push({e:'one',seat,role:'hunter',p:p.id});}
     }
     if(goal){delete s.shields[p.id];if(s.gshield)delete s.gshield[p.id];ev.push({e:'goal',p:p.id});happen(s,ev,seat);}
+    // the runner's boost: a sprinted piece with an opponent close behind is guarded until the runner's next turn
+    if(s.sprint&&isRole(s,seat,'runner')&&p.zone==='track'&&!SAFE.has(p.idx)&&!s.shields[p.id]&&!s.stun[p.id]&&ovOk(s,seat)&&s.pieces.some(e=>e.zone==='track'&&!friend(s,e.seat,seat)&&(p.idx-e.idx+N)%N>=1&&(p.idx-e.idx+N)%N<=6)){ovSpend(s,seat,ev,'guard');s.shields[p.id]=1;}
     refreshBlocks(s);
     if(goals(s,seat)>=need(s)){
       // finished: leave the race, clear leftovers so they cannot block the others forever, and let the rest play on
@@ -1462,6 +1507,7 @@ function step(s0,a,preview){
     const d0=s.split0||s.dice,hv=d0===6&&heavy(s),extra=d0===6&&!hv&&!s.six||captured||goal||bonus||join||!!s.splitX,why=captured?'capture':goal?'goal':join?'join':s.splitX?s.splitX:d0===6?'six':'roulette';
     if(preview)return{state:s,events:ev};
     const tl={seat,extra,why,part:a.part||0,d0,pid:p.id,hv,x:captured?'capture':goal?'goal':join?'join':bonus?'roulette':null};
+    if(s.lp){s.phase='learn';s.lp=Object.assign(s.lp,{tl});return{state:s,events:ev};}
     if(goal&&!s.settings.plain){const o=rewardOpts(s,seat);if(o.length>1){s.phase='reward';s.rw=Object.assign({opts:o},tl);ev.push({e:'rewardAsk',seat,opts:o});return{state:s,events:ev};}if(o.length)giveReward(s,seat,o[0],ev);}
     moveTail(s,ev,seat,tl);
   }else throw new Error('bad action');
@@ -1512,6 +1558,7 @@ function choose(s,level){
   const best=(list)=>{let b=null,bv=-1e9;list.forEach((a,i)=>{const v=val(a)+nz(i);if(v>bv){bv=v;b=a;}});return[b,bv];};
   // the magician keeps a 1 only when it finishes a piece or takes one; otherwise it rolls again
   if(s.phase==='move'&&acts.some(a=>a.t==='reroll')){const good=acts.filter(a=>a.t==='move'&&step(s,a,true).events.some(e=>e.e==='goal'||e.e==='capture'));return good.length?best(good)[0]:{t:'reroll'};}
+  if(s.phase==='learn')return{t:'learn',k:s.lp.opts[0]};
   if(s.phase==='reward'){const o=s.rw.opts;return{t:'reward',k:o.includes('power')&&s.power[seat]+3>=cost(s,seat)?'power':o.includes('card')?'card':o.includes('plus')?'plus':o[0]};}
   if(s.phase==='move')return best(acts)[0];
   if(s.phase==='discard'){const keep={bet:3,rally:3,swap:4,loaded:4,run3:4,march:4,aegis:4,shortcut:4,track:3,shield:3,gust:3,tailwind:3,dash:3,tweak:3,split:3,double:2,mine:2,high:2,quick:2,spirit:2,reverse:1};let b=0;s.hands[seat].forEach((c,i)=>{if(keep[c]<keep[s.hands[seat][b]])b=i;});return{t:'discard',i:b};}
@@ -1538,12 +1585,13 @@ function choose(s,level){
   }
   // roll phase: maybe play a card first
   const skills=acts.filter(a=>a.t==='skill');
-  if(skills.length&&!(level===0&&hash(s.rng^91)<.5)){
+  // every level uses its skill just as often; a weaker one misjudges which use is best (noise on the pick)
+  if(skills.length){
     const raw=st=>value(st,seat)-st.power[seat],b0=raw(s),r=s.roles[seat];
     // worth of the board change that makes spending the gauge reasonable
-    const min={wind:1.2,engineer:1,magician:5,guardian:4,general:3,runner:-1,hunter:7}[r];
-    let b=null,bv=-1e9;for(const a of skills){const v=raw(step(s,a).state)-b0;if(v>bv){bv=v;b=a;}}
-    if(bv>=min)return b;
+    const min={wind:1.2,engineer:1,magician:5,guardian:4,general:3,runner:-1,hunter:3}[r];
+    let b=null,bv=-1e9,bt=-1e9;skills.forEach((a,i)=>{const t=raw(step(s,a).state)-b0,v=t+nz(i)*.4;bt=Math.max(bt,t);if(v>bv){bv=v;b=a;}});
+    if(bt>=min)return b;
   }
   const aims=acts.filter(a=>a.t==='aim');
   if(aims.length){
@@ -1554,22 +1602,27 @@ function choose(s,level){
     if(bv-sum/aims.length>8||bv-value(s,seat)>4)return b;
   }
   const cards=acts.filter(a=>a.t==='card');
-  if(cards.length&&!(level===0&&hash(s.rng^77)<.5)){
+  if(cards.length){
     const hand=s.hands[seat],base=value(s,seat),own=s.pieces.filter(p=>p.seat===seat);
+    // a card is on its way: an item square within a roll, or overflow about to turn into a card. Then holding on makes no sense.
+    const soon=own.some(p=>p.zone==='track'&&[1,2,3,4,5,6].some(k=>rel(seat,p.idx)+k<=LAST&&TILE[(p.idx+k)%N]==='item'))||!!s.over&&s.over[seat]>=OVMAX-1&&s.power[seat]>=cost(s,seat);
+    const loose=hand.length>=2||soon;
+    // every level plays as often; the level changes how well: the pick among targets carries noise, the bar to clear does not
+    const gain=r=>r[1]-base-5,pick=list=>{const r=best(list);return[r[0],Math.max(...list.map(val))];}; // whether to play: judged right; what to play: the level's own pick
     const sw=cards.filter(a=>hand[a.i]==='swap');
-    if(sw.length){const r=best(sw);if(r[1]-base-5-noise>12)return r[0];}
+    if(sw.length){const r=pick(sw);if(gain(r)>(loose?8:12))return r[0];}
     const sh=cards.filter(a=>hand[a.i]==='shield'&&prog(s.pieces[a.a])>=12);
-    if(sh.length){const r=best(sh);if(r[1]-base-5-noise>1||(hand.length>=2&&r[1]-base-5-noise>-2))return r[0];}
+    if(sh.length){const r=pick(sh);if(gain(r)>1||(loose&&gain(r)>-2))return r[0];}
     const gu=cards.filter(a=>hand[a.i]==='gust');
-    if(gu.length){const r=best(gu);if(r[1]-base-5-noise>1||(hand.length>=2&&r[1]-base-5-noise>-3))return r[0];}
+    if(gu.length){const r=pick(gu);if(gain(r)>1||(loose&&gain(r)>-3))return r[0];}
     const mi=cards.filter(a=>hand[a.i]==='mine'&&s.pieces.some(e=>{const d=(s.pieces[a.a].idx-e.idx+N)%N;return!friend(s,e.seat,seat)&&e.zone==='track'&&d>=1&&d<=8;}));
-    if(mi.length)return best(mi)[0];
+    if(mi.length)return pick(mi)[0];
     // cards that move a piece: worth it when the board gains more than the card itself
     const mv=cards.filter(a=>STEPCARD[hand[a.i]]||hand[a.i]==='march');
-    const has=k=>cards.find(a=>hand[a.i]===k),full=hand.length>=2,inBase=own.some(p=>p.zone==='base');
-    if(mv.length){const r=best(mv),g=r[1]-base-5-noise*.2;if(g>-1||full&&g>-3.5)return r[0];}
+    const has=k=>cards.find(a=>hand[a.i]===k),full=loose,inBase=own.some(p=>p.zone==='base');
+    if(mv.length){const r=pick(mv),g=gain(r);if(g>-1||full&&g>-3.5)return r[0];}
     const ag=cards.filter(a=>hand[a.i]==='aegis'&&prog(s.pieces[a.a])>=22&&danger(s,s.pieces[a.a]));
-    if(ag.length)return best(ag)[0];
+    if(ag.length)return pick(ag)[0];
     if(has('spirit')&&(full||s.power[seat]+2>=cost(s,seat)))return has('spirit');
     if(has('quick'))return has('quick');
     if(has('loaded')&&(inBase||full))return has('loaded');
@@ -1586,7 +1639,9 @@ function choose(s,level){
     if(rv&&own.some(p=>p.zone==='track'&&s.pieces.some(e=>{if(friend(s,e.seat,seat)||e.zone!=='track'||SAFE.has(e.idx)||s.shields[e.id]||enemyBlock(s,e.idx,seat))return false;
       const d=(p.idx-e.idx+N)%N;return d>=1&&d<=6&&rel(seat,p.idx)-d>=0;})))return rv;
     const db=cards.find(a=>hand[a.i]==='double');
-    if(db&&(hand.length>=2||own.some(p=>p.zone==='base'||p.zone==='home'||(p.zone==='track'&&(rel(seat,p.idx)>=45||danger(s,p))))))return db;
+    if(db&&(loose||own.some(p=>p.zone==='base'||p.zone==='home'||(p.zone==='track'&&(rel(seat,p.idx)>=45||danger(s,p))))))return db;
+    // full hand and another card on its way: one would be thrown away anyway, so play whatever does any good
+    if(hand.length>=2&&soon){const r=pick(cards);if(gain(r)>-5)return r[0];}
   }
   return{t:'roll'};
 }
@@ -1636,7 +1691,7 @@ function check(s){
   if(s.phase!=='over'&&s.ranks.includes(s.turn)&&!helps(s,s.turn))return'finished seat to move';
   if(s.settings.teams&&(total!==4||[0,1].some(t=>s.settings.teams.filter(x=>x===t).length!==2)))return'teams';
   if(s.settings.seats[s.turn]==='none')return'turn seat';
-  if(!['roll','pickDie','move','discard','reward','over'].includes(s.phase))return'phase';if(s.phase==='reward'&&!(s.rw&&Array.isArray(s.rw.opts)&&s.rw.opts.length>1))return'reward';if(s.gems!=null&&!(Array.isArray(s.gems)&&s.gems.every(i=>Number.isInteger(i)&&i>=0&&i<N)))return'gem';if(s.tech!=null&&!(Array.isArray(s.tech)&&s.tech.every(k=>k===null||TECHS.includes(k))))return'tech';if(s.over!=null&&!(Array.isArray(s.over)&&s.over.every(v=>Number.isInteger(v)&&v>=0&&v<=OVMAX)))return'over';
+  if(!['roll','pickDie','move','discard','reward','learn','over'].includes(s.phase))return'phase';if(s.phase==='learn'&&!(s.lp&&Array.isArray(s.lp.opts)&&s.lp.opts.length&&s.lp.opts.every(k=>TECHS.includes(k))))return'learn';if(s.phase==='reward'&&!(s.rw&&Array.isArray(s.rw.opts)&&s.rw.opts.length>1))return'reward';if(s.gems!=null&&!(Array.isArray(s.gems)&&s.gems.every(i=>Number.isInteger(i)&&i>=0&&i<N)))return'gem';if(s.tech!=null&&!(Array.isArray(s.tech)&&s.tech.every(k=>k===null||TECHS.includes(k))))return'tech';if(s.over!=null&&!(Array.isArray(s.over)&&s.over.every(v=>Number.isInteger(v)&&v>=0&&v<=OVMAX)))return'over';
   return null;
 }
 function runGame(settings,seed,errors,evc,level){
@@ -1657,6 +1712,7 @@ function runGame(settings,seed,errors,evc,level){
       if(e.e==='capture'&&friend(s,e.p>>2,e.by>>2))err('captured a teammate');
       evc[e.e]=(evc[e.e]||0)+1;
       const cells=e.e==='move'||e.e==='boost'||e.e==='trap'||e.e==='boom'||e.e==='slide'?e.path.filter(q=>q.zone==='track').map(q=>q.idx):e.e==='warp'?[e.to]:[];
+      if(e.e==='slide'&&stageOf(s.settings)==='volcano')cells.splice(0,cells.length-1); // lava flies over walls
       const who=mover(s);
       if(e.e==='one')evc['one:'+e.role]=(evc['one:'+e.role]||0)+1;
       if(e.e==='ult')evc['ult:'+e.role]=(evc['ult:'+e.role]||0)+1;
@@ -1689,17 +1745,18 @@ function selftest(games,fair){
   for(const stage of Object.keys(STAGES))for(const len of['short','full'])cfgs.push({seats:seatSets[2],level:1,len,stage,tiles:true,cards:true,blocks:true,roles:['random','random','random','random'],bounty:true,events:true});
   games=games||300;
   for(let g=0;g<games;g++)runGame(cfgs[g%cfgs.length],g+1,errors,evc);
-  const wins=[0,0,0,0],all={seats:seatSets[2],level:1,len:'short',tiles:true,cards:true,blocks:true,roles:['random','random','random','random'],bounty:true,events:true};
-  fair=fair==null?1000:fair;
-  for(let g=0;g<fair;g++){const s=runGame(all,10000+g,errors,evc);if(s.winner!=null)wins[s.winner]++;lens.push(s.turns);}
+  const wins=[0,0,0,0],all={seats:seatSets[2],level:1,len:'full',teams:PAIRS[0],stage:'random',tiles:true,cards:true,blocks:true,roles:['random','random','random','random'],bounty:true,events:true};
+  // fairness is measured on the one mode that is played: 2-vs-2 teams at the standard length
+  fair=fair==null?600:fair;
+  for(let g=0;g<fair;g++){const s=runGame(all,10000+g,errors,evc),tw=teamWinner(s);if(tw!=null)for(let u=0;u<4;u++)if(s.settings.teams[u]===tw)wins[u]++;lens.push(s.turns);}
   lens.sort((a,b)=>a-b);
-  const want=['roll','die','move','pass','threeSix','warp','boost','trap','fizzle','slide','spring','eruptAll','roulette','call','underdog','dash','march','rescue','draw','discard','card','capture','goal','extra','turn','shieldOff','finish','win','help','teamWin','aim','power','passive','stunOff','bounty','boom','gust','happen:rain','happen:post','learn','gem','gemOn','over','over:cash','reward','join','skill:wind','skill:engineer','skill:magician','skill:guardian','skill:general','skill:runner','skill:hunter','splitLeft',...['high','tweak','split','spirit','bet','tailwind','shortcut','quick','rally','march','run3','track'].map(k=>'card:'+k),...Object.keys(ROLES).map(k=>'ult:'+k),...Object.keys(ROLES).map(k=>'one:'+k)];
+  const want=['roll','die','move','pass','threeSix','warp','boost','trap','fizzle','slide','spring','eruptAll','roulette','call','dash','march','rescue','draw','discard','card','capture','goal','extra','turn','shieldOff','finish','win','help','teamWin','aim','power','passive','stunOff','bounty','boom','gust','happen:rain','happen:post','learn','gem','gemOn','over','over:cash','reward','join','skill:wind','skill:engineer','skill:magician','skill:guardian','skill:general','skill:runner','skill:hunter','splitLeft',...['high','tweak','split','spirit','bet','tailwind','shortcut','quick','rally','march','run3','track'].map(k=>'card:'+k),...Object.keys(ROLES).map(k=>'ult:'+k),...Object.keys(ROLES).map(k=>'one:'+k)];
   const missing=want.filter(k=>!evc[k]);if(missing.length)errors.push('events never seen: '+missing.join(','));
   const rate=wins.map(w=>fair?Math.round(w/fair*1000)/10:0);
-  if(fair>=500&&rate.some(r=>r<20||r>30))errors.push('seat win rate out of 25±5%: '+rate.join('/'));
+  if(fair>=500&&rate.some(r=>r<43||r>57))errors.push('team win rate out of 50±7%: '+rate.join('/'));
   return{ok:!errors.length,errors,games:games+fair,events:evc,winRatePct:rate,medianTurns:lens[lens.length>>1]};
 }
-return{snipeRange,OVMAX,TECHS,techOf,gemOn,underdog,blind,relayPlan,moveParts,stuckWhy,swapWhy,mineArea,volcOn,volcLeft,craters,seatsIn,get N(){return N;},get OFF(){return OFF;},get SAFE(){return SAFE;},get TILE(){return TILE;},get CELL(){return CELL;},STAGES,stageOf,use,CARDS,RCARD,ultOpen,ultOk,rel,rotC,homeXY,baseXY,goalXY,rawXY,geomCheck,newGame,migrate,ROLES,cost,gauge,skillActions,heavy,tires,tail,TUNE,reachOf,sprintOf,gustOf,mineBack,sureOut,PAIRS,friend,partner,helps,mover,teamWinner,runGame,bounty,isEv,PMAX,need,goals,legalActions,step,choose,danger,prog,check,selftest,ownBlock};
+return{ovOk,ovNeed,swapReach,snipeRange,OVMAX,TECHS,techOf,gemOn,underdog,blind,relayPlan,moveParts,stuckWhy,swapWhy,mineArea,volcOn,volcLeft,craters,seatsIn,get N(){return N;},get OFF(){return OFF;},get SAFE(){return SAFE;},get TILE(){return TILE;},get CELL(){return CELL;},STAGES,stageOf,use,CARDS,RCARD,ultOpen,ultOk,rel,rotC,homeXY,baseXY,goalXY,rawXY,geomCheck,newGame,migrate,ROLES,cost,gauge,skillActions,heavy,tires,tail,TUNE,reachOf,sprintOf,gustOf,mineBack,sureOut,PAIRS,friend,partner,helps,mover,teamWinner,runGame,bounty,isEv,PMAX,need,goals,legalActions,step,choose,danger,prog,check,selftest,ownBlock};
 })();
 //</LOGIC>
 (()=>{
@@ -1707,7 +1764,7 @@ return{snipeRange,OVMAX,TECHS,techOf,gemOn,underdog,blind,relayPlan,moveParts,st
 const L=Ludo,$=id=>document.getElementById(id),qs=new URLSearchParams(location.search);
 if(qs.has('selftest')){
   document.body.innerHTML='<pre id="selftest">自己対局テスト実行中…</pre>';
-  setTimeout(()=>{const t0=performance.now(),r=L.selftest(+qs.get('selftest')||300,qs.has('fair')?+qs.get('fair'):1000);r.ms=Math.round(performance.now()-t0);
+  setTimeout(()=>{const t0=performance.now(),r=L.selftest(+qs.get('selftest')||300,qs.has('fair')?+qs.get('fair'):600);r.ms=Math.round(performance.now()-t0);
     window.__selftest=r;document.getElementById('selftest').textContent=(r.ok?'OK':'NG')+'\n'+JSON.stringify(r,null,1);},30);
   return;
 }
@@ -1717,19 +1774,19 @@ const CARD={shield:{n:'シールド',d:'コマ1つを次の自分の番まで守
   loaded:{n:'イカサマ',d:'次の出目が6になる（その6で、もう1回はなし）',r:'gambler'},tailwind:{n:'追い風の札',d:'この番のあいだ（もう1回の番も）、動かすコマは2マス多く進む',r:'wind'},shortcut:{n:'近道',d:'自分のコマ1つを、前方の安全マスまで進める',r:'engineer'},
   quick:{n:'早業',d:'手札が2枚になるまで引き、この番にもう1枚使える',r:'magician'},aegis:{n:'大盾',d:'コマ1つを、2回先の自分の番まで守る',r:'guardian'},march:{n:'進軍',d:'外周の自分のコマ全部を2マスずつ進める（ふさがっていれば1マス）',r:'general'},
   run3:{n:'助走',d:'自分のコマ1つを3マス進める',r:'runner'},track:{n:'追跡',d:'自分のコマ1つを、前方7マス以内の相手のすぐ後ろまで進める',r:'hunter'},
-  bet:{n:'倍賭け',d:'次の出目が偶数なら2倍進む。奇数ならふつう',r:'gambler'},rally:{n:'合流',d:'自分のコマ1つを、前方10マス以内の自分のコマのマスへ移して壁を作る',r:'guardian'}};
+  bet:{n:'倍賭け',d:'次の出目が偶数なら2倍進む。奇数ならふつう',r:'gambler'},rally:{n:'合流',d:'自分のコマ1つを、前方10マス以内の自分のコマのマスへ移して壁を作る（安全マスでは壁にならない）',r:'guardian'}};
 const EVT={wind:['追い風','全員、進む数が+1'],rush:['出陣ラッシュ','4・5・6で出陣できる'],quake:['地震','ブロックの壁が効かない'],gift:['宅配便','全員にカードを1枚（手札が2枚の人は除く）'],charge:['気合注入','全員の気合がたまる']};
 const TARGETED={rally:1,shield:1,swap:1,gust:1,mine:1,sortie:1,snipe:1,dash:1,run3:1,shortcut:1,track:1,aegis:1};
 /* skill: what it does on the board screen (type), its name and text; pass: always-on ability */
 const ROLE={
-  gambler:{n:'勝負師',i:'🎲',s:'ねらい目',d:`1〜${L.TUNE.aim}の好きな出目を使う`,p:'6が3回続いても手番が終わらない',type:'aim'},
-  wind:{n:'風使い',i:'🌀',s:'突風',d:`相手のコマ1つを${L.TUNE.gust}マス（標準は${L.TUNE.gust+1}）戻す。使った番は進む数+3`,p:'トラップ（−3）で戻されない',type:'gust'},
+  gambler:{n:'勝負師',i:'🎲',s:'ねらい目',d:`1〜${L.TUNE.aim}の好きな出目を使う。⚡あふれ1つで6も選べる（もう1回振れる）`,p:'6が3回続いても手番が終わらない',type:'aim'},
+  wind:{n:'風使い',i:'🌀',s:'突風',d:`相手のコマ1つを${L.TUNE.gust}マス（標準は${L.TUNE.gust+1}）戻す。味方のコマを選ぶと、次の安全マスまで送る。使った番は進む数+3`,p:'トラップ（−3）で戻されない',type:'gust'},
   engineer:{n:'工兵',i:'💣',s:'地雷',d:`自分のコマのマスか前方6マス以内に地雷（相手には見えない）。止まった相手は${L.TUNE.back}マス戻って${L.TUNE.stun}回休み、工兵は気合+1とカード1枚`,p:'相手のブロックを通り抜け、+3のマスでは5マス進む',type:'mine'},
-  magician:{n:'奇術師',i:'🎩',s:'入れ替え',d:`自分の前方${L.TUNE.reach}マス（標準は${L.TUNE.longReach}）以内の相手と入れ替わる`,p:'相手の入れ替え（スキル・スワップ・大入れ替え）で動かされない',type:'swap'},
-  guardian:{n:'守護者',i:'🛡️',s:'鉄壁',d:'盤上の自分と味方のコマ全部を、自分の次の番まで守る',p:`突風は${L.TUNE.gGust}マス、地雷は${L.TUNE.gBack}マス戻るだけ（休みなし）に軽減。5の目でも出陣できる`,type:'wall'},
-  general:{n:'将軍',i:'🚩',s:'伝令',d:'外周で一番後ろの自分のコマを、一番前のコマのすぐ後ろまで進める（3マス以上。相手は取らず、特殊マスも働かない）',p:'動かせるコマがないとき、気合がさらに+1',type:'relay'},
-  runner:{n:'走者',i:'👟',s:'疾走',d:'次の出目で進む数が2倍＋3',p:'出目が余ってもゴールできる',type:'sprint'},
-  hunter:{n:'狩人',i:'🏹',s:'狙撃',d:'前方の相手を基地に戻す。届く距離は最後の出目（3以下は3、6なら10）',p:'相手を取ると気合+3（火山の噴火で相手のコマが戻されると、1個につき+2）',type:'snipe'}};
+  magician:{n:'奇術師',i:'🎩',s:'入れ替え',d:`自分の前方${L.TUNE.reach}マス（標準は${L.TUNE.longReach}）以内の相手と入れ替わる。安全マスの上でもできる。⚡あふれ2つで${L.TUNE.farReach}マス先まで届く`,p:'相手の入れ替え（スキル・スワップ・大入れ替え）で動かされない',type:'swap'},
+  guardian:{n:'守護者',i:'🛡️',s:'鉄壁',d:'盤上の自分のコマ全部を、2回先の自分の番まで守る。⚡あふれ2つで味方のコマも守る',p:`突風は${L.TUNE.gGust}マス、地雷は${L.TUNE.gBack}マス戻るだけ（休みなし）に軽減。5の目でも出陣できる`,type:'wall'},
+  general:{n:'将軍',i:'🚩',s:'伝令',d:'外周で一番後ろの自分のコマを、一番前のコマのすぐ後ろまで進める（3マス以上。相手は取らず、特殊マスも働かない）。外周のコマが1つ以下なら、基地のコマ1つを出陣させる（外周に1つあるときは、出陣したコマはその番は動かせない）',p:'動かせるコマがないとき、気合がさらに+1',type:'relay'},
+  runner:{n:'走者',i:'👟',s:'疾走',d:'次の出目が4・5・6のどれかになり、進む数が2倍＋3。⚡あふれ2つで、後ろに相手が迫るコマを次の番まで守る',p:'出目が余ってもゴールできる',type:'sprint'},
+  hunter:{n:'狩人',i:'🏹',s:'射抜き',d:'前方6マス以内の相手を、すぐ後ろの安全マスまで戻す。⚡あふれ2つで基地まで戻す',p:'待ち伏せ：安全マスにいるコマからは8マス先まで届く',type:'snipe'}};
 /* in a game, and while choosing for one, show only the numbers that apply there; the rules list them all */
 {const T=L.TUNE,cur=()=>pickSt?{settings:pickSt.st}:S,two=c=>c.settings.seats.filter(k=>k!=='none').length===2,full=c=>c.settings.len==='full',
   say=(k,f,t)=>{const all=ROLE[k][f];Object.defineProperty(ROLE[k],f,{get(){const c=cur();return c?t(c):all;}});};
@@ -1740,8 +1797,8 @@ const ROLE={
   say('magician','d',c=>`自分の前方${L.reachOf(c)}マス以内の相手と入れ替わる`);
   say('guardian','p',c=>`突風は${T.gGust}マス、地雷は${T.gBack}マス戻るだけ（休みなし）に軽減。${two(c)?full(c)?'3・4・5':'4・5':'5'}の目でも出陣できる`);
   say('runner','d',c=>{const n=L.sprintOf(c,0);return'次の出目で進む数が2倍'+(n?`＋${n}`:'')+(L.tires(c.settings)?'。6でももう1回なし':'');});
-  say('hunter','d',c=>c.settings.teams||two(c)?'前方の相手を基地に戻す。届く距離は最後の出目（3以下は3、6なら10）':`自分のコマの前方${T.range}マス以内の相手を基地に戻す`);
-  say('hunter','p',c=>'相手を取ると気合+3'+(L.stageOf(c.settings)==='volcano'?'（火山の噴火で相手のコマが戻されると、1個につき+2）':''));}
+  say('hunter','d',c=>`前方${c.settings.teams||two(c)?6:T.range}マス以内の相手を、すぐ後ろの安全マスまで戻す。⚡あふれ2つで基地まで戻す`);
+  say('hunter','p',c=>`待ち伏せ：安全マスにいるコマからは${(c.settings.teams||two(c)?6:T.range)+2}マス先まで届く`);}
 const roleOf=s=>S.roles?ROLE[S.roles[s]]:null;
 const ultGate=()=>S?Math.ceil(L.need(S)/2):1; // goals someone needs before the ults open
 /* each stage's own square: name, colour, drawing in a -1..1 box, what it does */
@@ -1750,7 +1807,7 @@ const GIM={
   ice:{n:'氷',c:'#1f86c2',t:'進んでいた向きへ、出目と同じ数だけ滑る',d:'<g stroke="#fff" stroke-width=".15" stroke-linecap="round"><path d="M0-.75V.75M-.65-.38L.65.38M-.65.38L.65-.38M-.2-.62L0-.42L.2-.62M-.2.62L0 .42L.2.62"/></g>'},
   erupt:{n:'火口',c:'#c43a12',t:'止まると溶岩で4マス先へ飛ぶ。4巡ごとに全部の火口が噴火し、火口と両隣のコマを3マス戻す（守護者は2マス。安全マス・シールド・ブロックは無事）',d:'<path d="M-.78.66L-.24-.2H.24L.78.66Z" fill="#fff"/><path d="M-.24-.2L-.1.12L.06-.08L.24-.2Z" fill="#c43a12"/><path d="M0-.38V-.8M-.26-.4L-.46-.7M.26-.4L.46-.7" stroke="#fff" stroke-width=".15" stroke-linecap="round"/>'},
   spring:{n:'跳び台',c:'#2f74c9',t:'次の安全マスまで、壁も越えて跳ぶ（走者の疾走で止まったときは跳ばない）',d:'<path d="M0-.8L.5-.22H.2V.2H-.2V-.22H-.5Z" fill="#fff"/><path d="M-.55.4H.55M-.4.7H.4" stroke="#fff" stroke-width=".17" stroke-linecap="round"/>'},
-  roulette:{n:'ルーレット',c:'#a3262f',t:'+6・+3・はずれ・カード・気合+3・もう1回 のどれか',d:'<circle r=".76" fill="#fff"/><path d="M0 0V-.76A.76 .76 0 0 1 .66-.38ZM0 0L.66.38A.76 .76 0 0 1 0 .76ZM0 0L-.66.38A.76 .76 0 0 1-.66-.38Z" fill="#a3262f"/><circle r=".17" fill="#ffd23f"/>'},
+  roulette:{n:'ルーレット',c:'#a3262f',t:'+6・+3・はずれ・カード（手札が満タンなら気合+2）・気合+3・もう1回 のどれか',d:'<circle r=".76" fill="#fff"/><path d="M0 0V-.76A.76 .76 0 0 1 .66-.38ZM0 0L.66.38A.76 .76 0 0 1 0 .76ZM0 0L-.66.38A.76 .76 0 0 1-.66-.38Z" fill="#a3262f"/><circle r=".17" fill="#ffd23f"/>'},
   call:{n:'呼び笛',c:'#b8621b',t:'外周でいちばん後ろの自分のコマを、このマスへ呼び寄せる（基地のコマは呼べない）',d:'<path d="M-.8-.13H0L.4-.46V.46L0 .13H-.8Z" fill="#fff"/><path d="M.58-.3Q.72 0 .58.3M.76-.48Q.96 0 .76.48" fill="none" stroke="#fff" stroke-width=".13" stroke-linecap="round"/>'}};
 const STG={meadow:{n:'はじまりの草原',s:'基本のステージ'},ice:{n:'凍った湖',s:'滑って一気に差がつく'},volcano:{n:'噴火山',s:'溶岩で飛び、噴火の前に逃げる'},sky:{n:'雲の上',s:'安全マスへ跳ぶ快速戦'},casino:{n:'夜のカジノ',s:'何が出るかは運しだい'},village:{n:'ひだまりの村',s:'遅れた仲間を呼び寄せる'}};
 const stg=()=>L.stageOf(S.settings),gimOf=k=>GIM[L.STAGES[k].g],gim=()=>gimOf(stg());
@@ -1897,7 +1954,7 @@ function drawSeats(){
     if(r){const n=L.cost(S,s),v=pw(s),full=v>=n,rank=S.ranks.indexOf(s),w=ROLE[r].n.length*.5+.98;
       h+=`<g class="rnb" data-role="${s}"><rect x="-2.85" y="-2.85" width="${w+.7}" height="1.35" fill="transparent"/><path d="M-2.62-2.42H${-2.5+w}L${-2.72+w}-2.1L${-2.5+w}-1.78H-2.62Z" fill="${COL[s]}" stroke="${DARK[s]}" stroke-width=".05" stroke-linejoin="round"/><path d="M-2.62-1.78L-2.38-1.78V-1.62Z" fill="${DARK[s]}"/><text x="-2.4" y="-2.09" class="rn" fill="${ink}">${ROLE[r].n}</text><g transform="translate(${-2.9+w} -2.1)"><circle r=".18" fill="#fffdf6"/><circle cy="-.085" r=".032" fill="${DARK[s]}"/><path d="M0-.015V.1" stroke="${DARK[s]}" stroke-width=".055" stroke-linecap="round"/></g></g>`;
       if(rank>=0)h+=`<g transform="translate(1.95 -2.1)"><title>${rank+1}位</title><path d="M-.16-.05L-.24.22L-.06.12M.16-.05L.24.22L.06.12" fill="${COL[s]}" stroke="${DARK[s]}" stroke-width=".03"/><circle cy="-.12" r=".2" fill="${["#f5c518","#c9d1db","#d08a4a","#9aa3b2"][rank]}" stroke="${["#a87900","#7b8696","#8a4f1c","#5b6474"][rank]}" stroke-width=".04"/><text y="-.11" text-anchor="middle" fill="#3a2c00" style="font-size:.22px;font-weight:900;dominant-baseline:central">${rank+1}</text></g>`;
-      if(rank<0&&S.settings.cards&&S.over)for(let i=0;i<L.OVMAX;i++)h+=`<circle class="ovd" cx="${2.1-(L.OVMAX-1-i)*.19}" cy="-1.76" r=".07" fill="${i<S.over[s]?'#f08c00':'none'}" stroke="${DARK[s]}" stroke-width=".03" opacity="${i<S.over[s]?1:.45}"/>`;
+      if(rank<0&&S.settings.cards&&S.over){const bs=boostable(s)?L.ovNeed(S,s):0;for(let i=0;i<L.OVMAX;i++)h+=`<circle class="ovd${i<bs?' bsd':''}" cx="${2.1-(L.OVMAX-1-i)*.19}" cy="-1.76" r="${i<bs?.095:.07}" fill="${i<S.over[s]?(i<bs?'#ffd23f':'#f08c00'):'none'}" stroke="${DARK[s]}" stroke-width=".03" opacity="${i<S.over[s]?1:.45}"/>`;}
       if(rank<0&&L.gemOn(S)){const k=L.techOf(S,s);h+=`<g transform="translate(${-2.9+w+.55} -2.1)"><rect x="-.22" y="-.22" width=".44" height=".44" rx=".09" fill="#fffdf6" stroke="${k?DARK[s]:'#8a93a3'}" stroke-width=".04" ${k?'':'stroke-dasharray=".07 .05" opacity=".7"'}/>${k?`<text y=".02" text-anchor="middle" style="font-size:.28px;dominant-baseline:central">${TIC[k]}</text>`:''}<circle cx="-.2" cy="-.2" r=".1" fill="${k?COL[s]:'#8a93a3'}"/><text x="-.2" y="-.19" text-anchor="middle" fill="#fff" style="font-size:.13px;font-weight:900;dominant-baseline:central">1</text></g>`;}
       if(rank<0)for(let i=0;i<n;i++)h+=`<g transform="translate(${2.1-(n-1-i)*.37} -2.08) scale(.15)"><g style="animation-delay:${i*.09}s" class="pip" fill="${i<v?(full?'#f5b400':COL[s]):'none'}" stroke="${DARK[s]}" stroke-width="${i<v?.22:.16}" stroke-linejoin="round" opacity="${i<v?1:.4}">${PIP[r]}</g></g>`;
       // full: charged and waiting. ready: it can be used this very moment
@@ -2077,14 +2134,14 @@ function ultLock(used,open,can){
   const g=ultGate(),m=Math.min(g,Math.max(...[0,1,2,3].map(t=>L.goals(S,t)))),C=2*Math.PI*8;
   return`<span class="ulk lock" title="だれかが${g}コマゴールすると解禁（いま ${m}/${g}）"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="2.5"/><circle cx="10" cy="10" r="8" fill="none" stroke="#f5b400" stroke-width="2.5" stroke-dasharray="${C*m/g} ${C}" transform="rotate(-90 10 10)"/></svg>🔒</span>`;}
 const TIC={general:'⚔️',guardian:'🛡️',engineer:'🧱',magician:'🔄',runner:'💨',wind:'🍃',gambler:'🍀',hunter:'🌫️'};
-const ONE={gambler:{n:'ツキを引く',d:'カードを1枚引く（手札が2枚なら気合+1）'},
-  wind:{n:'風読み',d:'次の自分の番まで、自分のコマは突風・地雷・盾押し・噴火で戻されない'},
-  engineer:{n:'土のう',d:'1で止まったマスが、次の自分の番まで壁になる（1コマでも相手は通れない）'},
-  magician:{n:'すり替え',d:'出た1を振り直せる（ぴったりゴールなど、1のまま使ってもよい。1で動かせるコマがないときは自動で振り直す）'},
-  guardian:{n:'盾押し',d:'味方のすぐ後ろ（3マス以内）に迫る相手を1つ、3マス押し戻す。押す相手がいなければ気合+1'},
-  general:{n:'突撃',d:'1で動いたコマの1マス先にいる相手も一緒に取る。取れなかったときは気合+1'},
-  runner:{n:'スタートダッシュ',d:'1でも基地から出陣できる'},
-  hunter:{n:'身を隠す',d:'1で動いたコマは、次の自分の番まで取られない'}};
+const ONE={gambler:{n:'一枚引き',d:'カードを1枚引く（手札が2枚なら気合+1）'},
+  wind:{n:'踏んばり',d:'次の自分の番まで、自分のコマは突風・地雷・押し返し・噴火で戻されない'},
+  engineer:{n:'通せんぼ',d:'1で止まったマスが、次の自分の番まで壁になる（1コマでも相手は通れない）'},
+  magician:{n:'振り直し',d:'出た1を振り直せる（ぴったりゴールなど、1のまま使ってもよい。1で動かせるコマがないときは自動で振り直す）'},
+  guardian:{n:'押し返し',d:'味方のすぐ後ろ（3マス以内）に迫る相手を1つ、3マス押し戻す。押す相手がいなければ気合+1'},
+  general:{n:'二枚抜き',d:'1で動いたコマの1マス先にいる相手も一緒に取る。取れなかったときは気合+1'},
+  runner:{n:'飛び出し',d:'1でも基地から出陣できる'},
+  hunter:{n:'隠れ身',d:'1で動いたコマは、次の自分の番まで取られない'}};
 /* the learned 1-tech as a small die-faced badge (an empty dashed one before any is learned) */
 const gaugeBar=s=>{const n=L.cost(S,s),v=pw(s);let h=`<b class="gbar ${v>=n?'full':''}" title="気合 ${v}/${n}">${Array.from({length:n},(_,i)=>`<i class="${i<v?'f':''}"></i>`).join('')}</b>`;
   if(S.settings.cards&&S.over&&!S.ranks.includes(s))h+=`<b class="obar" title="あふれた気合 ${S.over[s]}/${L.OVMAX}：${L.OVMAX}つたまるとカード1枚">${Array.from({length:L.OVMAX},(_,i)=>i).map(i=>`<i class="${i<S.over[s]?'f':''}"></i>`).join('')}</b>`;return h;};
@@ -2192,9 +2249,9 @@ async function bonusBeat(g,id,B,n){if(skipping()||ff||g!==gen||!disp[id])return;
   await fx(g,t,u=>at(c,`<g fill="none" stroke="${B.c}" stroke-width=".1" stroke-linecap="round" opacity="${Math.sin(Math.PI*u)}">${[0,1,2].map(i=>{const a=u*6+i*2.09,r=.5+.15*i;return`<path d="M${Math.cos(a)*r} ${Math.sin(a)*r}A${r} ${r} 0 0 1 ${Math.cos(a+1.2)*r} ${Math.sin(a+1.2)*r}"/>`;}).join('')}</g>`));}
 /* why a piece goes out on something other than a 6 */
 function outWhy(p,d){if(d===6)return'';const r=S.roles&&S.roles[p.seat];if(L.sureOut(S,p.seat))return'救済';if(r==='runner'&&d===1)return'';if(r==='guardian')return'守護者の力';if(L.isEv(S,'rush')&&d>=4)return'出陣ラッシュ';return'';}
-function stuckText(p){const w=L.stuckWhy(S,p);return w==='base'?'：出陣は6':w==='block'?'：ブロックで通れない':w==='shield'?'：シールド中の相手':w==='split'?'：分割で動かした':w.startsWith('exact:')?`：ぴったり${w.slice(6)}が必要`:'';}
+function stuckText(p){const w=L.stuckWhy(S,p);return w==='base'?(S.roles&&S.roles[p.seat]==='guardian'?'：出陣は5か6':'：出陣は6'):w==='block'?'：ブロックで通れない':w==='shield'?'：シールド中の相手':w==='split'?'：分割で動かした':w==='fresh'?'：出陣したばかり（次の番から動ける）':w.startsWith('exact:')?`：ぴったり${w.slice(6)}が必要`:'';}
 /* a gauge gain: the new pips pop in, the number jumps, and a note says why */
-const GWHY={over:'あふれ',hit:'取られた',hunt:'狩り',miss:'空振り',pass:'動けない番',mine:'地雷',luck:'ツキ',spirit:'気合の札',wheel:'ルーレット',bounty:'賞金首',erupt:'噴火',charge:'気合注入',gem:'宝石',goalR:'ゴールのごほうび'};
+const GWHY={over:'あふれ',hit:'取られた',hunt:'狩り',miss:'空振り',pass:'動けない番',mine:'地雷',luck:'ツキ',spirit:'気合の札',wheel:'ルーレット',bounty:'賞金首',erupt:'噴火',charge:'気合注入',gem:'宝石',goalR:'ゴールのごほうび',team:'おすそわけ',underdog:'逆転の追い風'};
 function gainFx(ev){const s=ev.seat;refreshUI();drawSeats();const h=homeOf(s);
   const pips=document.querySelectorAll(`#sd${s} .pip`);for(let i=Math.max(0,ev.v-ev.n);i<ev.v&&i<pips.length;i++){const e=pips[i];e.classList.remove('gainP');void e.getBoundingClientRect();e.classList.add('gainP');}
   const c=document.querySelector(`.pl[data-s="${s}"]`);if(c){c.classList.remove('gain');void c.offsetWidth;c.classList.add('gain');}
@@ -2223,7 +2280,7 @@ async function skillFx(ev,events,g){
       return fx(g,700,u=>{const k=Math.min(1,u*2.2);return at({x:c.x,y:c.y-.5-1.8*(1-k*k)},EMB.general,.75)+ringFx(c,u,'#e5392f',1.1)+ringFx(d,Math.max(0,u*1.4-.4),'#ffd23f',1.1);});}
     case'runner':{const cs=S.pieces.filter(x=>x.seat===ev.seat&&x.zone==='track').map(x=>disp[x.id]);snd.warp();
       return fx(g,700,u=>cs.map(c=>{let h='';for(let i=0;i<5;i++){const y=-.4+i*.2,x=1.2-((u*2+i*.37)%1)*2.4;h+=`<path d="M${x} ${y}h-.5"/>`;}return at(c,`<g stroke="#fff" stroke-width=".1" stroke-linecap="round">${h}</g>`)+at(c,EMB.runner,.55+.35*Math.sin(Math.PI*u))+ringFx(c,u,'#f3b70f',1);}).join(''));}
-    case'hunter':{const k=events.find(x=>x.e==='capture'&&x.p===ev.a),s=k&&disp[k.by]?{x:disp[k.by].x,y:disp[k.by].y}:P;
+    case'hunter':{const k=events.find(x=>(x.e==='capture'||x.e==='pierce')&&x.p===ev.a),s=k&&disp[k.by]?{x:disp[k.by].x,y:disp[k.by].y}:P;
       await fx(g,520,u=>at(P,EMB.hunter,2.4-1.6*(1-(1-u)**2),90*(1-u)));snd.boom();
       const an=Math.atan2(P.y-s.y,P.x-s.x)*180/Math.PI;
       await fx(g,190,u=>at(P,EMB.hunter,.8)+at({x:s.x+(P.x-s.x)*u,y:s.y+(P.y-s.y)*u},'<path d="M-.8 0H.1" stroke="#1d2433" stroke-width=".12"/><polygon points=".45,0 0,-.2 0,.2" fill="#c8322b"/><path d="M-.8 0l-.18-.16M-.8 0l-.18.16" stroke="#e5392f" stroke-width=".08"/>',1,an));
@@ -2340,6 +2397,10 @@ function drawEvt(){
 }
 /* whose turn it is: the corner lights up and the dice take the player's colour */
 /* the same player goes again: a ribbon across the board with the reason, then a mark that stays until the roll */
+const OVW={base:'基地まで射抜く',six:'6をねらえる',far:'遠くの相手と入れ替え',guard:'疾走したコマを守る',ally:'味方のコマも守る'};
+const aimTop=()=>S.roles?(L.ovOk(S,S.turn)?6:L.TUNE.aim):6;
+/* a two-mark overflow boost is ready for this seat's skill (the guardian's only with a teammate's piece out) */
+function boostable(v){if(v==null||v<0||!S||!S.roles||!L.ovOk(S,v))return false;const r=S.roles[v];return r==='gambler'||r==='hunter'||r==='magician'||r==='runner'||r==='guardian'&&S.pieces.some(p=>p.zone==='track'&&p.seat!==v&&L.friend(S,p.seat,v));}
 const RWN={card:'カード1枚',power:'気合+3',plus:'移動+2'},RWB={card:'🃏 カード<small>1枚引く</small>',power:'🔥 気合+3<small>スキル・ウルトに近づく</small>',plus:'🍃 +2マス<small>このあと振る移動に</small>'};
 const AGAIN={join:'味方と合流！',allin:'オールイン：まだ振れる！',six:'6が出た！',capture:'捕獲ボーナス！',goal:'ゴールボーナス！',roulette:'ルーレット大当たり！',only:'ほかの人は全員ゴール'};
 let again=null,lastSeat=-1;
@@ -2399,7 +2460,7 @@ function tokens(events){
     else if(e.e==='move')o.push(`<i class="rp" style="--c:${COL[e.p>>2]}" title="コマ${(e.p&3)+1}">${(e.p&3)+1}</i>`+(e.out?'<em title="出陣">🚪</em>':`<em title="${e.path.length}マス${e.back?'後退':''}">${e.back?'⬅':'➜'}${e.path.length}</em>`));
     else if(e.e==='boost')o.push('+'+e.path.length);else if(e.e==='trap')o.push('−3');else if(e.e==='warp')o.push('ワープ');
     else if(e.e==='slide')o.push(`${e.path.length}マス${stg()==='ice'?'滑る':stg()==='volcano'?'飛ぶ':'動く'}`);else if(e.e==='spring')o.push('ジャンプ');else if(e.e==='erupt')o.push(`<b class="${e.hits.some(h=>isHuman(h.p>>2))?'bad':''}">噴火×${e.hits.length}</b>`);
-    else if(e.e==='roulette')o.push('🎡'+WHEEL[e.k]);else if(e.e==='call')o.push(e.q<0?'呼べる仲間なし':'仲間を呼ぶ');    else if(e.e==='boom')o.push('<b class="bad">地雷！</b>');else if(e.e==='gust')o.push(`${seatName(e.p>>2)}を${e.path.length}マス戻す`);
+    else if(e.e==='roulette')o.push('🎡'+WHEEL[e.k]);else if(e.e==='call')o.push(e.q<0?'呼べる仲間なし':'仲間を呼ぶ');    else if(e.e==='boom')o.push('<b class="bad">地雷！</b>');else if(e.e==='pierce')o.push(`🏹${seatName(e.p>>2)}を${e.path.length}マス戻す`);else if(e.e==='gust')o.push(`${seatName(e.p>>2)}を${e.path.length}マス戻す`);
     else if(e.e==='capture')o.push(`<b class="${isHuman(e.p>>2)?'bad':''}" title="${seatName(e.p>>2)}を捕獲">💥<i class="rp" style="--c:${COL[e.p>>2]}">${(e.p&3)+1}</i></b>`);
     else if(e.e==='passive')o.push('✦'+PASS[e.role][e.k]);
     else if(e.e==='goal')o.push('<b>ゴール</b>');else if(e.e==='draw')o.push('札+1');else if(e.e==='pass')o.push('動けない');else if(e.e==='threeSix')o.push('6×3で終了');
@@ -2513,7 +2574,16 @@ async function play(events,g){
       case'gemOn':addLog('宝石が現れた！ 最初に止まった人がもらえる','good');if(!sk){const c={x:L.CELL[ev.at][1],y:L.CELL[ev.at][0]};snd.t(1320,.25,'sine',.05,0,1700);pop({x:c.x,y:c.y-.5},'宝石！','#b07800',.6,1400);await fx(g,600,u=>ringFx(c,u,'#ffd23f',1.2)+rays(c,u,'#ffd23f',8,1));}break;
       case'gem':{const w=ev.k==='card'?'カード1枚':ev.k==='power'?'気合+3':ev.k==='tech'?'1の技':'';addLog(`${seatName(ev.seat)}が宝石を拾った`+(w?`（${w}）`:''),'good');if(!sk&&disp[ev.p]){const c={x:disp[ev.p].x,y:disp[ev.p].y};snd.goal();pop({x:c.x,y:c.y-.55},'宝石ゲット！'+(w?' '+w:''),'#b07800',.62,1500);await fx(g,500,u=>rays(c,u,'#ffd23f',10,1.3));}break;}
       case'join':addLog(`${seatName(ev.seat)}：味方と合流！ もう1回`,'good');if(!sk&&disp[ev.p]){const c={x:disp[ev.p].x,y:disp[ev.p].y};snd.t(880,.2,'triangle',.06,0,1320);pop({x:c.x,y:c.y-.55},'合流！もう1回','#2f74c9',.6,1400);await fx(g,450,u=>ringFx(c,u,'#2f74c9',1));}break;
-      case'rewardAsk':break;
+      case'rewardAsk':case'learnAsk':break;
+      case'ovUse':{const w=OVW[ev.k];addLog(`${seatName(ev.seat)}：⚡あふれ強化！ ${w}`,'good');if(sk)break;const h=homeOf(ev.seat);snd.t(660,.12,'square',.05,0,1320);snd.t(990,.25,'triangle',.06,.08,1760);
+        pop({x:h.x,y:h.y-1},'⚡ 強化！ '+w,'#c98a00',.62,1700);await fx(g,620,u=>rays(h,u,'#ffd23f',14,2.2)+ringFx(h,u,'#fff3a8',1.8)+at({x:h.x,y:h.y-.2-1.2*u},'<path d="M.18-.9L-.42.08H-.02L-.2.9L.44-.16H.04Z" fill="#ffd23f" stroke="#7a4a00" stroke-width=".06" stroke-linejoin="round"/>',1.6*(1-u*.4),0));break;}
+      case'spill':{addLog(`${seatName(ev.from)}→${seatName(ev.to)}：気合をおすそわけ +${ev.n}`,'good');if(sk)break;const a=homeOf(ev.from),b=homeOf(ev.to);snd.t(784,.18,'sine',.05,0,1175);
+        await fx(g,720,u=>{const e=1-(1-u)**2,x=a.x+(b.x-a.x)*e,y=a.y+(b.y-a.y)*e-2.4*Math.sin(Math.PI*u);let tr='';for(let i=1;i<6;i++){const v=Math.max(0,e-i*.05),tx=a.x+(b.x-a.x)*v,ty=a.y+(b.y-a.y)*v-2.4*Math.sin(Math.PI*Math.max(0,u-i*.05));tr+=`<circle cx="${tx}" cy="${ty}" r="${.22-.03*i}" fill="#ffd23f" opacity="${.5-.08*i}"/>`;}
+          return tr+at({x,y},'<circle r=".42" fill="#fff6c4" stroke="#f5b400" stroke-width=".1"/><text y=".16" text-anchor="middle" font-size=".5" font-weight="900" fill="#7a4a00">🤝</text>',1)+(u>.8?ringFx(b,(u-.8)/.2,'#ffd23f',1.6):'');});
+        if(g!==gen)return;pop({x:b.x,y:b.y-1},'🤝 おすそわけ +'+ev.n,DARK[ev.to],.6,1500);break;}
+      case'breeze':{addLog(`${pcName(ev.p)}が追い風で${ev.path.length}マス進んだ`,'good');if(sk)break;const p=S.pieces[ev.p];snd.warp();$('pc'+ev.p).parentNode.appendChild($('pc'+ev.p));
+        for(const q of ev.path){if(g!==gen)return;const o={x:disp[ev.p].x,y:disp[ev.p].y};snd.hop(1);await Promise.all([hop(ev.p,L.rawXY(p.seat,p.n,q),slow()?150:95,.35),fx(g,slow()?150:95,u=>ringFx(o,u,'#5fd38d',.8))]);}
+        const c={x:disp[ev.p].x,y:disp[ev.p].y};pop({x:c.x,y:c.y-.55},'🍃 追い風 +'+ev.path.length,'#1f8f55',.65,1500);await fx(g,520,u=>ringFx(c,u,'#5fd38d',1.3)+rays(c,u,'#b8f5cf',10,1.4));break;}
       case'reward':{const w={card:'カード1枚',power:'気合+3',plus:'このあとの移動+2'}[ev.k];addLog(`${seatName(ev.seat)}：ゴールのごほうび「${w}」`,'good');if(!sk){const h=homeOf(ev.seat);pop({x:h.x,y:h.y-.9},'ごほうび：'+w,DARK[ev.seat],.55,1500);}break;}
       case'bounty':addLog(`${seatName(ev.seat)}が賞金首を討ち取った！`,'good');if(!sk){snd.goal();toast(`${seatName(ev.seat)}が賞金首を討ち取った！`,'',2200);const b0=spot||homeOf(ev.seat),h0=homeOf(ev.seat);
         await fx(g,800,u=>{const e=1-(1-u)**2,x=b0.x+(h0.x-b0.x)*e,y=b0.y+(h0.y-b0.y)*e-1.6*Math.sin(Math.PI*u);return rays(b0,Math.min(1,u*2),'#ffd23f',12,1.6)+at({x,y},'<path d="M-.5.3L-.6-.35L-.25-.05L0-.45L.25-.05L.6-.35L.5.3Z" fill="#ffd23f" stroke="#7a4a00" stroke-width=".07"/>',1.2-.4*u)+(u>.85?ringFx(h0,(u-.85)/.15,'#ffd23f',1.4):'');});}break;
@@ -2527,6 +2597,10 @@ async function play(events,g){
         await boomFx(disp[ev.p],g);setStun(ev.p,ev.n);
         for(const q of ev.path){if(g!==gen)return;await hop(ev.p,L.rawXY(ev.p>>2,ev.p&3,q),60,.15);}
         break;
+      case'pierce':{addLog(`${pcName(ev.p)}が射抜かれて${ev.path.length}マス戻った`,isHuman(ev.p>>2)?'bad':'good');if(sk)break;
+        pop({x:disp[ev.p].x,y:disp[ev.p].y-.5},'🏹 −'+ev.path.length,'#c8322b',.8,1400);snd.warp();
+        for(const q of ev.path){if(g!==gen)return;const o={x:disp[ev.p].x,y:disp[ev.p].y};await Promise.all([hop(ev.p,L.rawXY(ev.p>>2,ev.p&3,q),slow()?110:75,.12),fx(g,slow()?110:75,u=>ringFx(o,u,'#e5392f',.7))]);}
+        if(g!==gen)return;{const c={x:disp[ev.p].x,y:disp[ev.p].y};await fx(g,380,u=>ringFx(c,u,'#c8322b',1.1));}break;}
       case'gust':
         addLog(`${pcName(ev.p)}が${ev.path.length}マス押し戻された`,isHuman(ev.p>>2)?'bad':'');
         if(sk)break;
@@ -2584,7 +2658,6 @@ async function play(events,g){
         await fx(g,slow()?900:450,u=>`<circle cx="${o.x}" cy="${o.y}" r="${u*3.2}" fill="#f0641c" opacity="${.35*(1-u)}"/>`+rays(o,u,'#f0641c',16,2.6)+rays(o,u,'#ffd23f',10,1.8)+T.map(t=>{const x=o.x+(t.x-o.x)*u,y=o.y+(t.y-o.y)*u-Math.sin(Math.PI*u)*2.2;return`<circle cx="${x}" cy="${y}" r=".32" fill="#c43a12"/><circle cx="${x}" cy="${y}" r=".18" fill="#ffd23f"/>`;}).join('')+(u>.8?T.map(t=>ringFx(t,(u-.8)*5,'#f0641c',.9)).join(''):''));
         board.classList.remove('jolt');if(g!==gen)return;
         await Promise.all(ev.hits.map(async h=>{for(const q of h.path){if(g!==gen)return;await hop(h.p,L.rawXY(h.p>>2,h.p&3,q),slow()?110:60,.3);}}));break;}
-      case'underdog':break; // shown as its own step of the move
       case'tileSkip':{const w=ev.why==='sprint'?'疾走中なので跳ばない':'ゴール手前なので不発';addLog(`${pcName(ev.p)}：${w}`);if(!sk){pop({x:disp[ev.p].x,y:disp[ev.p].y-.45},w,'#5b6373',.55,1600);await sleep(dur(350));}break;}
       case'waitN':{const w=ev.n>=2?'ぴったり待ち 2/2：次の番はサイコロ2つ！':`ぴったり待ち ${ev.n}/2`;addLog(`${seatName(ev.seat)}：${w}`,ev.n>=2?'good':'');if(!sk){const h=homeOf(ev.seat);pop({x:h.x,y:h.y-.9},w,DARK[ev.seat],.55,1800);if(ev.n>=2&&isHuman(ev.seat))toast('ぴったり待ちが2回続いたので、次の番はサイコロを2つ振れます','',2600);}break;}
       case'skip':addLog(`${seatName(ev.seat)}：動かさずに番を終えた`);break;
@@ -2609,7 +2682,7 @@ async function play(events,g){
         await fx(g,slow()?700:380,u=>ringFx(o,u,GIM.call.c,1.6,.15)+ringFx(o,Math.max(0,u*1.5-.5),'#fff',1.6,.12));if(g!==gen)return;
         {const el=$('pc'+ev.q),c=L.rawXY(ev.q>>2,ev.q&3,{zone:'track',idx:ev.to});el.parentNode.appendChild(el);disp[ev.q].k=1;await hop(ev.q,c,slow()?760:420,2.4);if(g!==gen)return;spot={x:c[1],y:c[0]};}
         break;}
-      case'relay':case'dash':{const p=S.pieces[ev.p];addLog(`${pcName(ev.p)}：${ev.path.length}マス進んだ`);if(sk)break;$('pc'+ev.p).parentNode.appendChild($('pc'+ev.p));
+      case'relay':case'dash':{const p=S.pieces[ev.p];addLog(ev.out?(ev.path.length>1?`${pcName(ev.p)}：出陣して${ev.path.length-1}マス進んだ`:`${pcName(ev.p)}：出陣`):`${pcName(ev.p)}：${ev.path.length}マス進んだ`);if(sk)break;$('pc'+ev.p).parentNode.appendChild($('pc'+ev.p));
         for(const q of ev.path){if(g!==gen)return;await hop(ev.p,L.rawXY(p.seat,p.n,q),slow()?150:85,.25);}spot={x:disp[ev.p].x,y:disp[ev.p].y};break;}
       case'march':{addLog(`コマ${ev.moves.length}個が進軍`);if(sk)break;
         await Promise.all(ev.moves.map(m=>{const p=S.pieces[m.p];return hop(m.p,L.rawXY(p.seat,p.n,{zone:'track',idx:m.to}),slow()?260:160,.35);}));break;}
@@ -2644,9 +2717,9 @@ async function play(events,g){
 
 /* ---------- options / preview ---------- */
 function describe(a){
-  const r=L.step(L.blind(S,L.mover(S)),a,true),p=S.pieces[a.p],pts=[[disp[p.id].y,disp[p.id].x]],tags=[];
+  const r=L.step(L.blind(S,L.mover(S)),a,true),p=S.pieces[a.p],pts=[[disp[p.id].y,disp[p.id].x]],tags=[];let mv=null;
   for(const ev of r.events){
-    if(ev.e==='move'){for(const q of ev.path)pts.push(L.rawXY(p.seat,p.n,q));if(ev.out)tags.push('出陣');}
+    if(ev.e==='move'){if(mv==null)mv=ev.path.length;for(const q of ev.path)pts.push(L.rawXY(p.seat,p.n,q));if(ev.out)tags.push('出陣');}
     else if(ev.e==='boost'||ev.e==='trap'){for(const q of ev.path)pts.push(L.CELL[q.idx]);tags.push(ev.e==='boost'?'+'+ev.path.length:'−3');}
     else if(ev.e==='warp'){pts.push(L.CELL[ev.to]);tags.push('ワープ');}
     else if(ev.e==='slide'){for(const q of ev.path)pts.push(L.CELL[q.idx]);tags.push('滑る'+ev.path.length);}
@@ -2660,34 +2733,34 @@ function describe(a){
     else if(ev.e==='capture')tags.unshift('捕獲！');
     else if(ev.e==='goal')tags.unshift('ゴール！');
   }
-  return{pts,dest:pts[pts.length-1],label:a.part?`${a.part}マス（残り${S.dice-a.part}）`+(tags.length?'・'+tags.join('・'):''):(a.back?'↩ ':'')+(tags.join('・')||((S.sprint?L.sprintOf(S,a.part||S.dice):a.part||S.dice)+(L.isEv(S,'wind')?1:0)+(a.back?0:L.tail(S)+(S.plus||0)+(p.zone==='track'&&L.underdog(S,p.seat)?1:0)))+'マス'+(!a.back&&p.zone==='track'&&L.underdog(S,p.seat)?'（🍃+1）':''))};
+  return{pts,dest:pts[pts.length-1],label:a.part?`${a.part}マス（残り${S.dice-a.part}）`+(tags.length?'・'+tags.join('・'):''):(a.back?'↩ ':'')+(tags.join('・')||(mv??S.dice)+'マス')};
 }
 const cardActs=()=>L.legalActions(S).filter(a=>ui.card.skill?a.t==='skill':a.t==='card'&&a.i===ui.card.i);
 const mkAct=(c,a,b)=>c.skill?{t:'skill',a,b}:{t:'card',i:c.i,a,b};
 /* squares a ranged card or skill can reach, tinted in the player's colour, with the count at the far end */
 function rangeBand(c,ids,who){
   const mv=who!=null?who:L.mover(S),two=S.settings.seats.filter(k=>k!=='none').length===2;
-  const R=c.type==='snipe'?L.snipeRange(S,mv):c.type==='swap'&&c.skill?L.reachOf(S):c.type==='track'?7:c.type==='rally'?10:0;
+  const R=c.type==='snipe'?L.snipeRange(S,mv):c.type==='swap'&&c.skill?L.swapReach(S,S.turn):c.type==='track'?7:c.type==='rally'?10:0;
   if(!R)return'';
   // from: the chosen piece once one is picked, else every own piece on the outer track that could use it
   let from=c.type==='snipe'?S.pieces.filter(p=>p.seat===mv&&p.zone==='track'):c.type==='swap'?(c.a!=null?[S.pieces[c.a]]:ids.map(i=>S.pieces[i])):(ui.cur!=null?[S.pieces[ui.cur]]:ids.map(i=>S.pieces[i]));
   from=from.filter(p=>p&&p.zone==='track');
   // one tint per square even where two pieces' ranges overlap; the count sits at each range's far end
   const seen=new Set();let h='',tags='';
-  for(const p of from)for(let k=1,n=c.type==='snipe'?R:Math.min(R,L.N-2-L.rel(p.seat,p.idx));k<=n;k++){const i=(p.idx+k)%L.N,c=L.CELL[i];if(!seen.has(i)){seen.add(i);h+=`<rect class="rg" x="${c[1]-.42}" y="${c[0]-.42}" width=".84" height=".84" rx=".16" fill="${COL[mv]}" fill-opacity=".3" stroke="${COL[mv]}" stroke-width=".08" stroke-dasharray=".18 .1"/>`;}
+  for(const p of from)for(let k=1,n=c.type==='snipe'?L.snipeRange(S,mv,p):Math.min(R,L.N-2-L.rel(p.seat,p.idx));k<=n;k++){const i=(p.idx+k)%L.N,c=L.CELL[i];if(!seen.has(i)){seen.add(i);h+=`<rect class="rg" x="${c[1]-.42}" y="${c[0]-.42}" width=".84" height=".84" rx=".16" fill="${COL[mv]}" fill-opacity=".3" stroke="${COL[mv]}" stroke-width=".08" stroke-dasharray=".18 .1"/>`;}
     if(k===n)tags+=`<g transform="translate(${c[1]+.32} ${c[0]-.32})"><circle r=".24" fill="${COL[mv]}" stroke="#fff" stroke-width=".05"/><text class="rgn" y=".02">${n}</text></g>`;}
   return h+tags;
 }
-/* a charged hunter's sights: crosshairs on every square the snipe reaches; a 6 stretches them to 10 */
+/* a charged hunter's sights: dots on every square the shot reaches (8 from a safe square), red when overflow sends the target to base */
 function drawAim(){const el=$('gAim');if(!el)return;let h='';
   if(S.roles&&S.phase!=='over')for(let t=0;t<4;t++){if(S.roles[t]!=='hunter'||S.ranks.includes(t)||S.power[t]<L.cost(S,t))continue;
-    const R=L.snipeRange(S,t),col=R>=L.TUNE.jackpot?'#e5392f':COL[t],own=S.pieces.filter(p=>p.seat===t&&p.zone==='track'),seen=new Set();
+    const col=L.ovOk(S,t)?'#e5392f':COL[t],own=S.pieces.filter(p=>p.seat===t&&p.zone==='track'),seen=new Set();
     // a quiet dot on each square in reach, the number at the far end
-    for(const p of own){for(let d=1;d<=R;d++){const i=(p.idx+d)%L.N;if(seen.has(i))continue;seen.add(i);const c=L.CELL[i];h+=`<circle cx="${c[1]}" cy="${c[0]}" r=".07" fill="${col}" opacity=".55"/>`;}
+    for(const p of own){const R=L.snipeRange(S,t,p);for(let d=1;d<=R;d++){const i=(p.idx+d)%L.N;if(seen.has(i))continue;seen.add(i);const c=L.CELL[i];h+=`<circle cx="${c[1]}" cy="${c[0]}" r=".07" fill="${col}" opacity=".55"/>`;}
       const c=L.CELL[(p.idx+R)%L.N];h+=`<g transform="translate(${c[1]+.32} ${c[0]-.32})"><circle r=".2" fill="${col}" stroke="#fff" stroke-width=".04"/><text class="rgn" y=".02" style="font-size:.24px">${R}</text></g>`;}
     // the sights only on the pieces it could really hit
     for(const e of S.pieces){if(e.zone!=='track'||L.friend(S,e.seat,t)||L.SAFE.has(e.idx)||S.shields[e.id]||L.ownBlock(S,e.idx,e.seat))continue;
-      if(!own.some(p=>{const d=(e.idx-p.idx+L.N)%L.N;return d>=1&&d<=R;}))continue;const c=L.CELL[e.idx];
+      if(!own.some(p=>{const d=(e.idx-p.idx+L.N)%L.N;return d>=1&&d<=L.snipeRange(S,t,p);}))continue;const c=L.CELL[e.idx];
       h+=`<g transform="translate(${c[1]} ${c[0]})" opacity=".9"><circle r=".5" fill="none" stroke="${col}" stroke-width=".06"/><path d="M0-.62V-.4M0 .4V.62M-.62 0H-.4M.4 0H.62" stroke="${col}" stroke-width=".07" stroke-linecap="round"/></g>`;}}
   if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;}}
 function drawMarks(){drawAim();
@@ -2708,8 +2781,11 @@ function drawMarks(){drawAim();
     const c=ui.card,acts=cardActs(),ids=[...new Set(c.type!=='swap'||c.a==null?acts.map(a=>a.a):acts.filter(a=>a.a===c.a).map(a=>a.b))];
     board.querySelectorAll('.pc').forEach(e=>e.classList.add('dim'));
     ids.forEach(id=>{const e=$('pc'+id);e.classList.remove('dim');e.classList.add('tg');if(id===ui.cur)e.classList.add('sel');targets.push({x:disp[id].x,y:disp[id].y,fn:t=>pickTarget(id,t)});});
+    // the wind on a teammate's piece: a green trail to the safe square it will be carried to
+    if(c.skill&&c.type==='gust')for(const id of ids){const p=S.pieces[id];if(!L.friend(S,p.seat,S.turn))continue;let k=1;while(k<L.N&&!L.SAFE.has((p.idx+k)%L.N))k++;const pts=[[disp[id].y,disp[id].x]];for(let j=1;j<=k;j++)pts.push(L.CELL[(p.idx+j)%L.N]);const d=pts[pts.length-1],ps=pts.map(q=>q[1]+','+q[0]).join(' ');
+      fx+=`<polyline class="pv" stroke="#2fbf71" points="${ps}"/>`;mk+=`<circle class="mk on" cx="${d[1]}" cy="${d[0]}" r=".45" stroke="#1f8f55"/><text x="${d[1]}" y="${d[0]-.62}" text-anchor="middle" font-size=".5">🍃</text>`;}
     [c.a,c.b].forEach(id=>{if(id!=null){const e=$('pc'+id);e.classList.remove('dim');e.classList.add('sel');}});
-    if(c.type==='swap'&&c.a!=null){const reach=c.skill?L.reachOf(S):0;for(const b of S.pieces){if(b.zone!=='track'||L.friend(S,b.seat,S.turn)||ids.includes(b.id)||!disp[b.id])continue;const w=L.swapWhy(S,c.a,b.id,reach);if(!w)continue;const d=disp[b.id];
+    if(c.type==='swap'&&c.a!=null){const reach=c.skill?L.swapReach(S,S.turn):0;for(const b of S.pieces){if(b.zone!=='track'||L.friend(S,b.seat,S.turn)||ids.includes(b.id)||!disp[b.id])continue;const w=L.swapWhy(S,c.a,b.id,reach);if(!w)continue;const d=disp[b.id];
       fx+=`<g transform="translate(${d.x+.32} ${d.y-.32})"><circle r=".2" fill="#5b6373" stroke="#fff" stroke-width=".05"/><path d="M-.08-.08L.08.08M.08-.08L-.08.08" stroke="#fff" stroke-width=".06"/></g>`;targets.push({x:d.x,y:d.y,fn:()=>toast(`入れ替えできません：${w}`,'why',2400)});}}
     fx+=rangeBand(c,ids);
     if(c.a!=null&&c.b!=null){const a=disp[c.a],b=disp[c.b];fx+=`<line class="pv" stroke="${INK}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke-dasharray=".2 .2"/>`;}
@@ -2772,14 +2848,14 @@ function skillWhy(){
   if(skillReady())return'';
   const on=S.pieces.some(p=>p.seat===s&&p.zone==='track'),rg=L.snipeRange(S,s);
   switch(S.roles&&S.roles[s]){
-    case'gambler':return S.double?'ダブルダイスと同時には使えません':`1〜${L.TUNE.aim}の目で動かせるコマがありません`;
-    case'wind':return'今は吹き戻せる相手がいません（安全マス・シールド・ブロックには効きません）';
+    case'gambler':return S.double?'ダブルダイスと同時には使えません':`1〜${aimTop()}の目で動かせるコマがありません`;
+    case'wind':return'今は吹き戻せる相手も、送れる味方のコマもいません（安全マス・シールド・ブロックの相手には効きません）';
     case'engineer':return on?'自分のコマのマスと前方6マスに、地雷を置けるマスがありません（安全マスと特殊マスは不可）':'外周に自分のコマがないと使えません';
-    case'magician':return on?`入れ替えられる相手が前方${L.reachOf(S)}マスにいません（互いに安全マスの外で1個だけのときに使えます）`:'外周に自分のコマがないと使えません';
+    case'magician':return on?`入れ替えられる相手が前方${L.swapReach(S,S.turn)}マスにいません（互いに1個だけでいるときに使えます）`:'外周に自分のコマがないと使えません';
     case'guardian':return on?'コマはもう守られています':'外周に自分のコマがないと使えません';
-    case'general':return'外周に自分のコマが2つ以上あり、後ろのコマを3マス以上進められるときに使えます';
+    case'general':return'外周に自分のコマが2つ以上あり、後ろのコマを3マス以上進められるとき、または外周のコマが1つ以下で基地にコマがあるときに使えます';
     case'runner':return'外周に自分のコマがないと使えません';
-    case'hunter':return on?`前方${rg}マスに撃てる相手がいません（安全マス・シールド・ブロックには効きません）`:'外周に自分のコマがないと使えません';
+    case'hunter':return on?`前方${rg}マス（安全マスからは${rg+2}マス）に撃てる相手がいません（安全マス・シールド・ブロックには効きません）`:'外周に自分のコマがないと使えません';
   }
   return'今は使えません';
 }
@@ -2788,7 +2864,8 @@ function toggleAim(){
   if(busy||!isHuman(S.turn)||S.phase!=='roll'||!skillReady()){const w=skillWhy();if(w){toast(w,'why',2600);$('hint').textContent='⚡ '+w;hintLeft=2;}return;}
   ui.ult=false;
   if(aimDice().length){ui.aim=!ui.aim;ui.card=null;}
-  else ui.card=ui.card&&ui.card.skill?null:{skill:true,i:-1,type:roleOf(S.turn).type,a:null,b:null};
+  else if(ui.card&&ui.card.skill){if(performance.now()-selAt<350)return;const c=ui.card;if(!TARGETED[c.type])return doAct(mkAct(c));ui.card=null;}
+  else{ui.card={skill:true,i:-1,type:roleOf(S.turn).type,a:null,b:null};selAt=performance.now();}
   ui.sel=null;ui.cur=null;
   if(document.activeElement)document.activeElement.blur();
   refreshUI();
@@ -2806,8 +2883,8 @@ function ultWhy(){
 function toggleUlt(){
   if(!S||!S.roles)return;
   if(!L.legalActions(S).some(a=>a.t==='ult')||busy||!isHuman(S.turn)){const w=ultWhy();toast(w,'why',2600);$('hint').textContent='🌟 '+w;hintLeft=2;return;}
-  if(ui.ult){ui.ult=false;if(tapMode()&&!prefs.tap2)return refreshUI();return doAct({t:'ult'});}
-  if(tapMode())selAt=performance.now();
+  if(ui.ult){if(performance.now()-selAt<350)return;ui.ult=false;return doAct({t:'ult'});}
+  selAt=performance.now();
   ui.ult=true;ui.aim=false;ui.card=null;ui.sel=null;ui.cur=null;
   if(document.activeElement)document.activeElement.blur();
   refreshUI();
@@ -2822,6 +2899,7 @@ function choices(){
     return[...new Set(c.type!=='swap'||c.a==null?acts.map(a=>a.a):acts.filter(a=>a.a===c.a).map(a=>a.b))];}
   if(S.phase==='pickDie')return S.dice2.map((x,i)=>i);
   if(S.phase==='reward')return S.rw.opts.map((x,i)=>i);
+  if(S.phase==='learn')return S.lp.opts.map((x,i)=>i);
   if(S.phase==='discard')return S.hands[S.turn].map((x,i)=>i);
   return[];
 }
@@ -2833,6 +2911,8 @@ function cycle(d){
   if(ui.card)ui.card.b=null;
   refreshUI();
 }
+/* a skill or ult waiting for its second press (the big button then reads やめる) */
+const armed=()=>!!S&&S.phase==='roll'&&(ui.ult||!!(ui.card&&ui.card.skill&&!TARGETED[ui.card.type]));
 function primary(){
   snd.init();
   if(!S)return;
@@ -2846,7 +2926,7 @@ function primary(){
     if(!ch.includes(ui.cur))return cycle(1);
     if(c)return pickTarget(ui.cur);
     if(ui.aim)return doAct({t:'aim',d:ui.cur});
-    return doAct(S.phase==='pickDie'?{t:'die',k:ui.cur}:S.phase==='reward'?{t:'reward',k:S.rw.opts[ui.cur]}:{t:'discard',i:ui.cur});
+    return doAct(S.phase==='pickDie'?{t:'die',k:ui.cur}:S.phase==='reward'?{t:'reward',k:S.rw.opts[ui.cur]}:S.phase==='learn'?{t:'learn',k:S.lp.opts[ui.cur]}:{t:'discard',i:ui.cur});
   }
   if(c){if(!TARGETED[c.type])doAct(mkAct(c));else if(c.type==='swap'&&c.a!=null&&c.b!=null)doAct(mkAct(c,c.a,c.b));return;}
   if(S.phase==='roll'){if(performance.now()>=readyAt)doAct({t:'roll'});} // ignore presses meant for skipping the CPU's animation
@@ -2872,7 +2952,7 @@ function diceWhy(){
     if(S.high)return['4-6','強振り：4〜6が出る','#d55e00'];
     if(S.bet)return['×2','倍賭け：偶数なら2倍','#b7791f'];
     if(S.split)return['✂','分割：出目を2つのコマに分けられる','#2f74c9'];
-    if(S.sprint)return['×2',L.heavy(S)?'疾走：出目が2倍（6でももう1回なし）':'疾走：出目が2倍','#f3b70f'];
+    if(S.sprint)return['4-6×2',L.heavy(S)?'疾走：4〜6が出て2倍（6でももう1回なし）':'疾走：4〜6が出て2倍','#f3b70f'];
     const m=L.mover(S);
     if(S.ultRun[S.turn]>0)return['+3','全力疾走：ブロックも飛び越える','#f3b70f'];
     if(S.sanct&&S.sanct[S.turn]>0)return['+2','不屈の陣：味方は取られても3マス戻るだけ','#2f74c9'];
@@ -2880,11 +2960,10 @@ function diceWhy(){
     if(L.sureOut(S,m))return['🚪','どの目でも出陣できる','#00965f'];
     if(S.dry[m]>=1&&S.pieces.every(p=>p.seat!==m||p.zone==='base'||p.zone==='goal'||p.zone==='none'))return['🚪','6以外でも1コマ出陣する','#00965f'];
     if(L.heavy(S))return['🧱','鉄壁の番：6でももう1回なし','#5b5140'];
-    if(L.underdog(S,m))return['🍃','逆転の追い風：外周のコマは+1','#2e9e5b'];
     if(L.tail(S))return['+'+L.tail(S),'風に乗って進む','#0f8f86'];}
   if(S.phase==='move'){
     if(S.splitFrom!=null)return['✂',`分割：残り${S.dice}マスを別のコマで`,'#2f74c9'];
-    if(S.reroll)return['↻','すり替え：1を振り直せる','#b0329a'];
+    if(S.reroll)return['↻','振り直し：1を振り直せる','#b0329a'];
     if(S.sprint)return['×2',`疾走：出目${S.dice}が2倍`+(L.heavy(S)?'（6でももう1回なし）':''),'#f3b70f'];}
   return null;
 }
@@ -2932,9 +3011,9 @@ function refreshUI(){
   else if(remote(seat))msg=`${seatName(seat)}の番です…`+(NET.off[seat]?'（接続が切れています）':'');
   else if(!hum)msg=`${NAMES[seat]}（CPU）の番です…`;
   else if(c){
-    if(!TARGETED[c.type]){msg=`「${typeName(c)}」を使いますか？（Esc で取消）`;label=c.skill?'スキルを使う':'カードを使う';en=true;}
+    if(!TARGETED[c.type]){msg=c.skill?`「${typeName(c)}」：もう一度スキルを押すと発動`:`「${typeName(c)}」を使いますか？（Esc で取消）`;label=c.skill?'やめる':'カードを使う';en=true;}
     else if(c.skill&&c.type==='mine'){msg='地雷を置くマスをえらんでください（自分のコマのマスか前方6マス以内。相手には見えません）';label='マスをえらぶ';}
-    else if(c.type!=='swap'){msg={rally:'合流させるコマ',dash:'2マス進めるコマ',run3:'3マス進めるコマ',shortcut:'近道させるコマ',track:'相手を追わせるコマ',aegis:'大盾で守るコマ',shield:'シールドを張るコマ',gust:'吹き戻す相手のコマ',mine:'足元に地雷をしかけるコマ',sortie:'出陣させるコマ',snipe:'狙撃する相手のコマ'}[c.type]+'をえらんでください';label='コマをえらぶ';}
+    else if(c.type!=='swap'){msg={rally:'合流させるコマ',dash:'2マス進めるコマ',run3:'3マス進めるコマ',shortcut:'近道させるコマ',track:'相手を追わせるコマ',aegis:'大盾で守るコマ',shield:'シールドを張るコマ',gust:c.skill?'吹き戻す相手のコマ（味方のコマなら、次の安全マスへ送る）':'吹き戻す相手のコマ',mine:'足元に地雷をしかけるコマ',sortie:'出陣させるコマ',snipe:'射抜く相手のコマ'}[c.type]+'をえらんでください';label='コマをえらぶ';}
     else if(c.a==null){msg='入れ替える自分のコマをえらんでください';label='コマをえらぶ';}
     else if(c.b==null){msg='入れ替える相手のコマをえらんでください';label='コマをえらぶ';}
     else{msg='この2つを入れ替えますか？';label='入れ替える';en=true;}
@@ -2943,6 +3022,7 @@ function refreshUI(){
   else if(S.phase==='roll'){msg=(again&&again.seat===seat?`もう1回！ ${AGAIN[again.why]}`:pre)+`：サイコロを振ってください`;label=again&&again.seat===seat?'もう1回 振る':'サイコロを振る';en=true;}
   else if(S.phase==='pickDie'){msg=`${pre}：使う出目をえらんでください`+(S.tweakRoll!=null?`（あと一歩：出目 ${S.tweakRoll} をそのままか、1つ上か下にできます）`:'');label='出目をえらぶ';}
   else if(S.phase==='reward'){msg='ゴール！ ごほうびを1つえらんでください';label='ごほうびをえらぶ';}
+  else if(S.phase==='learn'){msg='宝石！ 覚える1の技をえらんでください（1が出たときに発動）';label='技をえらぶ';}
   else if(S.phase==='discard'){msg='手札がいっぱいです：捨てるカードをえらんでください';label='カードを捨てる';}
   else if(ui.sel!=null){const o=opts[ui.sel];const multi=opts.filter(x=>x.ids.includes(o.ids[0])).length>1;msg=`コマ${(o.ids[0]&3)+1}：${o.info.label} — `+(multi?'もう一度えらぶと行き先が替わる。「決定」で移動':tapMode()?(prefs.tap2?'コマをもう一度タップか「決定」で移動':'下の「決定」で移動（ほかのコマをタップすると見比べられます）'):'もう一度えらぶか「決定」で移動');label='決定';en=true;}
   else{msg=`${pre}：動かすコマをえらんでください（`+(S.splitFrom!=null?`分割の残り ${S.dice} マス・ほかのコマで`:S.split?`出目 ${S.dice}・分割で2つのコマに分けられます`:`出目 ${S.dice}`)+'）';label='コマをえらぶ';}
@@ -2951,8 +3031,10 @@ function refreshUI(){
     if(c)msg=`${pcName(ui.cur)}をえらびますか？（「決定」で使う）`;
     else if(S.phase==='discard')msg=`「${CARD[hand[ui.cur]].n}」を捨てますか？`;
     else if(S.phase==='reward')msg=`「${RWN[S.rw.opts[ui.cur]]}」をもらいますか？`;
+    else if(S.phase==='learn')msg=`1の技「${ONE[S.lp.opts[ui.cur]].n}」を覚えますか？`;
     else msg=`出目 ${ui.aim?ui.cur:S.dice2[ui.cur]} を使いますか？`;}
-  if(ui.ult&&hum&&S.phase==='roll'&&S.roles){msg=`ウルト「${ULT[S.roles[mv]].n}」を使いますか？`;label='ウルトを使う';en=true;}
+  if(ui.ult&&hum&&S.phase==='roll'&&S.roles){msg=`ウルト「${ULT[S.roles[mv]].n}」：もう一度ウルトを押すと発動`;label='やめる';en=true;}
+  main.classList.toggle('stop',armed());
   const ag=hum&&!!again&&again.seat===seat&&S.phase==='roll';$('status').classList.toggle('again',ag);$('dice').classList.toggle('again',ag);main.classList.toggle('again',ag);
   drawRecap();$('dice').style.setProperty('--tc',COL[seat]);
   $('msg').textContent=msg;main.textContent=label;main.disabled=!en;main.classList.toggle('go',en&&S.phase==='roll'&&!c);
@@ -2964,19 +3046,21 @@ function refreshUI(){
     const rr=L.step(S,{t:'die',k}),ok=rr.state;const t3=rr.events.some(e=>e.e==='threeSix'),go=!t3&&ok.phase==='move'&&ok.turn===seat,tt=(S.tweakRoll===d?'そのまま・':'')+(t3?'6が3連続・手番終了':go?'動かせる':d===6?'動かせない・もう1回':'動かせない');
     b.title=tt;b.setAttribute('aria-label',d+' '+tt);b.innerHTML=`${d}<small class="dk">${S.tweakRoll===d?'<em>＝</em>':''}${t3?'<em class="no">6×3 ✕</em>':go?'<em class="ok">✓</em>':d===6?'<em class="no">✕</em><em class="ag">↻</em>':'<em class="no">✕</em>'}</small>`;b.onclick=late(()=>doAct({t:'die',k}));$('actions').appendChild(b);});}
   else main.hidden=false;
+  if(hum&&S.phase==='learn'){main.hidden=true;S.lp.opts.forEach((k,i)=>{const b=document.createElement('button');b.className='dieBtn rw lt'+(ui.cur===i?' sel':'');b.dataset.k='w'+i;b.innerHTML=`<span class="td">1</span>${TIC[k]} ${ONE[k].n}<small>${ONE[k].d}</small>`;b.onclick=late(()=>doAct({t:'learn',k}));$('actions').appendChild(b);});}
   if(hum&&S.phase==='reward'){main.hidden=true;S.rw.opts.forEach((k,i)=>{const b=document.createElement('button');b.className='dieBtn rw'+(ui.cur===i?' sel':'');b.dataset.k='w'+i;b.innerHTML=RWB[k];b.onclick=late(()=>doAct({t:'reward',k}));$('actions').appendChild(b);});}
   if(hum&&S.phase==='move'&&L.legalActions(S).some(a=>a.t==='skip')){const b=document.createElement('button');b.className='dieBtn reroll';b.dataset.k='sk';b.innerHTML='動かさない<small>この番を終える</small>';b.onclick=late(()=>doAct({t:'skip'}));$('actions').appendChild(b);}
   if(hum&&S.phase==='move'&&S.reroll){const b=document.createElement('button');b.className='dieBtn reroll';b.dataset.k='rr';b.innerHTML='振り直す<small>1の技（F）</small>';b.onclick=late(()=>doAct({t:'reroll'}));$('actions').appendChild(b);}
-  if(ui.aim){main.hidden=true;for(let d=1;d<=(S.roles?L.TUNE.aim:6);d++){const b=document.createElement('button');b.className='dieBtn num'+(ui.cur===d?' sel':'');b.dataset.k='a'+d;b.textContent=d;b.disabled=!aims.includes(d);b.onclick=late(()=>doAct({t:'aim',d}));$('actions').appendChild(b);}}
+  if(ui.aim){main.hidden=true;for(let d=1;d<=aimTop();d++){const b=document.createElement('button'),six=S.roles&&d>L.TUNE.aim;b.className='dieBtn num'+(six?' six':'')+(ui.cur===d?' sel':'');b.dataset.k='a'+d;if(six)b.innerHTML='6<small>⚡もう1回</small>';else b.textContent=d;b.disabled=!aims.includes(d);b.onclick=late(()=>doAct({t:'aim',d}));$('actions').appendChild(b);}}
   const using=ui.aim||(c&&c.skill),ready=hum&&S.phase==='roll'&&skillReady(),R=view>=0?roleOf(view):null;
   $('bAim').hidden=!(R||ready);$('bAim').disabled=false;$('bAim').setAttribute('aria-disabled',!ready);$('bAim').setAttribute('aria-pressed',!!using);
-  $('bAim').innerHTML=using?'やめる <kbd>Esc</kbd>':R?`<b>${R.i} ${R.n}：${R.s} <kbd>G</kbd><span class="num">${gaugeBar(view)}</span></b><small>${R.d}</small><small>常時：${R.p}</small>${!ready&&hum&&S.phase==='roll'&&view===seat&&S.power[view]>=L.cost(S,view)?`<em class="why">${skillWhy()}</em>`:''}<u style="width:${pw(view)/L.cost(S,view)*100}%"></u>`:'ねらい目：好きな出目を使う <kbd>G</kbd>';
+  const bst=boostable(view);$('bAim').classList.toggle('boost',!using&&bst);
+  $('bAim').innerHTML=using?(armed()&&!ui.ult?`<b>⚡ もう一度押すと「${R?R.s:'スキル'}」発動</b><small>やめるときは下の「やめる」</small>`:'やめる <kbd>Esc</kbd>'):R?`<b>${R.i} ${R.n}：${R.s}${bst?'<i class="bst" title="あふれで強化（役に立つときだけ自動で使う）">⚡強化</i>':''} <kbd>G</kbd><span class="num">${gaugeBar(view)}</span></b><small>${R.d}</small><small>常時：${R.p}</small>${!ready&&hum&&S.phase==='roll'&&view===seat&&S.power[view]>=L.cost(S,view)?`<em class="why">${skillWhy()}</em>`:''}<u style="width:${pw(view)/L.cost(S,view)*100}%"></u>`:'ねらい目：好きな出目を使う <kbd>G</kbd>';
   // ult
   const UR=view>=0&&S.roles?S.roles[view]:null;$('bUlt').hidden=!UR;
   if(UR){const U=ULT[UR],used=S.ult[view],open=L.ultOpen(S),can=hum&&view===seat&&S.phase==='roll'&&L.legalActions(S).some(a=>a.t==='ult');
     if(!can)ui.ult=false;
     $('bUlt').classList.toggle('ready',can);$('bUlt').setAttribute('aria-disabled',!can);$('bUlt').setAttribute('aria-pressed',!!ui.ult);
-    $('bUlt').innerHTML=ui.ult?(tapMode()&&!prefs.tap2?`<b>🌟 「決定」で「${U.n}」発動</b><small>もう一度押すと取り消し</small>`:`<b>🌟 もう一度押すと「${U.n}」発動 <kbd>Enter</kbd></b><small>やめるときは Esc</small>`)
+    $('bUlt').innerHTML=ui.ult?`<b>🌟 もう一度押すと「${U.n}」発動</b><small>やめるときは下の「やめる」</small>`
       :`<b>🌟 ウルト「${U.n}」 <kbd>U</kbd>${ultLock(used,open,can)}</b><small>${U.d}</small>`;}
   // tray
   let h='';const act=ui.hover!=null?ui.hover:ui.sel;
@@ -2996,7 +3080,7 @@ function refreshUI(){
   drawEvt();
   // players
   h='';for(let s=0;s<4;s++){if(S.settings.seats[s]==='none')continue;
-    h+=`<div class="pl ${!over&&s===seat?'on':''}" data-s="${s}">${chip(s)}<b>${S.settings.teams?`<s class="tm" style="background:${TCOL[S.settings.teams[s]]}">${'AB'[S.settings.teams[s]]}</s>`:''}${seatName(s)}</b><span class="num">${S.ranks.includes(s)?`<i class="md" title="${S.ranks.indexOf(s)+1}位">${MEDAL[S.ranks.indexOf(s)]}</i>`:''}<i class="fl" title="ゴール ${L.goals(S,s)}/${L.need(S)}">${Array.from({length:L.need(S)},(_,i)=>`<u class="${i<L.goals(S,s)?'f':''}"></u>`).join('')}</i>${S.settings.cards?`<i class="hc" title="札 ${S.hands[s].length}枚">${S.hands[s].length?'<u></u>'.repeat(S.hands[s].length):'<u class="e"></u>'}</i>`:''}${L.gauge(S)?`<em class="pw" title="${roleOf(s)?roleOf(s).s+'：'+roleOf(s).d+' ／ 常時：'+roleOf(s).p:''}">${roleOf(s)?roleOf(s).i+'<q>'+roleOf(s).n+'</q> ':''}${gaugeBar(s)}${techBadge(s)}</em>`:techBadge(s)}${L.underdog(S,s)?'<i class="ud" title="逆転の追い風：外周のコマは1マス多く進む">🍃追い風</i>':''}${S.waitRun&&S.waitRun[s]>0&&!S.ranks.includes(s)?`<i class="ud wt" title="ぴったり待ち ${Math.min(2,S.waitRun[s])}/2：ぴったりの目が出ずに動けない番が2回続くと、次の番はサイコロ2つ">${S.waitRun[s]>=2?'🎲🎲':'⏳'+[0,1].map(i=>`<u class="${i<S.waitRun[s]?'f':''}"></u>`).join('')}</i>`:''}</span></div>`;}
+    h+=`<div class="pl ${!over&&s===seat?'on':''}" data-s="${s}">${chip(s)}<b>${S.settings.teams?`<s class="tm" style="background:${TCOL[S.settings.teams[s]]}">${'AB'[S.settings.teams[s]]}</s>`:''}${seatName(s)}</b><span class="num">${S.ranks.includes(s)?`<i class="md" title="${S.ranks.indexOf(s)+1}位">${MEDAL[S.ranks.indexOf(s)]}</i>`:''}<i class="fl" title="ゴール ${L.goals(S,s)}/${L.need(S)}">${Array.from({length:L.need(S)},(_,i)=>`<u class="${i<L.goals(S,s)?'f':''}"></u>`).join('')}</i>${S.settings.cards?`<i class="hc" title="札 ${S.hands[s].length}枚">${S.hands[s].length?'<u></u>'.repeat(S.hands[s].length):'<u class="e"></u>'}</i>`:''}${L.gauge(S)?`<em class="pw" title="${roleOf(s)?roleOf(s).s+'：'+roleOf(s).d+' ／ 常時：'+roleOf(s).p:''}">${roleOf(s)?roleOf(s).i+'<q>'+roleOf(s).n+'</q> ':''}${gaugeBar(s)}${techBadge(s)}</em>`:techBadge(s)}${L.underdog(S,s)?'<i class="ud" title="逆転の追い風：取られたり戻されたりすると気合+2">🍃追い風</i>':''}${S.waitRun&&S.waitRun[s]>0&&!S.ranks.includes(s)?`<i class="ud wt" title="ぴったり待ち ${Math.min(2,S.waitRun[s])}/2：ぴったりの目が出ずに動けない番が2回続くと、次の番はサイコロ2つ">${S.waitRun[s]>=2?'🎲🎲':'⏳'+[0,1].map(i=>`<u class="${i<S.waitRun[s]?'f':''}"></u>`).join('')}</i>`:''}</span></div>`;}
   $('players').innerHTML=h;
   $('bUndo').disabled=!(undoSnap&&hum&&humans()===1);
   if(foc){const e=document.querySelector(`[data-k="${foc}"]`);if(e&&!e.disabled)e.focus();}
@@ -3013,11 +3097,12 @@ function keyHelp(){
   else if(stepWait)h=k('Space')+'次のCPUの番へ';
   else if(!hum)h=k('Space')+'演出を早送り';
   else if(ui.card)h=(choices().length?k('←')+k('→')+'コマをえらぶ ':'')+k('Space')+'決定 '+k('Esc')+'取消';
-  else if(ui.aim)h=k('←')+k('→')+'または'+k('1')+'〜'+k(S.roles?L.TUNE.aim:6)+'出目 '+k('Space')+'決定 '+k('Esc')+'取消';
+  else if(ui.aim)h=k('←')+k('→')+'または'+k('1')+'〜'+k(aimTop())+'出目 '+k('Space')+'決定 '+k('Esc')+'取消';
   else if(S.phase==='roll')h=k('Space')+'振る'+(skillReady()?' '+k('G')+'スキル':'')+(L.legalActions(S).some(a=>a.t==='ult')?' '+k('U')+'ウルト':'')+(L.legalActions(S).some(a=>a.t==='card')?' '+k('Q')+k('W')+'カード':'');
   else if(S.phase==='move')h=k('←')+k('→')+'または'+k('1')+'〜'+k('4')+'コマ '+k('Space')+'決定'+(S.reroll?' '+k('F')+'振り直す':'');
   else if(S.phase==='pickDie')h=k('←')+k('→')+'出目 '+k('Space')+'決定';
   else if(S.phase==='reward')h=k('←')+k('→')+'ごほうび '+k('Space')+'決定';
+  else if(S.phase==='learn')h=k('←')+k('→')+'1の技 '+k('Space')+'決定';
   else h=k('←')+k('→')+'または'+k('Q')+k('W')+k('E')+'カード '+k('Space')+'捨てる';
   $('keys').innerHTML=h+'<br>'+k('Z')+'戻す '+k('S')+'速さ '+k('V')+'見返す '+k('M')+'音 '+k('T')+'明るさ '+k('I')+'状況 '+(S.roles?k('A')+'能力 ':'')+k('R')+'ルール '+k('H')+'ホーム';
 }
@@ -3161,9 +3246,15 @@ function showPick(){
   $('pickTitle').innerHTML=chip(seat)+`<span>${who.length===1?'あなた':NAMES[seat]}のロールを選ぶ${who.length>1?`（${at+1}/${who.length}）`:''}</span>`;
   $('pickGrid').innerHTML=Object.keys(ROLE).map((k,i)=>{const r=ROLE[k];
     return`<button data-r="${k}" ${st.roles.includes(k)?'disabled':''}><kbd>${i+1}</kbd><b>${art(tint(k,seat),'em')}${r.n}${k===prefs.role?'<i class="lastTag">前回</i>':''}</b><em>スキル「${r.s}」<span class="num">気合${L.ROLES[k].cost}</span></em><small>${r.d}</small><small class="ps">常時：${r.p}</small></button>`;}).join('');
+  $('pickGrid').classList.remove('two');$('bPickRandom').textContent='おまかせ';
   ['home','setup','win'].forEach(i=>$(i).hidden=true);$('pick').hidden=false;$('app').inert=true;$('pick').scrollTop=0;
   ($('pickGrid').querySelector(`button[data-r="${prefs.role}"]:not(:disabled)`)||$('pickGrid').querySelector('button:not(:disabled)')).focus({preventScroll:true});
 }
+/* おまかせ: two random roles still free are offered; press again to see all of them */
+function pickTwo(){const g=$('pickGrid'),bt=$('bPickRandom');
+  if(g.classList.contains('two')){g.classList.remove('two');g.querySelectorAll('.offer').forEach(b=>b.classList.remove('offer'));bt.textContent='おまかせ';return;}
+  const free=[...g.querySelectorAll('button:not(:disabled)')].sort(()=>Math.random()-.5).slice(0,2);if(free.length<2)return free.length&&pickRole(free[0].dataset.r);
+  free.forEach(b=>b.classList.add('offer'));g.classList.add('two');bt.textContent='全部から選ぶ';free[0].focus({preventScroll:true});$('pick').scrollTop=0;}
 function pickRole(k){
   if(!pickSt||pickSt.st.roles.includes(k)&&k!=='random')return;
   if(pickSt.net)return netPick(k);
@@ -3177,7 +3268,7 @@ function pickBack(){
   pickSt=null;openSetup();
 }
 $('pickGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)pickRole(b.dataset.r);});
-$('bPickRandom').onclick=()=>pickRole('random');$('bPickBack').onclick=()=>pickBack();
+$('bPickRandom').onclick=()=>pickTwo();$('bPickBack').onclick=()=>pickBack();
 function undo(){
   if(!undoSnap||busy||!S||humans()!==1||!isHuman(S.turn))return;
   const st=JSON.parse(undoSnap);cpuLog=[];again=null;gen++;busy=false;S=st;undoSnap=null;ui={sel:null,hover:null,card:null};trailHTML='';trailBase=null;
@@ -3223,7 +3314,7 @@ board.addEventListener('pointermove',e=>{
 });
 board.addEventListener('pointerleave',()=>{if(ui.hover!=null){ui.hover=null;if(!busy)drawMarks();}});
 // a quick second tap right after selecting a piece may land on the button by accident: ignore it (touch only; keys are not delayed)
-$('dice').onclick=()=>{if(busy||stepWait||!S||humansDone()||S.phase==='roll'&&!ui.card&&!ui.ult&&!ui.aim)primary();};$('bMain').addEventListener('pointerdown',e=>{$('bMain').dataset.pt=e.pointerType;});$('bMain').onclick=()=>{if(['touch','pen'].includes($('bMain').dataset.pt)&&performance.now()-selAt<350)return;primary();};
+$('dice').onclick=()=>{if(busy||stepWait||!S||humansDone()||S.phase==='roll'&&!ui.card&&!ui.ult&&!ui.aim)primary();};$('bMain').addEventListener('pointerdown',e=>{$('bMain').dataset.pt=e.pointerType;});$('bMain').onclick=()=>{if(['touch','pen'].includes($('bMain').dataset.pt)&&performance.now()-selAt<350)return;if(armed()){ui.ult=false;ui.card=null;return refreshUI();}primary();};
 $('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!busy)pickPiece(+b.dataset.p,lastTouch);});
 $('tray').addEventListener('pointerover',e=>{const b=e.target.closest('button');if(!b||e.pointerType!=='mouse'||busy)return;const i=opts.findIndex(o=>o.ids.includes(+b.dataset.p));if(i>=0&&ui.hover!==i){ui.hover=i;drawMarks();}});
 $('tray').addEventListener('pointerleave',()=>{if(ui.hover!=null){ui.hover=null;if(!busy)drawMarks();}});
@@ -3281,6 +3372,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='Escape'){if(busy)return;ui.card=null;ui.sel=null;ui.cur=null;ui.aim=false;ui.ult=false;refreshUI();}
   else if(k.startsWith('Arrow')){e.preventDefault();cycle(k==='ArrowRight'||k==='ArrowDown'?1:-1);}
   else if(e.repeat)return;
+  else if(S.phase==='learn'&&k>='1'&&k<=String(S.lp.opts.length)){if(!busy&&isHuman(S.turn)){ui.cur=+k-1;refreshUI();}}
   else if(S.phase==='reward'&&k>='1'&&k<=String(S.rw.opts.length)){if(!busy&&isHuman(S.turn)){ui.cur=+k-1;refreshUI();}}
   else if(S.phase==='pickDie'&&k>='1'&&k<=String(S.dice2.length)){if(!busy&&isHuman(S.turn)){ui.cur=+k-1;refreshUI();}}
   else if(ui.aim&&k>='1'&&k<='6'){if(!busy&&aimDice().includes(+k)){ui.cur=+k;refreshUI();}}
@@ -3418,8 +3510,8 @@ function saved(){const sv=store.get('ludoPlus.v1');try{
   if(sv&&sv.state)L.migrate(sv.state);
   // a damaged undo must not cost the player the game itself
   if(sv&&sv.undo)try{const u=L.migrate(JSON.parse(sv.undo));sv.undo=L.check(u)===null&&u.phase==='move'?JSON.stringify(u):null;}catch(e){sv.undo=null;}
-  // a game on the removed arena board cannot be laid out on this one
-  if(sv&&sv.state&&sv.state.v===1&&sv.state.phase!=='over'&&sv.state.settings.stage!=='arena'&&L.check(sv.state)===null&&Array.isArray(sv.state.forced))return sv;}catch(e){}if(sv)store.del('ludoPlus.v1');return null;}
+  // a game on the removed arena board cannot be laid out on this one, and the removed short / solo modes are not resumed
+  if(sv&&sv.state&&sv.state.v===1&&sv.state.phase!=='over'&&sv.state.settings.stage!=='arena'&&(sv.state.settings.plain||sv.state.settings.teams&&sv.state.settings.len==='full')&&L.check(sv.state)===null&&Array.isArray(sv.state.forced))return sv;}catch(e){}if(sv)store.del('ludoPlus.v1');return null;}
 function openSetup(){
   const p=NET.cfgMode?NET.cfg:prefs.last;
   $('bStart').textContent=NET.cfgMode?'決定':'はじめる';document.body.classList.toggle('netcfg',!!NET.cfgMode);
