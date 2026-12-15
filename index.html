@@ -186,6 +186,9 @@ body.netcfg #setup .fld:has(.steps),body.netcfg #setup .fld:has(#seats){display:
 .ulk{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;font-size:15px;line-height:1}.ulk svg{position:absolute;inset:0;width:100%;height:100%}
 .ulk.used{border-radius:50%;background:#8a93a3;color:#fff;font-weight:900;width:22px;height:22px}.ulk.open{opacity:.85}.ulk.can{font-size:16px;animation:ulkp 1s ease-in-out infinite}@keyframes ulkp{50%{transform:scale(1.25)}}
 #bAim .num .gbar{margin-left:0}
+/* the skill bar's gauge and overflow side by side, with room to breathe */
+#bAim b span.num{display:inline-flex;align-items:center;gap:7px;flex-wrap:nowrap}#bAim .gbar,#bAim .obar{display:inline-flex;gap:2px;margin:0}
+#bAim .obar{padding-left:7px;border-left:1.5px solid var(--line);gap:3px}#bAim .obar i{width:8px;height:8px}#bAim .obar i.b{border-color:#b07800}#bAim .obar i.b.f{background:#ffd23f;box-shadow:0 0 0 1.5px #ffd23f88}
 .tk.st .ti{font-size:18px;line-height:1}.tk small{font-size:10px;color:var(--sub);line-height:1.1}
 .sdots{display:inline-flex;gap:2px}.sdots u{width:6px;height:6px;border-radius:50%;background:#c8201f}
 .pl .md{font-style:normal;font-size:14px;margin-right:2px}
@@ -482,6 +485,10 @@ body[data-stage=village] #board{--paper:#d9c48e;--paper2:#fff8e3;--cell-line:#b3
 .title #rowResume+.primary{background:#f0c05a}
 .title #rowResume:not([hidden])+.primary{background:transparent;color:#fff;border:2px solid #f0c05a;box-shadow:none}
 .title .sub{display:flex;gap:8px}
+/* the version check on the home screen: green when this is the newest build, glowing orange when a newer one is out */
+#bHomeUpd{position:relative;white-space:nowrap}#home #bHomeUpd.ok{border-color:#5fd38d;color:#b8f5cf}#home #bHomeUpd.new{background:linear-gradient(180deg,#ffb23f,#f08c00);border-color:#ffd23f;color:#3a2200;font-weight:900;animation:updGlow 1.4s ease-in-out infinite}
+#bHomeUpd.new::after{content:'';position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#e5392f;border:2px solid #fff}
+@keyframes updGlow{50%{box-shadow:0 0 0 4px rgba(255,210,63,.35),0 0 18px rgba(255,178,63,.8)}}@media (prefers-reduced-motion:reduce){#bHomeUpd.new{animation:none}}
 .title .ghost{border-color:rgba(255,255,255,.4);color:#fff;min-height:44px;font-size:13px}
 #home :focus-visible{outline-color:#fff}
 @media (max-height:520px){#home{padding:10px}.title h2{display:flex}.title h2 i{--t:min(13vw,22vh)}.title p{margin:8px 0}.title nav{gap:6px}.title .primary{min-height:44px}}
@@ -536,6 +543,8 @@ summary{cursor:pointer;font-weight:700;font-size:14px}
 .rank li i{width:20px;height:20px;border-radius:50%;border:2px solid rgba(0,0,0,.4)}
 .rank li span{margin-left:auto;color:var(--sub);font-weight:500;font-size:12px;white-space:nowrap}
 .rank li{white-space:nowrap}
+/* the rules' close button stays pinned to the bottom while the text scrolls */
+#rules>.row:last-child{position:sticky;bottom:-22px;margin:14px -22px -22px;padding:10px 22px 14px;background:var(--panel);box-shadow:0 -8px 14px -8px rgba(0,0,0,.3);z-index:1}#rules>.row:last-child .primary{min-height:46px;width:100%}
 dialog{border:0;border-radius:20px;padding:22px;max-width:min(560px,94vw);background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
 dialog::backdrop{background:rgba(10,16,30,.62)}
 dialog h2{margin:0 0 8px}
@@ -568,6 +577,8 @@ dialog li{margin:2px 0}
   #status{order:3;min-height:40px;padding:3px 8px}#msg{font-size:13px;line-height:1.3}#who{width:24px;height:24px}
   #recap{order:5;padding:1px 4px;font-size:11px;min-height:26px}#recap>div{display:flex;gap:10px;max-height:24px;overflow:auto hidden;white-space:nowrap}#recap button{min-height:24px;padding:0 6px;font-size:11px}#recap kbd{display:none}
   #hint{order:5;padding:2px 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:24px}
+  /* keep the hint's row even while it is empty, so a note appearing never shoves the buttons below it */
+  #hint:empty{display:block;visibility:hidden}
   #evt{order:5;padding:1px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#evt:not(.on){display:none}#volc{order:5;padding:1px 10px}
   #actions{order:4}.primary,.dieBtn{min-height:50px}
   #bUlt{order:7;padding:2px 10px 5px;min-height:40px}#bUlt small,#bUlt kbd{display:none}
@@ -671,7 +682,7 @@ dialog li{margin:2px 0}
       <button class="ghost" id="bPlain" title="追加ルールなしのルドーを、すぐに始める"><span>ふつうのルドー</span><small>追加ルールなし</small></button>
       <button class="ghost" id="bOnline"><span>オンライン</span><small>フレンドと部屋コードで</small></button>
       </div>
-      <div class="sub"><button class="ghost" id="bHomeRules">ルール</button><button class="ghost" id="bHomeTheme">明るさ</button><button class="ghost" id="bHomeSound">音</button></div>
+      <div class="sub"><button class="ghost" id="bHomeRules">ルール</button><button class="ghost" id="bHomeSound">音</button><button class="ghost" id="bHomeUpd" title="新しいバージョンを読み込む（対局の続きは残ります）">⟳ 最新版</button></div>
     </nav>
   </div>
 </div>
@@ -2144,7 +2155,7 @@ const ONE={gambler:{n:'一枚引き',d:'カードを1枚引く（手札が2枚�
   hunter:{n:'隠れ身',d:'1で動いたコマは、次の自分の番まで取られない'}};
 /* the learned 1-tech as a small die-faced badge (an empty dashed one before any is learned) */
 const gaugeBar=s=>{const n=L.cost(S,s),v=pw(s);let h=`<b class="gbar ${v>=n?'full':''}" title="気合 ${v}/${n}">${Array.from({length:n},(_,i)=>`<i class="${i<v?'f':''}"></i>`).join('')}</b>`;
-  if(S.settings.cards&&S.over&&!S.ranks.includes(s))h+=`<b class="obar" title="あふれた気合 ${S.over[s]}/${L.OVMAX}：${L.OVMAX}つたまるとカード1枚">${Array.from({length:L.OVMAX},(_,i)=>i).map(i=>`<i class="${i<S.over[s]?'f':''}"></i>`).join('')}</b>`;return h;};
+  if(S.settings.cards&&S.over&&!S.ranks.includes(s)){const bs=typeof boostable==='function'&&boostable(s)?L.ovNeed(S,s):0;h+=`<b class="obar" title="あふれた気合 ${S.over[s]}/${L.OVMAX}：${L.OVMAX}つたまるとカード1枚">${Array.from({length:L.OVMAX},(_,i)=>i).map(i=>`<i class="${i<S.over[s]?'f':''}${i<bs?' b':''}"></i>`).join('')}</b>`;}return h;};
 const techBadge=s=>{if(!S||!L.gemOn(S))return'';const k=L.techOf(S,s);return k?`<i class="tk1" title="1の技「${ONE[k].n}」：${ONE[k].d}">${TIC[k]}</i>`:'<i class="tk1 no" title="1の技：まだ覚えていない（宝石を拾うと覚える）"></i>';};
 async function oneFx(ev,g){
   const O=ONE[ev.role],c=ev.p!=null&&disp[ev.p]?{x:disp[ev.p].x,y:disp[ev.p].y}:homeOf(ev.seat);
@@ -3454,7 +3465,15 @@ $('bPlain').onclick=()=>{if(!$('rowResume').hidden&&!$('bPlain').classList.conta
 $('bPlain').onblur=()=>plainFace(false);
 $('bSetup').onclick=()=>openHome();
 $('bPlay').onclick=()=>{if(NET.on){netLeave();openHome();}else openSetup();};$('bBack').onclick=()=>NET.cfgMode?netCfgDone(null):openHome();
-$('bHomeRules').onclick=$('bRules').onclick;$('bHomeTheme').onclick=$('bTheme').onclick;$('bHomeSound').onclick=$('bSound').onclick;
+// this build's stamp (publish.ps1 fills it in), and a look at the server's copy to see whether a newer one is out
+const BUILD='2026-12-15 18:02';
+function checkUpd(){const b=$('bHomeUpd');if(!b||b.disabled)return;b.className='ghost';b.textContent='⟳ 確認中…';
+  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(x=>{const m=x.match(/const BUILD='([^']*)'/),v=m&&m[1];if(!v)throw 0;const now=v===BUILD;
+    b.className='ghost '+(now?'ok':'new');b.textContent=now?'✓ 最新版':'⟳ 更新あり';b.title=now?`最新版です（${BUILD}）`:`新しいバージョン（${v}）があります。押すと読み込みます（対局の続きは残ります）`;})
+  .catch(()=>{b.className='ghost';b.textContent='⟳ 最新版';b.title='新しいバージョンを読み込む（対局の続きは残ります）';});}
+// load the newest build past the browser's cache; the saved game survives in localStorage
+$('bHomeUpd').onclick=()=>{const b=$('bHomeUpd');b.disabled=true;b.textContent='⟳ 読み込み中…';fetch(location.pathname,{cache:'reload'}).catch(()=>{}).finally(()=>location.replace(location.pathname+'?v='+Date.now()+location.hash));};
+$('bHomeRules').onclick=$('bRules').onclick;$('bHomeSound').onclick=$('bSound').onclick;
 
 /* ---------- setup ---------- */
 const KIND={human:'人間',cpu:'CPU',none:'なし'};
@@ -3526,7 +3545,7 @@ function openSetup(){
   $('xAuto').checked=prefs.auto;$('xTap2').checked=!!prefs.tap2;document.querySelector(`input[name=spd][value="${prefs.speed}"]`).checked=true;$('err').textContent='';
   $('win').hidden=true;$('home').hidden=true;$('pick').hidden=true;$('net').hidden=true;$('setup').hidden=false;$('app').inert=true;$('setup').scrollTop=0;$('bStart').focus({preventScroll:true});
 }
-function openHome(){
+function openHome(){checkUpd();
   const live=S&&S.phase!=='over';
   $('net').hidden=true;$('bOnline').hidden=$('bPlain').hidden=NET.on;plainFace(false);
   if(NET.on){$('rowResume').hidden=false;$('bResume').textContent=NET.phase==='play'&&live?'対局にもどる':'部屋にもどる';$('bPlay').textContent='部屋を出る';}
