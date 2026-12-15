@@ -221,7 +221,7 @@ body.netcfg #setup .fld:has(.steps),body.netcfg #setup .fld:has(#seats){display:
 @keyframes feedIn{from{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}}
 
 /* おまかせ sits on top of the role list */
-#pick #bPickRandom.top{display:block;width:100%;margin:0 0 10px;min-height:48px;font-size:16px;font-weight:800;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+#pick .pickRnd{display:flex;gap:8px;margin:0 0 10px}#pick .pickRnd .top{flex:1;margin:0;min-height:48px;font-size:16px;font-weight:800;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
 /* the run of sixes: a die for each 6 so far, the slot where a third would end the turn, and a word on what it means */
 #boardWrap #sixes{align-items:center;gap:4px;padding:3px 8px 3px 5px}
 #sixes .dz{width:1.15em;height:1.15em;display:block}
@@ -264,6 +264,7 @@ body.netcfg #setup .fld:has(.steps),body.netcfg #setup .fld:has(#seats){display:
 #dice.away{visibility:hidden}
 #dtag{position:absolute;left:50%;top:calc(50% + 6.2cqw);transform:translateX(-50%);z-index:3;pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:.45em;font-size:clamp(11px,2.1cqw,16px);font-weight:800;line-height:1.2;padding:.35em .8em .35em .35em;border-radius:999px;background:#1d2433;color:#fff;border:2px solid var(--dc,#ffd23f);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #dtag[hidden]{display:none}
+.seatbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.seatmap .cpuNm{font-size:15px}
 #info .irow{border:2px solid var(--line);border-left:6px solid var(--sc);border-radius:12px;padding:8px 10px;margin:8px 0}#info .irow.now{border-color:var(--sc)}#info .irow h3{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:15px}#info .iteam,#info .irank{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;color:var(--sub)}#info .iline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#info .irole .em{width:26px;height:26px}#info .igauge{display:inline-flex;gap:2px}#info .igauge u{width:9px;height:12px;border-radius:2px;background:var(--line)}#info .igauge u.on{background:#ffc928}#info .igoal em{font-style:normal;color:var(--sub);letter-spacing:2px}#info .ipcs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}#info .ipc{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:1px 8px 1px 3px;font-size:13px}#info .ipc b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--sc);color:#fff;font-size:11px}#info .ibar{display:inline-block;width:26px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-left:2px}#info .ibar u{display:block;height:100%;background:var(--sc)}#info .ipc i{font-style:normal}
 #rules details.rsec{border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 12px}#rules details.rsec>summary{cursor:pointer;font-weight:800;padding:11px 0;list-style:none}#rules details.rsec>summary::-webkit-details-marker{display:none}#rules details.rsec>summary::after{content:'＋';float:right;color:var(--sub)}#rules details.rsec[open]>summary::after{content:'－'}#rules .rhint{color:var(--sub);font-size:13px}
 @media (pointer:coarse){.kbonly,kbd{display:none!important}}#dtag .tx{display:inline-block;overflow:hidden;max-width:24em;transition:max-width .4s ease,opacity .3s}#dtag.mini{gap:0;padding:.2em;opacity:.92}#dtag.mini .tx{max-width:0;opacity:0}
@@ -739,7 +740,7 @@ dialog li{margin:2px 0}
       </div></div>
     <div class="fld"><span>色と配置（押すたびに 人間 ⇄ CPU）</span>
       <div class="seatmap" id="seats"></div>
-      <button class="tb rot" id="bRotate">↻ 配置を1つ回す</button></div>
+      <div class="seatbtns"><button class="tb rot" id="bRotate">↻ 配置を1つ回す</button><button class="tb rot" id="bNames">🎲 CPUの名前をひきなおす</button></div></div>
     <div class="fld" id="fldPair"><span>チームの組み合わせ（2対2）</span><div class="seg" id="pairs"></div></div>
     <div class="fld"><span>CPU の強さ</span>
       <div class="seg"><label><input type="radio" name="lv" value="0">よわい</label><label><input type="radio" name="lv" value="1" checked>ふつう</label><label><input type="radio" name="lv" value="2">つよい</label></div></div>
@@ -764,7 +765,7 @@ dialog li{margin:2px 0}
   <div class="sheet">
     <h2 id="pickTitle"></h2>
     <p>◆の数だけ気合がたまるとスキルを使えます。ⓘでくわしく。</p>
-    <button class="ghost top" id="bPickRandom">🎲 おまかせ</button>
+    <div class="pickRnd"><button class="ghost top" id="bPickAny">🎲 完全おまかせ</button><button class="ghost top" id="bPickRandom">🎴 2択おまかせ</button></div>
     <div id="pickGrid"></div>
     <div class="row"><button class="ghost" id="bPickBack">もどる</button></div>
   </div>
@@ -1295,7 +1296,7 @@ function drawCard(s,ev,seat){
   if(seat==null)seat=s.turn;
   const own=s.roles&&RCARD[s.roles[seat]];let c;
   if(own&&rnd(s)<RCHANCE)c=own;
-  else{const ks=Object.keys(COMMON).filter(k=>k!=='spirit'||gauge(s));let x=rnd(s)*ks.reduce((a,k)=>a+COMMON[k],0),i=0;while(x>=COMMON[ks[i]]){x-=COMMON[ks[i]];i++;}c=ks[i];}
+  else{const ks=Object.keys(COMMON).filter(k=>(k!=='spirit'||gauge(s))&&(k!=='split'||s.pieces.filter(p=>p.seat===seat&&p.zone==='goal').length<3));let x=rnd(s)*ks.reduce((a,k)=>a+COMMON[k],0),i=0;while(x>=COMMON[ks[i]]){x-=COMMON[ks[i]];i++;}c=ks[i];}
   s.hands[seat].push(c);ev.push({e:'draw',seat,card:c});
 }
 /* a short card-made step forward: no capture, no square effect; null when it cannot be done */
@@ -1859,6 +1860,13 @@ if(qs.has('selftest')){
     window.__selftest=r;document.getElementById('selftest').textContent=(r.ok?'OK':'NG')+'\n'+JSON.stringify(r,null,1);},30);
   return;
 }
+/* names for the computer players, so a rival feels like someone; a group's names are one person and never meet in the same game */
+const CPUN=[['えみり','みりにゃ','みり'],['はな','はなまる'],['りさ','りさちー'],['きあら','きあーたん','きゃーたん'],['まいか','いかりんぐ','マイカ'],['ひとみ','ひとみん'],['しょこ'],['いおり','いおりん'],['さなつん','さな','つん'],['あんな','あんにゃ','あんころ']];
+// keep: names already drawn that may stay (a seat that is still a computer keeps its name)
+function drawCpuNames(seats,keep){const out=[null,null,null,null],used=new Set(),grp=n=>CPUN.findIndex(g=>g.includes(n));
+  for(let i=0;i<4;i++)if(seats[i]==='cpu'&&keep&&keep[i]&&grp(keep[i])>=0&&!used.has(grp(keep[i]))){out[i]=keep[i];used.add(grp(keep[i]));}
+  for(let i=0;i<4;i++)if(seats[i]==='cpu'&&!out[i]){const free=CPUN.map((g,k)=>k).filter(k=>!used.has(k)),k=free[Math.floor(Math.random()*free.length)],g=CPUN[k];used.add(k);out[i]=g[Math.floor(Math.random()*g.length)];}
+  return out;}
 const NAMES=['朱','青','黄','緑'],COL=['#D55E00','#0072B2','#E3B505','#009E73'],INK='#3a3327';
 const CARD={shield:{n:'シールド',d:'コマ1つを次の自分の番まで守る'},double:{n:'ダブルダイス',d:'2個振って好きな目を使う'},reverse:{n:'リバース',d:'この出目で後ろにも進める'},tweak:{n:'あと一歩',d:'振った目を、そのままか1つ上か下にして使える'},split:{n:'分割',d:'この番の出目を、自分のコマ2つに分けて使える（例：5＝2＋3）'},swap:{n:'スワップ',d:'自分と相手のコマを入れ替える'},gust:{n:'突風',d:'相手のコマ1つを4マス戻す'},mine:{n:'地雷',d:'自分のコマの足元に地雷をしかける'},
   high:{n:'強振り',d:'次の出目が4〜6になる'},dash:{n:'ダッシュ',d:'自分のコマ1つを2マス進める'},spirit:{n:'気合の札',d:'気合が2たまる'},
@@ -1927,7 +1935,8 @@ const meSeat=()=>NET.on?NET.seat:S.settings.seats.indexOf('human');
 // whose eyes the board is drawn with: opponents' mines are hidden from them (-1: only CPUs, show everything)
 const mineEye=()=>{const m=L.mover(S);return isHuman(m)&&!remote(m)?m:meSeat();};
 const remote=seat=>NET.on&&seat!==NET.seat&&S.settings.seats[seat]==='human';
-const seatName=seat=>isHuman(seat)?(humans()===1?'あなた':NAMES[seat]):remote(seat)?(NET.names[seat]||NAMES[seat]):NAMES[seat]+'(CPU)';
+const cpuNm1=s=>S&&!isHuman(s)&&!remote(s)&&S.settings.cpuNames&&S.settings.cpuNames[s]||NAMES[s]; // a computer's given name, or the colour
+const seatName=seat=>isHuman(seat)?(humans()===1?'あなた':NAMES[seat]):remote(seat)?(NET.names[seat]||NAMES[seat]):S&&S.settings.cpuNames&&S.settings.cpuNames[seat]||NAMES[seat]+'(CPU)';
 const pcName=id=>seatName(id>>2)+'のコマ'+((id&3)+1);
 const glyph=(s,r)=>s===0?`<circle r="${r}"/>`:s===1?`<polygon points="0,${-r} ${r},${r*.8} ${-r},${r*.8}"/>`:s===2?`<rect x="${-r*.85}" y="${-r*.85}" width="${r*1.7}" height="${r*1.7}"/>`:`<polygon points="0,${-r*1.15} ${r*1.15},0 0,${r*1.15} ${-r*1.15},0"/>`;
 const chip=s=>`<i style="background:${COL[s]}"><svg viewBox="-1 -1 2 2" fill="${s===2?'#3a2c00':'#fff'}">${glyph(s,.62)}</svg></i>`;
@@ -2469,7 +2478,7 @@ function covered(){
   for(let n=0;n<S.event.left&&n<8;n++){o.push(t);let k=0;do{t=(t+1)%4;}while(++k<5&&(S.settings.seats[t]==='none'||(S.ranks.includes(t)&&!L.helps(S,t))));}
   return o;
 }
-const seqHTML=q=>q.map((s,i)=>`<span class="sq${i?'':' now'}">${chip(s)}<small>${humans()===1&&isHuman(s)?'あなた':NAMES[s]}</small></span>`).join('<em>›</em>')+'<em>›</em><span class="sq fin"><small>終了</small></span>';
+const seqHTML=q=>q.map((s,i)=>`<span class="sq${i?'':' now'}">${chip(s)}<small>${humans()===1&&isHuman(s)?'あなた':cpuNm1(s)}</small></span>`).join('<em>›</em>')+'<em>›</em><span class="sq fin"><small>終了</small></span>';
 /* scenery that fills the whole window */
 function hapArt(k){
   let h='';const R=i=>{const x=Math.sin(i*127.1+11.7)*43758.5;return x-Math.floor(x);};
@@ -2643,7 +2652,7 @@ async function play(events,g){
       case'turn':{if(!events.some(x=>x.e==='event'||x.e==='eventEnd'))drawEvt();const same=lastSeat===ev.seat;if(!replaying){lastSeat=ev.seat;again=same&&isHuman(ev.seat)?{seat:ev.seat,why:'only'}:null;}
         if(sk)break;
         if(same&&isHuman(ev.seat)&&!replaying)await againFx(ev.seat,'only',g);
-        else{if(isHuman(ev.seat)&&!replaying)pop(homeOf(ev.seat),humans()===1?'あなたの番！':NAMES[ev.seat]+'の番！',DARK[ev.seat],.85,1500);await turnCue(ev.seat,g);}break;}
+        else{if(isHuman(ev.seat)&&!replaying)pop(homeOf(ev.seat),humans()===1?'あなたの番！':cpuNm1(ev.seat)+'の番！',DARK[ev.seat],.85,1500);await turnCue(ev.seat,g);}break;}
       case'pass':if(ev.rescue){addLog(`${seatName(ev.seat)}：2回続けて出られなかったので出陣`,'good');if(!sk){toast(`${seatName(ev.seat)}：2回続けて出られなかったので出陣！（出目 ${ev.d}）`);await sleep(dur(isHuman(ev.seat)?700:450));}break;}addLog(`${seatName(ev.seat)}：動かせるコマなし`);if(!sk){pop(homeOf(ev.seat),'動けない',DARK[ev.seat],.95,1400);toast(`${seatName(ev.seat)}：動かせるコマがありません（出目 ${ev.d}）`);await sleep(dur(isHuman(ev.seat)?950:650));}break;
       case'card':{
         addLog(`${seatName(ev.seat)}が「${CARD[ev.card].n}」を使った`,'good');
@@ -3184,11 +3193,11 @@ function diceWhy(){
   if(S.phase==='pickDie'&&S.dice2){
     if(S.tweakRoll!=null)return['±1','あと一歩：そのままか、1つ上か下をえらぶ','#2f74c9'];
     if(S.waitDbl)return['🎲🎲','ぴったり待ちが2回続いたので、サイコロ2つ','#00965f'];
-    return['🎲🎲','ダブルダイス：使う目をえらぶ','#6b3fa8'];}
+    return null;} // two dice in the middle and two buttons say it already
   if(S.phase==='roll'){
     if(S.allin>0)return['🎰',`オールイン：あと${S.allin}回振れる`,'#b7791f'];
     if(S.double&&S.waitDbl)return['🎲🎲','ぴったり待ちが2回続いたので、サイコロ2つ','#00965f'];
-    if(S.double)return['🎲🎲','ダブルダイスのカード：サイコロ2つ','#6b3fa8'];
+    if(S.double)return null;
     if(S.tweak)return['±1','あと一歩：振った目を1つ上か下にできる','#2f74c9'];
     if(S.gplus)return['+2','ゴールのごほうび：このあとの移動+2','#2e9e5b'];
     if(S.six)return['6','イカサマ：次の目は6','#c8322b'];
@@ -3211,7 +3220,8 @@ function diceWhy(){
   return null;
 }
 function drawDiceTag(){const e=$('dtag');if(!e)return;const w=diceWhy();e.hidden=!w;if(!w){e.dataset.k='';return;}
-  const k=w.join('|');if(e.dataset.k===k)return;e.dataset.k=k;e.style.setProperty('--dc',w[2]);e.innerHTML=`<b>${/^\+\d/.test(w[0])?'<small class="dg">🎲</small>'+w[0]:w[0]}</b><span class="tx">${w[1]}</span>`; // a move bonus carries a die, so it never reads as the +3 squaree.classList.remove('in','mini');void e.offsetWidth;e.classList.add('in');
+  const k=w.join('|');if(e.dataset.k===k)return;e.dataset.k=k;e.style.setProperty('--dc',w[2]);e.innerHTML=`<b>${/^\+\d/.test(w[0])?'<small class="dg">🎲</small>'+w[0]:w[0]}</b><span class="tx">${w[1]}</span>`; // a move bonus carries a die, so it never reads as the +3 square
+  e.classList.remove('in','mini');void e.offsetWidth;e.classList.add('in');
   // the words show for a moment, then fold away to the badge alone so the board stays clear
   clearTimeout(e._fold);e._fold=setTimeout(()=>e.classList.add('mini'),2400);}
 /* sixes in a row this turn: a third one ends the turn */
@@ -3251,13 +3261,13 @@ function refreshUI(){
   }
   // status
   const who=$('who');who.style.background=COL[over?S.winner:seat];who.innerHTML=`<svg viewBox="-1 -1 2 2" fill="${(over?S.winner:seat)===2?'#3a2c00':'#fff'}">${glyph(over?S.winner:seat,.6)}</svg>`;
-  const pre=(humans()===1?'あなたの番':`${NAMES[seat]}の番`)+(mv!==seat?`（助っ人：${NAMES[mv]}のコマ）`:''),c=ui.card,canCard=hum&&S.phase==='roll'&&L.legalActions(S).some(a=>a.t==='card');
+  const pre=(humans()===1&&isHuman(seat)?'あなたの番':`${cpuNm1(seat)}の番`)+(mv!==seat?`（助っ人：${NAMES[mv]}のコマ）`:''),c=ui.card,canCard=hum&&S.phase==='roll'&&L.legalActions(S).some(a=>a.t==='card');
   let msg,label='お待ちください',en=false;
   if(over){msg=S.settings.teams?`${teamName(L.teamWinner(S),S.settings.teams)}の勝ち！`:`${seatName(S.winner)}の勝ち！`;label='終了';}
   else if(!hum&&humansDone()){msg='あなたはゴールしました。ほかの人のゴールを待っています';label=rush?'早送り中…':'結果まで早送り';en=!rush;}
-  else if(stepWait){msg=`次は${NAMES[seat]}（CPU）の番です`;label='次へ';en=true;}
+  else if(stepWait){msg=`次は${seatName(seat)}の番です`;label='次へ';en=true;}
   else if(remote(seat))msg=`${seatName(seat)}の番です…`+(NET.off[seat]?'（接続が切れています）':'');
-  else if(!hum)msg=`${NAMES[seat]}（CPU）の番です…`;
+  else if(!hum)msg=`${seatName(seat)}の番です…`;
   else if(c){
     if(!TARGETED[c.type]){msg=c.skill?`「${typeName(c)}」：もう一度スキルを押すと発動`:`「${typeName(c)}」を使いますか？（Esc で取消）`;label=c.skill?'やめる':'カードを使う';en=true;}
     else if(c.skill&&c.type==='mine'){msg='基地を作るマスをえらんでください（スタートから半周以内の、自分のコマのマス）';label='マスをえらぶ';}
@@ -3490,6 +3500,7 @@ let pickSt=null,movePlan=null,powShow=null;
 const pw=s=>powShow&&powShow.g===gen?powShow.v[s]:S.power[s];
 function launch(settings){
   if(!settings.plain&&!settings.teams)settings=Object.assign({},settings,{teams:L.PAIRS[0],seats:settings.seats.map(v=>v==='none'?'cpu':v)});
+  if(!settings.cpuNames)settings=Object.assign({},settings,{cpuNames:drawCpuNames(settings.seats)});
   const st=Object.assign({},settings,{power:false,roles:settings.roles===null?null:['random','random','random','random']});
   const who=[0,1,2,3].filter(i=>st.seats[i]==='human');
   if(!st.roles||!who.length)return start(st);
@@ -3502,13 +3513,13 @@ function showPick(){
   $('pickTitle').innerHTML=chip(seat)+`<span>${who.length===1?'あなた':NAMES[seat]}のロールを選ぶ${who.length>1?`（${at+1}/${who.length}）`:''}</span>`;
   $('pickGrid').innerHTML=Object.keys(ROLE).map((k,i)=>{const r=ROLE[k];
     return`<button data-r="${k}" ${st.roles.includes(k)?'disabled':''}><kbd>${i+1}</kbd><b>${art(tint(k,seat),'em')}${r.n}${k===prefs.role?'<i class="lastTag">前回</i>':''}</b><em>スキル「${r.s}」<span class="num">${'◆'.repeat(L.ROLES[k].cost)}</span></em><span class="one">${ROLE1[k]}</span><i class="more" role="button" aria-label="くわしく">ⓘ</i><small>${r.d}</small><small class="ps">常時：${r.p}</small></button>`;}).join('');
-  $('pickGrid').classList.remove('two');$('bPickRandom').textContent='🎲 おまかせ';
+  $('pickGrid').classList.remove('two');$('bPickRandom').textContent='🎴 2択おまかせ';
   ['home','setup','win'].forEach(i=>$(i).hidden=true);$('pick').hidden=false;$('app').inert=true;$('pick').scrollTop=0;
   ($('pickGrid').querySelector(`button[data-r="${prefs.role}"]:not(:disabled)`)||$('pickGrid').querySelector('button:not(:disabled)')).focus({preventScroll:true});
 }
 /* おまかせ: two random roles still free are offered; press again to see all of them */
 function pickTwo(){const g=$('pickGrid'),bt=$('bPickRandom');
-  if(g.classList.contains('two')){g.classList.remove('two');g.querySelectorAll('.offer').forEach(b=>b.classList.remove('offer'));bt.textContent='🎲 おまかせ';return;}
+  if(g.classList.contains('two')){g.classList.remove('two');g.querySelectorAll('.offer').forEach(b=>b.classList.remove('offer'));bt.textContent='🎴 2択おまかせ';return;}
   const free=[...g.querySelectorAll('button:not(:disabled)')].sort(()=>Math.random()-.5).slice(0,2);if(free.length<2)return free.length&&pickRole(free[0].dataset.r);
   free.forEach(b=>b.classList.add('offer'));g.classList.add('two');bt.textContent='📋 全部から選ぶ';free[0].focus({preventScroll:true});$('pick').scrollTop=0;}
 function pickRole(k){
@@ -3524,7 +3535,8 @@ function pickBack(){
   pickSt=null;openSetup();
 }
 $('pickGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(e.target.closest('.more')){b.classList.toggle('open');return;}pickRole(b.dataset.r);});
-$('bPickRandom').onclick=()=>pickTwo();$('bPickBack').onclick=()=>pickBack();
+$('bPickRandom').onclick=()=>pickTwo();$('bPickAny').onclick=()=>{const f=[...$('pickGrid').querySelectorAll('button:not(:disabled)')];if(f.length)pickRole(f[Math.random()*f.length|0].dataset.r);}; // 完全おまかせ: any free role, picked at once
+$('bPickBack').onclick=()=>pickBack();
 function undo(){
   if(!undoSnap||busy||!S||humans()!==1||!isHuman(S.turn))return;
   const st=JSON.parse(undoSnap);cpuLog=[];again=null;gen++;busy=false;S=st;undoSnap=null;ui={sel:null,hover:null,card:null};trailHTML='';trailBase=null;
@@ -3714,7 +3726,7 @@ $('bPlain').onblur=()=>plainFace(false);
 $('bSetup').onclick=()=>openHome();
 $('bPlay').onclick=()=>{if(NET.on){netLeave();openHome();}else openSetup();};$('bBack').onclick=()=>NET.cfgMode?netCfgDone(null):openHome();
 // this build's stamp (publish.ps1 fills it in), and a look at the server's copy to see whether a newer one is out
-const BUILD='2026-12-15 22:31';
+const BUILD='2026-12-16 01:43';
 function checkUpd(){const b=$('bHomeUpd');if(!b||b.disabled)return;b.className='ghost';b.textContent='⟳ 確認中…';
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(x=>{const m=x.match(/const BUILD='([^']*)'/),v=m&&m[1];if(!v)throw 0;const now=v===BUILD;
     b.className='ghost '+(now?'ok':'new');b.textContent=now?'✓ 最新版':'⟳ 更新あり';b.title=now?`最新版です（${BUILD}）`:`新しいバージョン（${v}）があります。押すと読み込みます（対局の続きは残ります）`;})
@@ -3746,9 +3758,10 @@ const teamTag=s=>Array.isArray(teamCfg)?'チーム'+'AB'[teamCfg[s]]:'チーム�
 const countOf=k=>seatCfg.filter(v=>v===k).length;
 // buttons sit where the bases are on the board: top row blue/yellow, bottom row red/green
 $('seats').innerHTML=[1,2,0,3].map(s=>`<button id="seat${s}" style="--sc:${COL[s]}">${chip(s)}<span></span></button>`).join('');
+let cpuNm=[null,null,null,null];
 function setSeats(a){
-  seatCfg=a.slice();
-  for(let s=0;s<4;s++){const b=$('seat'+s);b.className=seatCfg[s];b.lastChild.innerHTML=`${KIND[seatCfg[s]]}<small>${NAMES[s]}・${teamTag(s)}</small>`;b.setAttribute('aria-label',`${NAMES[s]}：${KIND[seatCfg[s]]} ${teamTag(s)}`);}
+  seatCfg=a.slice();cpuNm=drawCpuNames(seatCfg,cpuNm);
+  for(let s=0;s<4;s++){const b=$('seat'+s);b.className=seatCfg[s];b.lastChild.innerHTML=seatCfg[s]==='cpu'?`<b class="cpuNm">${cpuNm[s]}</b><small>CPU・${teamTag(s)}</small>`:`${KIND[seatCfg[s]]}<small>${NAMES[s]}・${teamTag(s)}</small>`;b.setAttribute('aria-label',`${NAMES[s]}：${KIND[seatCfg[s]]} ${teamTag(s)}`);}
   $('hNum').textContent=countOf('human');$('cNum').textContent=countOf('cpu');
   // aria-disabled rather than disabled, so keyboard focus is not lost at the limit
   for(const[id,ok]of[['hPlus',canStep('human',1)],['hMinus',canStep('human',-1)||(!!teamCfg&&countOf('human')>0)],['cPlus',canStep('cpu',1)],['cMinus',canStep('cpu',-1)||(!!teamCfg&&countOf('cpu')>0)]])$(id).setAttribute('aria-disabled',!ok);
@@ -3772,7 +3785,8 @@ function stepSeat(k,d){
 $('hPlus').onclick=()=>stepSeat('human',1);$('hMinus').onclick=()=>stepSeat('human',-1);
 $('cPlus').onclick=()=>stepSeat('cpu',1);$('cMinus').onclick=()=>stepSeat('cpu',-1);
 [0,1,2,3].forEach(s=>$('seat'+s).onclick=()=>{const a=seatCfg.slice();a[s]={human:'cpu',cpu:teamCfg?'human':'none',none:'human'}[a[s]];setSeats(a);});
-$('bRotate').onclick=()=>setSeats([3,0,1,2].map(i=>seatCfg[i]));
+$('bRotate').onclick=()=>{const n=[3,0,1,2].map(i=>cpuNm[i]);cpuNm=n;setSeats([3,0,1,2].map(i=>seatCfg[i]));};
+$('bNames').onclick=()=>{cpuNm=[null,null,null,null];setSeats(seatCfg);};
 function saved(){const sv=store.get('ludoPlus.v1');try{
   if(sv&&sv.state)L.migrate(sv.state);
   // a damaged undo must not cost the player the game itself
@@ -3780,7 +3794,7 @@ function saved(){const sv=store.get('ludoPlus.v1');try{
   // a game on the removed arena board cannot be laid out on this one, and the removed short / solo modes are not resumed
   if(sv&&sv.state&&sv.state.v===1&&sv.state.phase!=='over'&&sv.state.settings.stage!=='arena'&&(sv.state.settings.plain||sv.state.settings.teams&&sv.state.settings.len==='full')&&L.check(sv.state)===null&&Array.isArray(sv.state.forced))return sv;}catch(e){}if(sv)store.del('ludoPlus.v1');return null;}
 function openSetup(){
-  const p=NET.cfgMode?NET.cfg:prefs.last;
+  const p=NET.cfgMode?NET.cfg:prefs.last;cpuNm=[null,null,null,null];
   $('bStart').textContent=NET.cfgMode?'決定':'はじめる';document.body.classList.toggle('netcfg',!!NET.cfgMode);
   if(p&&(STG[p.stage]||p.stage==='random'))document.querySelector(`input[name=stage][value="${p.stage}"]`).checked=true;
   if(p){seatCfg=p.seats.map(v=>v==='none'?'cpu':v);const pi=p.teams==='random'?'r':Array.isArray(p.teams)?Math.max(0,L.PAIRS.findIndex(x=>x.join()===p.teams.join())):0;
@@ -3800,7 +3814,7 @@ function openHome(){checkUpd();
   else{$('rowResume').hidden=!(live||saved());$('bResume').textContent=live?'対局にもどる':'つづきから';$('bPlay').textContent=live?'新しいゲーム':'ゲームを始める';}
   $('win').hidden=true;$('setup').hidden=true;$('pick').hidden=true;$('home').hidden=false;$('app').inert=true;$($('rowResume').hidden?'bPlay':'bResume').focus();
 }
-const cfgNow=()=>({seats:seatCfg.slice(),stage:stageSel(),teams:teamCfg,level:+document.querySelector('input[name=lv]:checked').value,len:'full',tiles:$('xTiles').checked,cards:$('xCards').checked,blocks:$('xBlocks').checked,roles:$('xRoles').checked?['random','random','random','random']:null,bounty:$('xBounty').checked,events:$('xEvents').checked});
+const cfgNow=()=>({seats:seatCfg.slice(),stage:stageSel(),teams:teamCfg,level:+document.querySelector('input[name=lv]:checked').value,len:'full',tiles:$('xTiles').checked,cards:$('xCards').checked,blocks:$('xBlocks').checked,roles:$('xRoles').checked?['random','random','random','random']:null,bounty:$('xBounty').checked,events:$('xEvents').checked,cpuNames:seatCfg.map((v,i)=>v==='cpu'?cpuNm[i]:null)});
 function keepCfg(){if(NET.cfgMode)return;try{if(!plainSel())prefs.last=Object.assign({},prefs.last||{},cfgNow());prefs.auto=$('xAuto').checked;prefs.tap2=$('xTap2').checked;prefs.speed=+document.querySelector('input[name=spd]:checked').value;saveP();}catch(e){}}
 $('setup').addEventListener('change',keepCfg);$('setup').addEventListener('click',keepCfg);
 $('bStart').onclick=()=>{
@@ -4131,7 +4145,7 @@ function showNetPick(st,picked){
   if(!pickSt||!pickSt.net){pickSt={st:Object.assign({},st,{roles:st.roles.slice()}),who:[NET.seat],at:0,net:true};$('net').hidden=true;showPick();}
   pickSt.st.roles=st.roles.slice();const done=!!picked[NET.seat],n=picked.filter(x=>!x).length;
   for(const b of $('pickGrid').children){const mine=done&&st.roles[NET.seat]===b.dataset.r;b.disabled=done||st.roles.includes(b.dataset.r);b.style.outline=mine?'3px solid '+COL[NET.seat]:'';b.style.opacity=mine?1:'';}
-  $('bPickRandom').disabled=done;
+  $('bPickRandom').disabled=done;$('bPickAny').disabled=done;
   if(done)$('pickTitle').lastChild.textContent=`ほかの人を待っています（あと${n}人）`;
   else if(!$('pick').hidden&&!$('pick').contains(document.activeElement)){const b=$('pickGrid').querySelector('button:not(:disabled)');if(b)b.focus({preventScroll:true});}
 }
