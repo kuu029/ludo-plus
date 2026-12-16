@@ -584,6 +584,12 @@ summary{cursor:pointer;font-weight:700;font-size:14px}
 .rank li i{width:20px;height:20px;border-radius:50%;border:2px solid rgba(0,0,0,.4)}
 .rank li span{margin-left:auto;color:var(--sub);font-weight:500;font-size:12px;white-space:nowrap}
 .rank li{white-space:nowrap}
+.hl{display:grid;gap:8px;margin:12px 0 4px}.hl[hidden]{display:none}
+.hlc{min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px 9px;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;text-align:center;animation:hlIn .45s both}
+.hlc b{font-size:26px;line-height:1.15}.hlc em{font-style:normal;font-size:11px;font-weight:700;color:var(--sub)}
+.hlc span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;font-size:14px}.hlc small{font-size:11px;line-height:1.3;color:var(--sub)}
+@keyframes hlIn{from{opacity:0;transform:translateY(10px) scale(.85)}}
+@media (prefers-reduced-motion:reduce){.hlc{animation:none}}
 /* the rules' close button stays pinned to the bottom while the text scrolls */
 #rules>.row:last-child{position:sticky;bottom:-22px;margin:14px -22px -22px;padding:10px 22px 14px;background:var(--panel);box-shadow:0 -8px 14px -8px rgba(0,0,0,.3);z-index:1}#rules>.row:last-child .primary{min-height:46px;width:100%}
 dialog{border:0;border-radius:20px;padding:22px;max-width:min(560px,94vw);background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
@@ -755,7 +761,7 @@ dialog li{margin:2px 0}
       <label class="chk"><input type="checkbox" id="xAuto" checked><span>動かせるコマが1つなら自動で動かす</span></label>
       <label class="chk"><input type="checkbox" id="xTap2"><span>スマホ：同じコマを2回タップで動かす<small>オフのときは、タップでえらんで「決定」ボタンで動かす</small></span></label>
     </details>
-    <div class="fld"><span>CPUの動きの速さ<span class="kbonly">（対局中も S キーか上のボタンで変えられます）</span></span><div class="seg"><label><input type="radio" name="spd" value="4">1手ずつ</label><label><input type="radio" name="spd" value="3">ゆっくり</label><label><input type="radio" name="spd" value="0" checked>ふつう</label><label><input type="radio" name="spd" value="1">はやい</label><label><input type="radio" name="spd" value="2">スキップ</label></div></div>
+    <div class="fld"><span>CPUの動きの速さ<span class="kbonly">（対局中も S キーか上のボタンで変えられます）</span></span><div class="seg"><label><input type="radio" name="spd" value="4">1手ずつ</label><label><input type="radio" name="spd" value="3">ゆっくり</label><label><input type="radio" name="spd" value="5">すこし<wbr>ゆっくり</label><label><input type="radio" name="spd" value="0" checked>ふつう</label><label><input type="radio" name="spd" value="1">はやい</label><label><input type="radio" name="spd" value="2">スキップ</label></div></div>
     <div id="err"></div>
     <div class="row"><button class="ghost" id="bBack">もどる</button><button class="primary" id="bStart">はじめる</button></div>
   </div>
@@ -802,6 +808,7 @@ dialog li{margin:2px 0}
 <div id="win" class="overlay" hidden>
   <div class="sheet">
     <h2 id="winTitle"></h2>
+    <div class="hl" id="hl" hidden></div>
     <ol class="rank" id="rank"></ol>
     <div class="row"><button class="primary" id="bAgain">もう一度</button><button class="ghost" id="bSetup">ホームへ</button></div>
   </div>
@@ -1223,7 +1230,7 @@ function endTurn(s,ev,extra,why){
   if(up.length)ev.push({e:'stunOff',ids:up});
   s.sixCount=0;s.cardUsed=false;s.skillUsed=false;
   let t=seat;do{t=(t+1)%4;}while(s.settings.seats[t]==='none'||(s.ranks.includes(t)&&!helps(s,t)));
-  s.turn=t;s.turns++;s.phase='roll';
+  s.turn=t;s.turns++;s.phase='roll';trackGap(s);
   // two exact-finish waits in a row: this turn rolls two dice and picks one
   // counted for whoever moves this turn: a finished player rolling for the partner uses the partner's count
   {const mw=mover(s);if(s.waitRun&&s.waitRun[mw]>=2){s.double=true;s.waitDbl=true;ev.push({e:'waitDice',seat:mw});}}
@@ -1393,11 +1400,18 @@ function ultDo(s,seat,ev){
 /* a capture: home to base, or (under the guardian's unyielding stand) only up to three squares back */
 function knock(s,v,seat,ev,by){hurt(s,ev,v.seat);
   delete s.shields[v.id];if(s.gshield)delete s.gshield[v.id];delete s.stun[v.id];s.caps[seat]++;
+  const h=hlOf(s),was=far(v);h.lost[v.seat]++;const note=()=>{const n=was-far(v);if(!h.big||n>h.big.n)h.big={seat,v:v.seat,n};};
   if(sanctOn(s,v.seat))for(let k=Math.min(3,rel(v.seat,v.idx));k>=1;k--){const to=(v.idx-k+N)%N;
     if(enemyBlock(s,to,v.seat)||!SAFE.has(to)&&s.pieces.some(q=>q!==v&&q.zone==='track'&&q.idx===to&&!friend(s,q.seat,v.seat)))continue;
-    v.idx=to;ev.push({e:'capture',p:v.id,by,hold:true,to});return false;}
-  v.zone='base';v.idx=0;ev.push({e:'capture',p:v.id,by});return true;
+    v.idx=to;note();ev.push({e:'capture',p:v.id,by,hold:true,to});return false;}
+  v.zone='base';v.idx=0;note();ev.push({e:'capture',p:v.id,by});return true;
 }
+/* the after-game highlights: how far a piece has come, who was caught how often, the biggest send-back, and each side's worst deficit */
+const far=p=>p.zone==='track'?rel(p.seat,p.idx)+1:p.zone==='home'?LAST+3+p.idx:p.zone==='goal'?LAST+9:0;
+function hlOf(s){if(!s.hl)s.hl={lost:[0,0,0,0],big:null,gap:[0,0,0,0]};return s.hl;}
+function trackGap(s){const h=hlOf(s),T=s.settings.teams,side=i=>T?T[i]:i,tot={};
+  for(const p of s.pieces)if(p.zone!=='none'){const k=side(p.seat);tot[k]=(tot[k]||0)+far(p);}
+  for(let i=0;i<4;i++)if(s.settings.seats[i]!=='none'){const me=tot[side(i)],top=Math.max(0,...Object.keys(tot).filter(k=>k!==String(side(i))).map(k=>tot[k]));if(top-me>h.gap[i])h.gap[i]=top-me;}}
 /* the guardian's shield push: the opponent closest behind one of the guardian's side, three squares back */
 const pushTarget=(s,seat)=>s.pieces.filter(e=>e.zone==='track'&&!friend(s,e.seat,seat)&&gustPath(s,e,seat,3)&&s.pieces.some(p=>friend(s,p.seat,seat)&&p.zone==='track'&&!SAFE.has(p.idx)&&(p.idx-e.idx+N)%N>=1&&(p.idx-e.idx+N)%N<=3)).sort((a,b)=>rel(b.seat,b.idx)-rel(a.seat,a.idx)||a.id-b.id)[0];
 /* the 1-techs that fire as soon as a real 1 is rolled (the rest act during the move) */
@@ -1920,7 +1934,7 @@ const TIP={get warp(){return`${gim().n}：${gim().t}`;},boost:'ブースト：�
 const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 const prefs=Object.assign({mute:false,theme:null,speed:0,auto:true,tap2:false,hints:{},last:null},store.get('ludoPlus.prefs')||{});
 {const l=prefs.last,ok=l&&Array.isArray(l.seats)&&l.seats.length===4&&l.seats.every(k=>['human','cpu','none'].includes(k))&&[0,1,2].includes(l.level)&&['short','full'].includes(l.len);
-  if(!ok)prefs.last=null;if(typeof prefs.role!=='string'||!/^[a-z]+$/.test(prefs.role))prefs.role=null;if(!prefs.hints||typeof prefs.hints!=='object')prefs.hints={};if(![0,1,2,3,4].includes(prefs.speed))prefs.speed=0;}
+  if(!ok)prefs.last=null;if(typeof prefs.role!=='string'||!/^[a-z]+$/.test(prefs.role))prefs.role=null;if(!prefs.hints||typeof prefs.hints!=='object')prefs.hints={};if(![0,1,2,3,4,5].includes(prefs.speed))prefs.speed=0;}
 const saveP=()=>store.set('ludoPlus.prefs',prefs);
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const board=$('board');
@@ -1945,10 +1959,11 @@ const glyph=(s,r)=>s===0?`<circle r="${r}"/>`:s===1?`<polygon points="0,${-r} ${
 const chip=s=>`<i style="background:${COL[s]}"><svg viewBox="-1 -1 2 2" fill="${s===2?'#3a2c00':'#fff'}">${glyph(s,.62)}</svg></i>`;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* speeds: 0 normal, 1 fast, 2 skip, 3 slow, 4 wait for the player before every CPU turn */
-const SPEED=['ふつう','はやい','スキップ','ゆっくり','1手ずつ'],SPEED_ORDER=[4,3,0,1,2];
+const SPEED=['ふつう','はやい','スキップ','ゆっくり','1手ずつ','すこしゆっくり'],SPEED_ORDER=[4,3,5,0,1,2];
 let cpuLog=[],replaying=false,stepWait=false,stepGo=false;
 const slow=()=>cpuActing&&(prefs.speed===3||prefs.speed===4); // the full telling, with a preview before each move: only at the slow speed (normal keeps CPU turns brisk)
-const dur=ms=>ms*(ff?.15:1)*(!cpuActing?1:prefs.speed===1?.4:prefs.speed===3?1.5:prefs.speed===1?.4:.75);
+const mid=()=>cpuActing&&prefs.speed===5; /* between normal and slow: longer beats, but no preview before each move */
+const dur=ms=>ms*(ff?.15:1)*(!cpuActing?1:prefs.speed===1?.4:prefs.speed===3?1.5:prefs.speed===5?1.05:.75);
 const skipping=()=>!replaying&&cpuActing&&(prefs.speed===2||rush||NET.on&&document.hidden);
 const humansDone=()=>humans()>0&&S.settings.seats.every((k,i)=>k!=='human'||(S.ranks.includes(i)&&!L.helps(S,i)));
 const teamName=(t,teams)=>'チーム'+'AB'[t]+'（'+[0,1,2,3].filter(i=>teams[i]===t).map(i=>NAMES[i]).join('・')+'）';
@@ -2463,7 +2478,7 @@ async function passiveFx(ev,g){
     return`<rect x="${h.x-2.75}" y="${h.y-2.75}" width="5.5" height="5.5" rx=".7" fill="none" stroke="${LITE[ev.seat]}" stroke-width="${.3*q}"/>`+ringFx(o,Math.min(1,u*1.6),bad?'#8a8f98':LITE[ev.seat],1.5,.25)+(bad?'':rays(o,Math.min(1,u*1.5),'#ffd23f',10,1.35))
       +(bad?[]:[0,1,2,3,4]).map(i=>at({x:o.x+Math.cos(i*1.257+u*2)*(.5+u*.9),y:o.y+Math.sin(i*1.257+u*2)*(.5+u*.9)},`<g fill="${i%2?'#ffd23f':LITE[ev.seat]}" stroke="${DARK[ev.seat]}" stroke-width=".1">${STAR}</g>`,.2*Math.sin(Math.PI*u)+.01,u*180)).join('')
       +`<g transform="translate(${cx} ${cy}) scale(${k})" opacity="${q}"><rect x="${-w/2}" y="-.5" width="${w}" height="1" rx=".5" fill="${bad?'#4a4f58':DARK[ev.seat]}" stroke="${bad?'#ff9d8a':'#fff'}" stroke-width=".07"/><g transform="translate(${-w/2+.3} 0)"><circle r=".66" fill="#fffdf6" stroke="${COL[ev.seat]}" stroke-width=".1"/><g transform="scale(.46) rotate(${-14+28*Math.sin(u*9)})">${tint(ev.role,ev.seat)}</g></g><text class="cf" x=".42" fill="#fff" style="font-size:.5px">${t}</text></g>`;};
-  const ms=isHuman(ev.seat)?1150:slow()?1000:450,em=$('em'+ev.seat);
+  const ms=isHuman(ev.seat)?1150:slow()?1000:mid()?700:450,em=$('em'+ev.seat);
   $('gPop').innerHTML='';const cover=Math.abs(cx-7.5)<w/2+1.1&&Math.abs(cy-7.5)<1.6;if(cover)$('dice').classList.add('away');
   if(em){em.classList.remove('flash');void em.getBoundingClientRect();em.classList.add('flash');}
   try{if(RM){$('gSk').innerHTML=draw(.5);await anim(g,ms,()=>{});}else await fx(g,ms,draw);}finally{if($('gSk'))$('gSk').innerHTML='';$('dice').classList.remove('away');if(em)em.classList.remove('flash');}
@@ -2550,7 +2565,7 @@ async function againFx(seat,why,g){
       +`<rect x="${c.x-2.75}" y="${c.y-2.75}" width="5.5" height="5.5" rx=".7" fill="none" stroke="#ffd23f" stroke-width="${.2+.14*Math.sin(u*20)}" opacity="${o}"/>`
       +`<g transform="translate(${7.5-15*(1-a)+15*b*b} 7.5) scale(${me?1:.72})"><path d="M-6.4-1.45H6.4L5.7 0L6.4 1.45H-6.4L-5.7 0Z" fill="${COL[seat]}" stroke="#fff" stroke-width=".14" stroke-linejoin="round"/><g transform="translate(-4.1 0) scale(${.9+.08*Math.sin(u*18)}) rotate(${why==='six'?-12+24*Math.sin(u*10):0})">${icon}</g><text class="cf" x=".9" y="-.42" fill="#fff" style="font-size:1.35px;paint-order:stroke;stroke:${DARK[seat]};stroke-width:.2px">もう1回！</text><text class="cf" x=".9" y=".78" fill="#fff" style="font-size:.62px;paint-order:stroke;stroke:${DARK[seat]};stroke-width:.14px">${AGAIN[why]||''}</text></g>`;};
   $('dice').classList.add('away');
-  const ms=me?1450:slow()?900:500;
+  const ms=me?1450:slow()?900:mid()?700:500;
   try{if(RM){$('gSk').innerHTML=draw(.5);await anim(g,ms,()=>{});}else await anim(g,ms,u=>{$('gSk').innerHTML=draw(u);});}finally{if($('gSk'))$('gSk').innerHTML='';$('dice').classList.remove('away');}
 }
 async function turnCue(seat,g){
@@ -2645,7 +2660,7 @@ async function play(events,g){
     if(['card','skill','aim','draw','discard','power','finish'].includes(ev.e))drawSeats();
     switch(ev.e){
       case'roll':addLog(`${seatName(ev.seat)}：出目 ${ev.d.join(' と ')}`);
-        if(sk)setDice(ev.d,false);else{setDice(ev.d,true);snd.roll();await sleep(dur(540));if(cpuActing){pop({x:7.5,y:6.1},ev.d.join(' と '),DARK[ev.seat],1.5,1100);await sleep(dur(slow()?520:120));}}break;
+        if(sk)setDice(ev.d,false);else{setDice(ev.d,true);snd.roll();await sleep(dur(540));if(cpuActing){pop({x:7.5,y:6.1},ev.d.join(' と '),DARK[ev.seat],1.5,1100);await sleep(dur(slow()?520:mid()?320:120));}}break;
       case'die':setDice([ev.d],false);addLog(`${seatName(ev.seat)}：${ev.d} を使う`);break;
       case'threeSix':addLog(`${seatName(ev.seat)}：6が3連続、手番終了`);if(!sk){toast('6が3回つづいたので手番終了');await sleep(dur(900));}break;
       case'passive':await passiveFx(ev,g);if(g!==gen)return;break;
@@ -2794,7 +2809,7 @@ async function play(events,g){
         if(ev.e!=='move'){const bo=ev.e==='boost';pop({x:disp[ev.p].x,y:disp[ev.p].y-.4},bo?'+'+ev.path.length+'！':'−3…',bo?'#00614a':'#d11f1f',1,1300);if(bo)snd.t(660,.18,'triangle',.07,0,1320);else snd.t(400,.25,'sawtooth',.05,0,200);await tileBeat(g,ev.p,bo?'#00965f':'#d11f1f');if(g!==gen)return;}
         else{await intent(ev,events,g);if(g!==gen)return;}
         el.parentNode.appendChild(el);disp[ev.p].k=1;
-        const per=ev.out?(slow()?420:240):slow()?Math.min(170,1250/ev.path.length):Math.min(95,620/ev.path.length);
+        const per=ev.out?(slow()?420:mid()?320:240):slow()?Math.min(170,1250/ev.path.length):mid()?Math.min(125,880/ev.path.length):Math.min(95,620/ev.path.length);
         let o0={x:disp[ev.p].x,y:disp[ev.p].y},tc=ev.e==='boost'?'#00965f':ev.e==='trap'?'#d11f1f':null;
         const mp=ev.e==='move'&&movePlan&&movePlan.p===ev.p?movePlan:null,bnd={};if(mp)movePlan=null;
         if(mp&&!ev.out&&!ev.back){let c0=Math.min(mp.parts[0].n,ev.path.length);for(const q of mp.parts.slice(1)){if(c0>=ev.path.length)break;bnd[c0]=q;c0+=q.n;}if(Object.keys(bnd).length)addLog(`${pcName(ev.p)}：`+mp.parts.map((q,i)=>(i?'＋':'')+BON[q.k].n+' '+q.n).join(''));}
@@ -3420,7 +3435,7 @@ async function pump(){
     if(!NET.on&&prefs.speed===4&&shown!==S.turns&&!humansDone()&&humans()){shown=S.turns;stepWait=true;stepGo=false;refreshUI();
       while(g===gen&&!stepGo&&prefs.speed===4)await sleep(30);
       if(g!==gen)return;stepWait=false;refreshUI();}
-    await sleep(skipping()?4:dur(slow()?480:420));if(g!==gen)return;
+    await sleep(skipping()?4:dur(slow()?480:mid()?500:420));if(g!==gen)return;
     await act(L.choose(S,S.settings.level));
     if(g!==gen)return;
   }
@@ -3545,11 +3560,33 @@ function undo(){
   const st=JSON.parse(undoSnap);cpuLog=[];again=null;gen++;busy=false;S=st;undoSnap=null;ui={sel:null,hover:null,card:null};trailHTML='';trailBase=null;
   layout();setDice([S.dice],false);save();addLog('1手戻しました');toast('1手戻しました');pump();
 }
+/* up to three moments of the game for the result screen: the winning side's MVP, then a comeback, the biggest send-back, the most captures, never caught; losing seats first so both sides get a moment */
+const HL_GAP=100,HL_BIG=40; /* in CPU team games about the top 30% of comebacks and 75% of send-backs */
+function highlights(){
+  const T=S.settings.teams,h=S.hl||{lost:[0,0,0,0],big:null,gap:[0,0,0,0]},on=[0,1,2,3].filter(i=>S.settings.seats[i]!=='none'),g=i=>L.goals(S,i),out=[];
+  const tw=T?L.teamWinner(S):null,wins=T?on.filter(i=>T[i]===tw):[S.winner],lose=i=>!wins.includes(i);
+  if(T){const sc=i=>g(i)*3+S.caps[i]*2,m=wins.slice().sort((a,b)=>sc(b)-sc(a)||S.ranks.indexOf(a)-S.ranks.indexOf(b))[0];out.push({ic:'👑',t:'MVP',s:m,v:`ゴール${g(m)}・捕獲${S.caps[m]}`});}
+  const gp=Math.max(...wins.map(i=>h.gap[i]||0));
+  if(gp>=(T?HL_GAP:HL_GAP/2))out.push(T?{ic:'🔄',t:'大逆転',team:tw,v:`${gp}マス差から`}:{ic:'🔄',t:'大逆転',s:S.winner,v:`最大${gp}マス差から`});
+  const c=[];
+  if(h.big&&h.big.n>=HL_BIG)c.push({ic:'💥',t:'会心の一撃',s:h.big.seat,v:`${h.big.n}マス送り返した`});
+  const top=Math.max(...on.map(i=>S.caps[i])),ck=on.filter(i=>S.caps[i]===top);if(top>=2&&ck.length===1)c.push({ic:'⚔️',t:'捕獲王',s:ck[0],v:`${top}回捕獲`});
+  const safe=on.filter(i=>!h.lost[i]).sort((a,b)=>lose(b)-lose(a)||g(b)-g(a));if(safe.length)c.push({ic:'🛡️',t:'無傷',s:safe[0],v:'一度も捕まらなかった'});
+  c.sort((a,b)=>lose(b.s)-lose(a.s));
+  const seen=new Set(out.map(o=>o.s));
+  for(const pass of[0,1])for(const o of c){if(out.length>=3)break;if(out.includes(o)||pass===0&&seen.has(o.s))continue;out.push(o);seen.add(o.s);}
+  // the losing side always gets one: its hardest worker, in the last slot
+  const ls=on.filter(lose),sc=i=>g(i)*3+S.caps[i]*2;
+  if(ls.length&&!out.some(o=>o.s!=null&&lose(o.s))){const b=ls.sort((a,b)=>sc(b)-sc(a)||S.ranks.indexOf(a)-S.ranks.indexOf(b))[0];if(out.length>=3)out.pop();out.push({ic:'🔥',t:'奮闘',s:b,v:`ゴール${g(b)}・捕獲${S.caps[b]}`});}
+  return out;
+}
 function showWin(){
   const T=S.settings.teams,tw=L.teamWinner(S),tn=T?[0,1].filter(t=>T.some((x,i)=>x===t&&isHuman(i))):[];
   const w=S.winner,you=T?tn.includes(tw):isHuman(w),me=meSeat();
   $('winTitle').textContent=T?(tn.length===1?(you?'あなたのチームの勝ち！':'あなたのチームの負け'):`${teamName(tw,T)}の勝ち！`):humans()===1?(you?'あなたの勝ち！':`あなたは${S.ranks.indexOf(me)+1}位でした`):`${seatName(w)}の勝ち！`;
   const seats=S.ranks.map(s=>({s,g:L.goals(S,s)}));
+  const hl=highlights();$('hl').style.gridTemplateColumns=`repeat(${hl.length},minmax(0,1fr))`;$('hl').hidden=!hl.length;
+  $('hl').innerHTML=hl.map((o,k)=>`<div class="hlc" style="--c:${o.team!=null?TCOL[o.team]:COL[o.s]};animation-delay:${.2+k*.2}s"><b>${o.ic}</b><em>${o.t}</em><span>${o.team!=null?'チーム'+'AB'[o.team]:seatName(o.s)}</span><small>${o.v}</small></div>`).join('');
   $('rank').innerHTML=seats.map((o,i)=>`<li><b class="num">${i+1}位</b><i style="background:${COL[o.s]}"></i>${T?`<s class="tm" style="background:${TCOL[T[o.s]]}">${'AB'[T[o.s]]}</s>`:''}${seatName(o.s)}<span class="num">ゴール ${o.g} ・ 捕獲 ${S.caps[o.s]}</span></li>`).join('');
   $('bAgain').textContent=NET.on?'部屋にもどる':'もう一度';
   refreshUI();$('home').hidden=true;$('setup').hidden=true;$('pick').hidden=true;$('win').hidden=false;if(you||humans()===0)confetti();$('bAgain').focus();
@@ -3674,7 +3711,7 @@ syncInert();
 function applyTheme(){document.documentElement.dataset.theme=prefs.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}
 function chrome(){$('bSpeed').textContent='CPU: '+SPEED[prefs.speed];$('bSound').textContent=$('bHomeSound').textContent=prefs.mute?'音: OFF':'音: ON';}
 $('bTheme').onclick=()=>{prefs.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';saveP();applyTheme();};
-$('bSpeed').onclick=()=>{prefs.speed=SPEED_ORDER[(SPEED_ORDER.indexOf(prefs.speed)+1)%5];saveP();chrome();toast('CPUの動き：'+SPEED[prefs.speed]);};
+$('bSpeed').onclick=()=>{prefs.speed=SPEED_ORDER[(SPEED_ORDER.indexOf(prefs.speed)+1)%SPEED_ORDER.length];saveP();chrome();toast('CPUの動き：'+SPEED[prefs.speed]);};
 $('bSound').onclick=()=>{prefs.mute=!prefs.mute;saveP();chrome();snd.init();};
 $('bUndo').onclick=undo;$('bAim').onclick=toggleAim;$('bUlt').onclick=toggleUlt;
 $('bRules').onclick=()=>{if(!$('rules').open)$('rules').showModal();};$('bRulesClose').onclick=()=>$('rules').close();
@@ -3729,9 +3766,9 @@ $('bPlain').onblur=()=>plainFace(false);
 $('bSetup').onclick=()=>openHome();
 $('bPlay').onclick=()=>{if(NET.on){netLeave();openHome();}else openSetup();};$('bBack').onclick=()=>NET.cfgMode?netCfgDone(null):openHome();
 // this build's stamp (publish.ps1 fills it in), and a look at the server's copy to see whether a newer one is out
-const BUILD='2026-12-16 10:13';
+const BUILD='2026-12-16 20:27';
 function checkUpd(){const b=$('bHomeUpd');if(!b||b.disabled)return;b.className='ghost';b.textContent='⟳ 確認中…';
-  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(x=>{const m=x.match(/const BUILD='([^']*)'/),v=m&&m[1];if(!v)throw 0;const now=v===BUILD;
+  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(x=>{const m=x.match(/const BUILD='2026-12-16 20:27']*)'/),v=m&&m[1];if(!v)throw 0;const now=v===BUILD;
     b.className='ghost '+(now?'ok':'new');b.textContent=now?'✓ 最新版':'⟳ 更新あり';b.title=now?`最新版です（${BUILD}）`:`新しいバージョン（${v}）があります。押すと読み込みます（対局の続きは残ります）`;})
   .catch(()=>{b.className='ghost';b.textContent='⟳ 最新版';b.title='新しいバージョンを読み込む（対局の続きは残ります）';});}
 // load the newest build past the browser's cache; the saved game survives in localStorage
