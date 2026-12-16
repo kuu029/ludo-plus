@@ -3766,9 +3766,9 @@ $('bPlain').onblur=()=>plainFace(false);
 $('bSetup').onclick=()=>openHome();
 $('bPlay').onclick=()=>{if(NET.on){netLeave();openHome();}else openSetup();};$('bBack').onclick=()=>NET.cfgMode?netCfgDone(null):openHome();
 // this build's stamp (publish.ps1 fills it in), and a look at the server's copy to see whether a newer one is out
-const BUILD='2026-12-16 20:27';
+const BUILD='2026-12-16 23:31';
 function checkUpd(){const b=$('bHomeUpd');if(!b||b.disabled)return;b.className='ghost';b.textContent='⟳ 確認中…';
-  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(x=>{const m=x.match(/const BUILD='2026-12-16 20:27']*)'/),v=m&&m[1];if(!v)throw 0;const now=v===BUILD;
+  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(x=>{const m=x.match(/const BUILD='([^']*)'/),v=m&&m[1];if(!v)throw 0;const now=v===BUILD;
     b.className='ghost '+(now?'ok':'new');b.textContent=now?'✓ 最新版':'⟳ 更新あり';b.title=now?`最新版です（${BUILD}）`:`新しいバージョン（${v}）があります。押すと読み込みます（対局の続きは残ります）`;})
   .catch(()=>{b.className='ghost';b.textContent='⟳ 最新版';b.title='新しいバージョンを読み込む（対局の続きは残ります）';});}
 // load the newest build past the browser's cache; the saved game survives in localStorage
