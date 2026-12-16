@@ -264,7 +264,7 @@ body.netcfg #setup .fld:has(.steps),body.netcfg #setup .fld:has(#seats){display:
 #dice.away{visibility:hidden}
 #dtag{position:absolute;left:50%;top:calc(50% + 6.2cqw);transform:translateX(-50%);z-index:3;pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:.45em;font-size:clamp(11px,2.1cqw,16px);font-weight:800;line-height:1.2;padding:.35em .8em .35em .35em;border-radius:999px;background:#1d2433;color:#fff;border:2px solid var(--dc,#ffd23f);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #dtag[hidden]{display:none}
-.seatbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.seatmap .cpuNm{font-size:15px}
+.seatbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.seatmap .cpuNm{font-size:14px}.seatmap button{position:relative}.seatmap button>span{flex:1;min-width:0;white-space:nowrap}.seatmap button.cpu{padding-left:9px;gap:7px}.seatmap button.cpu>span{padding-right:20px}.seatmap .rr{position:absolute;right:4px;top:4px;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-style:normal;font-size:17px;cursor:pointer}#netSeats .rr{min-width:44px;font-size:18px}
 #info .irow{border:2px solid var(--line);border-left:6px solid var(--sc);border-radius:12px;padding:8px 10px;margin:8px 0}#info .irow.now{border-color:var(--sc)}#info .irow h3{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:15px}#info .iteam,#info .irank{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;color:var(--sub)}#info .iline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#info .irole .em{width:26px;height:26px}#info .igauge{display:inline-flex;gap:2px}#info .igauge u{width:9px;height:12px;border-radius:2px;background:var(--line)}#info .igauge u.on{background:#ffc928}#info .igoal em{font-style:normal;color:var(--sub);letter-spacing:2px}#info .ipcs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}#info .ipc{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:1px 8px 1px 3px;font-size:13px}#info .ipc b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--sc);color:#fff;font-size:11px}#info .ibar{display:inline-block;width:26px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-left:2px}#info .ibar u{display:block;height:100%;background:var(--sc)}#info .ipc i{font-style:normal}
 #rules details.rsec{border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 12px}#rules details.rsec>summary{cursor:pointer;font-weight:800;padding:11px 0;list-style:none}#rules details.rsec>summary::-webkit-details-marker{display:none}#rules details.rsec>summary::after{content:'＋';float:right;color:var(--sub)}#rules details.rsec[open]>summary::after{content:'－'}#rules .rhint{color:var(--sub);font-size:13px}
 @media (pointer:coarse){.kbonly,kbd{display:none!important}}#dtag .tx{display:inline-block;overflow:hidden;max-width:24em;transition:max-width .4s ease,opacity .3s}#dtag.mini{gap:0;padding:.2em;opacity:.92}#dtag.mini .tx{max-width:0;opacity:0}
@@ -740,7 +740,7 @@ dialog li{margin:2px 0}
       </div></div>
     <div class="fld"><span>色と配置（押すたびに 人間 ⇄ CPU）</span>
       <div class="seatmap" id="seats"></div>
-      <div class="seatbtns"><button class="tb rot" id="bRotate">↻ 配置を1つ回す</button><button class="tb rot" id="bNames">🎲 CPUの名前をひきなおす</button></div></div>
+      <div class="seatbtns"><button class="tb rot" id="bRotate">↻ 配置を1つ回す</button><button class="tb rot" id="bNames">🎲 全員の名前をひきなおす</button></div></div>
     <div class="fld" id="fldPair"><span>チームの組み合わせ（2対2）</span><div class="seg" id="pairs"></div></div>
     <div class="fld"><span>CPU の強さ</span>
       <div class="seg"><label><input type="radio" name="lv" value="0">よわい</label><label><input type="radio" name="lv" value="1" checked>ふつう</label><label><input type="radio" name="lv" value="2">つよい</label></div></div>
@@ -788,7 +788,7 @@ dialog li{margin:2px 0}
       <h2>部屋</h2>
       <div class="fld"><span>部屋コード</span><div class="netjoin"><output id="netShow"></output><button class="ghost" id="bNetCopy">コピー</button></div></div>
       <div class="fld"><span>ゲーム</span><div class="seg" id="netGame"><label><input type="radio" name="netgame" value="plus" checked>ルドー・プラス</label><label><input type="radio" name="netgame" value="plain">ふつうのルドー</label></div></div>
-      <div class="fld"><span>席</span><div id="netSeats"></div></div>
+      <div class="fld"><span>席</span><div id="netSeats"></div><button class="tb" id="bNetNames">🎲 全員の名前をひきなおす</button></div>
       <div class="fld"><span>ルール</span><div id="netCfgTxt"></div><button class="tb" id="bNetCfg">ルールを変える</button></div>
       <div class="row"><button class="ghost" id="bNetLeave">部屋を出る</button><button class="primary" id="bNetStart">はじめる</button></div>
     </div>
@@ -1867,6 +1867,9 @@ function drawCpuNames(seats,keep){const out=[null,null,null,null],used=new Set()
   for(let i=0;i<4;i++)if(seats[i]==='cpu'&&keep&&keep[i]&&grp(keep[i])>=0&&!used.has(grp(keep[i]))){out[i]=keep[i];used.add(grp(keep[i]));}
   for(let i=0;i<4;i++)if(seats[i]==='cpu'&&!out[i]){const free=CPUN.map((g,k)=>k).filter(k=>!used.has(k)),k=free[Math.floor(Math.random()*free.length)],g=CPUN[k];used.add(k);out[i]=g[Math.floor(Math.random()*g.length)];}
   return out;}
+/* one computer draws again: any name of a group no other computer holds (its own group too), never the name it has */
+function rerollCpuName(names,seats,i){const out=names.slice(),grp=n=>CPUN.findIndex(g=>g.includes(n)),used=new Set(out.filter((n,j)=>j!==i&&n&&seats[j]==='cpu').map(grp));
+  const opts=CPUN.filter((g,k)=>!used.has(k)).flat().filter(n=>n!==out[i]);if(opts.length)out[i]=opts[Math.floor(Math.random()*opts.length)];return out;}
 const NAMES=['朱','青','黄','緑'],COL=['#D55E00','#0072B2','#E3B505','#009E73'],INK='#3a3327';
 const CARD={shield:{n:'シールド',d:'コマ1つを次の自分の番まで守る'},double:{n:'ダブルダイス',d:'2個振って好きな目を使う'},reverse:{n:'リバース',d:'この出目で後ろにも進める'},tweak:{n:'あと一歩',d:'振った目を、そのままか1つ上か下にして使える'},split:{n:'分割',d:'この番の出目を、自分のコマ2つに分けて使える（例：5＝2＋3）'},swap:{n:'スワップ',d:'自分と相手のコマを入れ替える'},gust:{n:'突風',d:'相手のコマ1つを4マス戻す'},mine:{n:'地雷',d:'自分のコマの足元に地雷をしかける'},
   high:{n:'強振り',d:'次の出目が4〜6になる'},dash:{n:'ダッシュ',d:'自分のコマ1つを2マス進める'},spirit:{n:'気合の札',d:'気合が2たまる'},
@@ -3726,7 +3729,7 @@ $('bPlain').onblur=()=>plainFace(false);
 $('bSetup').onclick=()=>openHome();
 $('bPlay').onclick=()=>{if(NET.on){netLeave();openHome();}else openSetup();};$('bBack').onclick=()=>NET.cfgMode?netCfgDone(null):openHome();
 // this build's stamp (publish.ps1 fills it in), and a look at the server's copy to see whether a newer one is out
-const BUILD='2026-12-16 01:43';
+const BUILD='2026-12-16 10:13';
 function checkUpd(){const b=$('bHomeUpd');if(!b||b.disabled)return;b.className='ghost';b.textContent='⟳ 確認中…';
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(x=>{const m=x.match(/const BUILD='([^']*)'/),v=m&&m[1];if(!v)throw 0;const now=v===BUILD;
     b.className='ghost '+(now?'ok':'new');b.textContent=now?'✓ 最新版':'⟳ 更新あり';b.title=now?`最新版です（${BUILD}）`:`新しいバージョン（${v}）があります。押すと読み込みます（対局の続きは残ります）`;})
@@ -3761,7 +3764,7 @@ $('seats').innerHTML=[1,2,0,3].map(s=>`<button id="seat${s}" style="--sc:${COL[s
 let cpuNm=[null,null,null,null];
 function setSeats(a){
   seatCfg=a.slice();cpuNm=drawCpuNames(seatCfg,cpuNm);
-  for(let s=0;s<4;s++){const b=$('seat'+s);b.className=seatCfg[s];b.lastChild.innerHTML=seatCfg[s]==='cpu'?`<b class="cpuNm">${cpuNm[s]}</b><small>CPU・${teamTag(s)}</small>`:`${KIND[seatCfg[s]]}<small>${NAMES[s]}・${teamTag(s)}</small>`;b.setAttribute('aria-label',`${NAMES[s]}：${KIND[seatCfg[s]]} ${teamTag(s)}`);}
+  for(let s=0;s<4;s++){const b=$('seat'+s);b.className=seatCfg[s];b.lastChild.innerHTML=seatCfg[s]==='cpu'?`<b class="cpuNm">${cpuNm[s]}</b><small>CPU・${teamTag(s)}</small><i class="rr" role="button" aria-label="この名前をひきなおす">🎲</i>`:`${KIND[seatCfg[s]]}<small>${NAMES[s]}・${teamTag(s)}</small>`;b.setAttribute('aria-label',`${NAMES[s]}：${KIND[seatCfg[s]]} ${teamTag(s)}`);}
   $('hNum').textContent=countOf('human');$('cNum').textContent=countOf('cpu');
   // aria-disabled rather than disabled, so keyboard focus is not lost at the limit
   for(const[id,ok]of[['hPlus',canStep('human',1)],['hMinus',canStep('human',-1)||(!!teamCfg&&countOf('human')>0)],['cPlus',canStep('cpu',1)],['cMinus',canStep('cpu',-1)||(!!teamCfg&&countOf('cpu')>0)]])$(id).setAttribute('aria-disabled',!ok);
@@ -3784,7 +3787,7 @@ function stepSeat(k,d){
 }
 $('hPlus').onclick=()=>stepSeat('human',1);$('hMinus').onclick=()=>stepSeat('human',-1);
 $('cPlus').onclick=()=>stepSeat('cpu',1);$('cMinus').onclick=()=>stepSeat('cpu',-1);
-[0,1,2,3].forEach(s=>$('seat'+s).onclick=()=>{const a=seatCfg.slice();a[s]={human:'cpu',cpu:teamCfg?'human':'none',none:'human'}[a[s]];setSeats(a);});
+[0,1,2,3].forEach(s=>$('seat'+s).onclick=e=>{if(e.target.closest('.rr')){cpuNm=rerollCpuName(cpuNm,seatCfg,s);return setSeats(seatCfg);}const a=seatCfg.slice();a[s]={human:'cpu',cpu:teamCfg?'human':'none',none:'human'}[a[s]];setSeats(a);});
 $('bRotate').onclick=()=>{const n=[3,0,1,2].map(i=>cpuNm[i]);cpuNm=n;setSeats([3,0,1,2].map(i=>seatCfg[i]));};
 $('bNames').onclick=()=>{cpuNm=[null,null,null,null];setSeats(seatCfg);};
 function saved(){const sv=store.get('ludoPlus.v1');try{
@@ -3874,8 +3877,8 @@ function roomSave(){
 }
 const roomDrop=()=>store.del('ludoPlus.room');
 addEventListener('pagehide',roomSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)roomSave();});
-const WORD=/^[\w+:\-]{0,24}$/;
-function plain(v,d){d=d||0;if(d>9)return false;if(typeof v==='string')return WORD.test(v);if(typeof v==='number')return isFinite(v);if(v===null||typeof v==='boolean')return true;
+const WORD=/^[\w+:\-]{0,24}$/,CPUSET=new Set(CPUN.flat());
+function plain(v,d){d=d||0;if(d>9)return false;if(typeof v==='string')return WORD.test(v)||CPUSET.has(v);/* the computers' given names are the only other words that travel */if(typeof v==='number')return isFinite(v);if(v===null||typeof v==='boolean')return true;
   return typeof v==='object'&&Object.keys(v).every(k=>k!=='__proto__'&&WORD.test(k)&&plain(v[k],d+1));}
 function okState(s){try{if(!plain(s)||s.v!==1||s.settings.seats.length!==4||!Object.hasOwn(L.STAGES,L.stageOf(s.settings)))return false;L.use(s);return L.check(s)===null;}catch(e){return false;}finally{if(S)L.use(S);}}
 const okCfg=c=>c&&plain(c)&&(Object.hasOwn(L.STAGES,c.stage)||c.stage==='random')&&['short','full'].includes(c.len)&&[0,1,2].includes(c.level)&&(c.teams===null||c.teams==='random'||L.PAIRS.some(p=>p.join()===String(c.teams)));
@@ -4007,6 +4010,7 @@ function seatFree(s){return[0,1,2,3].includes(s)&&!playerOf(s);}
 function netLobby(){
   for(const p of NET.players)if(p.seat<0){const s=[0,2,1,3].find(seatFree);if(s!=null)p.seat=s;}
   for(let s=0;s<4;s++)if(NET.cfg.teams)NET.kinds[s]='cpu';
+  NET.cfg=Object.assign({},NET.cfg,{cpuNames:drawCpuNames(seatKinds(),NET.cfg.cpuNames)}); // each computer seat keeps its name while it stays a computer
   NET.seat=NET.players[0].seat;
   for(const p of NET.players)if(p.l)p.l.send({t:'lobby',you:p.seat,kinds:NET.kinds,cfg:NET.cfg,players:NET.players.map(q=>({name:q.name,seat:q.seat,host:!!q.me,off:!q.me&&!q.l}))});
   if(!$('net').hidden)drawLobby();roomSave();
@@ -4018,7 +4022,7 @@ function netStart(){
   if(NET.players.some(p=>p.seat<0))return netErr('席のない人がいます。');
   const seats=seatKinds();
   if(seats.filter(k=>k!=='none').length<2)return netErr('2人以上必要です。CPU を足すか、友達を待ってください。');
-  const st=NET.st=Object.assign({},NET.cfg,{seats,power:false,roles:NET.cfg.roles===null?null:['random','random','random','random']});
+  const st=NET.st=Object.assign({},NET.cfg,{seats,cpuNames:drawCpuNames(seats,NET.cfg.cpuNames),power:false,roles:NET.cfg.roles===null?null:['random','random','random','random']});
   NET.seat=NET.players[0].seat;netErr('');
   if(!st.roles)return netBegin();
   NET.phase='pick';NET.picked=seats.map(k=>k!=='human');NET.turnAt=Date.now();netWho();netAllPick();
@@ -4130,14 +4134,15 @@ function drawLobby(){
   const host=NET.host,c=NET.cfg,f=document.activeElement&&document.activeElement.dataset.n;
   $('netShow').textContent=NET.code;
   $('netSeats').innerHTML=[0,1,2,3].map(s=>{const p=NET.players.find(x=>x.seat===s),me=s===NET.seat;
-    return`<div class="${p?(me?'me':''):NET.kinds[s]}" style="--sc:${COL[s]}">${chip(s)}<b>${p?p.name:NET.kinds[s]==='cpu'?'CPU':'なし'}<small>${NAMES[s]}${c.teams?'・チーム'+'AB'[c.teams[s]]:''}${p?(me?'・あなた':'')+(p.host||host&&p.me?'・部屋主':'')+((host?!p.me&&!p.l:p.off)?'・接続待ち':''):''}</small></b>${!p?`<button data-n="sit${s}" data-sit="${s}">座る</button>`:''}${!p&&host&&!c.teams?`<button data-n="kind${s}" data-kind="${s}">${NET.kinds[s]==='cpu'?'なしにする':'CPUにする'}</button>`:''}</div>`;}).join('')
+    return`<div class="${p?(me?'me':''):NET.kinds[s]}" style="--sc:${COL[s]}">${chip(s)}<b>${p?p.name:NET.kinds[s]==='cpu'?(c.cpuNames&&c.cpuNames[s]||'CPU'):'なし'}<small>${!p&&NET.kinds[s]==='cpu'?'CPU・':''}${NAMES[s]}${c.teams?'・チーム'+'AB'[c.teams[s]]:''}${p?(me?'・あなた':'')+(p.host||host&&p.me?'・部屋主':'')+((host?!p.me&&!p.l:p.off)?'・接続待ち':''):''}</small></b>${!p&&host&&NET.kinds[s]==='cpu'?`<button class="rr" data-n="nm${s}" data-nm="${s}" aria-label="この名前をひきなおす">🎲</button>`:''}${!p?`<button data-n="sit${s}" data-sit="${s}">座る</button>`:''}${!p&&host&&!c.teams?`<button data-n="kind${s}" data-kind="${s}">${NET.kinds[s]==='cpu'?'なしにする':'CPUにする'}</button>`:''}</div>`;}).join('')
     +NET.players.filter(p=>p.seat<0).map(p=>`<div class="none" style="--sc:#888"><b>${p.name}<small>席がありません</small></b></div>`).join('');
   document.querySelector(`input[name=netgame][value=${c.plain?'plain':'plus'}]`).checked=true;$('netGame').classList.toggle('lock',!host);document.querySelectorAll('input[name=netgame]').forEach(r=>r.disabled=!host);
   $('netCfgTxt').textContent=`${c.plain?'追加ルールなし':c.stage==='random'?'ステージおまかせ':STG[c.stage].n}・${c.teams==='random'?'チームはランダム':c.teams?'チーム戦':'個人戦'}・CPU ${['よわい','ふつう','つよい'][c.level]}`+(c.plain?[]:[['tiles','特殊マス'],['cards','カード'],['roles','ロール'],['bounty','賞金首'],['events','ハプニング'],['blocks','ブロック']]).filter(x=>x[0]==='roles'?c.roles===null:c[x[0]]===false).map(x=>'・'+x[1]+'なし').join('');
-  $('bNetCfg').hidden=!host;$('bNetStart').disabled=!host;$('bNetStart').textContent=host?'はじめる':'部屋主を待っています';
+  $('bNetCfg').hidden=!host;$('bNetNames').hidden=!host||!seatKinds().includes('cpu');$('bNetStart').disabled=!host;$('bNetStart').textContent=host?'はじめる':'部屋主を待っています';
   const e=f&&document.querySelector(`#netSeats [data-n="${f}"]`);if(e)e.focus();else if(!$('net').contains(document.activeElement))(host?$('bNetStart'):$('bNetLeave')).focus();
 }
 $('netSeats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.nm!=null){if(NET.host&&NET.phase==='lobby'){NET.cfg=Object.assign({},NET.cfg,{cpuNames:rerollCpuName(NET.cfg.cpuNames||[null,null,null,null],seatKinds(),+b.dataset.nm)});netLobby();}return;}
   if(b.dataset.sit!=null){const s=+b.dataset.sit;prefs.netSeat=s;saveP();if(!NET.host){if(NET.conn)NET.conn.send({t:'seat',s});}else if(seatFree(s)){NET.players[0].seat=s;netLobby();}}
   else{const s=+b.dataset.kind;NET.kinds[s]=NET.kinds[s]==='cpu'?'none':'cpu';netErr('');netLobby();}});
 function showNetPick(st,picked){
@@ -4169,6 +4174,7 @@ $('bOnline').onclick=()=>{netErr('');netMenu();};
 $('bNetHost').onclick=netHost;$('bNetJoin').onclick=netJoin;$('bNetStart').onclick=netStart;$('bNetBack').onclick=netEsc;
 $('bNetLeave').onclick=()=>{netLeave();openHome();};
 $('bNetCfg').onclick=()=>{NET.cfgMode=true;openSetup();};
+$('bNetNames').onclick=()=>{if(!NET.host||NET.phase!=='lobby')return;NET.cfg=Object.assign({},NET.cfg,{cpuNames:drawCpuNames(seatKinds(),null)});netLobby();};
 $('bNetCopy').onclick=async()=>{try{await navigator.clipboard.writeText(NET.code);netErr('部屋コードをコピーしました',true);}catch(e){const r=document.createRange();r.selectNodeContents($('netShow'));const s=getSelection();s.removeAllRanges();s.addRange(r);netErr('部屋コードを選択しました。コピーして送ってください',true);}};
 /* opening the app again goes straight back into the room it was in */
 function netBoot(){
