@@ -264,6 +264,8 @@ body.netcfg #setup .fld:has(.steps),body.netcfg #setup .fld:has(#seats){display:
 #dice.away{visibility:hidden}
 #dtag{position:absolute;left:50%;top:calc(50% + 6.2cqw);transform:translateX(-50%);z-index:3;pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:.45em;font-size:clamp(11px,2.1cqw,16px);font-weight:800;line-height:1.2;padding:.35em .8em .35em .35em;border-radius:999px;background:#1d2433;color:#fff;border:2px solid var(--dc,#ffd23f);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #dtag[hidden]{display:none}
+#bMain{position:relative}#bMain .mod{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;padding:.12em .55em;border-radius:999px;font-size:15px;font-weight:900;line-height:1.3;white-space:nowrap;border:2px solid rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.3)}#bMain .mod.in{animation:dtagIn2 .35s cubic-bezier(.3,1.6,.5,1)}@media (prefers-reduced-motion:reduce){#bMain .mod.in{animation:none}}
+@keyframes dtagIn2{0%{transform:translateY(-50%) scale(.4);opacity:0}100%{transform:translateY(-50%) scale(1);opacity:1}}#bMain:disabled .mod{opacity:1}
 .seatbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.seatmap .cpuNm{font-size:14px}.seatmap button{position:relative}.seatmap button>span{flex:1;min-width:0;white-space:nowrap}.seatmap button.cpu{padding-left:9px;gap:7px}.seatmap button.cpu>span{padding-right:20px}.seatmap .rr{position:absolute;right:4px;top:4px;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-style:normal;font-size:17px;cursor:pointer}#netSeats .rr{min-width:44px;font-size:18px}
 #info .irow{border:2px solid var(--line);border-left:6px solid var(--sc);border-radius:12px;padding:8px 10px;margin:8px 0}#info .irow.now{border-color:var(--sc)}#info .irow h3{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:15px}#info .iteam,#info .irank{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;color:var(--sub)}#info .iline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#info .irole .em{width:26px;height:26px}#info .igauge{display:inline-flex;gap:2px}#info .igauge u{width:9px;height:12px;border-radius:2px;background:var(--line)}#info .igauge u.on{background:#ffc928}#info .igoal em{font-style:normal;color:var(--sub);letter-spacing:2px}#info .ipcs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}#info .ipc{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:1px 8px 1px 3px;font-size:13px}#info .ipc b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--sc);color:#fff;font-size:11px}#info .ibar{display:inline-block;width:26px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-left:2px}#info .ibar u{display:block;height:100%;background:var(--sc)}#info .ipc i{font-style:normal}
 #rules details.rsec{border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 12px}#rules details.rsec>summary{cursor:pointer;font-weight:800;padding:11px 0;list-style:none}#rules details.rsec>summary::-webkit-details-marker{display:none}#rules details.rsec>summary::after{content:'＋';float:right;color:var(--sub)}#rules details.rsec[open]>summary::after{content:'－'}#rules .rhint{color:var(--sub);font-size:13px}
@@ -387,6 +389,7 @@ body.netcfg #setup .fld:has(.steps),body.netcfg #setup .fld:has(#seats){display:
 .base.on rect:first-child{stroke:#fff;stroke-width:.18;animation:glow 1.4s ease-in-out infinite}
 @keyframes glow{50%{stroke-opacity:.35}}
 .pc .body{stroke:rgba(0,0,0,.55);stroke-width:.06}
+.pc .sil *{fill:var(--sc)!important;stroke:var(--sc)!important;stroke-width:var(--sw)!important;stroke-linejoin:round!important;opacity:1!important}
 .pc .gl{fill:#fff}
 .pc.s2 .gl{fill:#3a2c00}
 .pc .no{font:800 .34px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:.07}
@@ -860,7 +863,7 @@ dialog li{margin:2px 0}
   </ul>
   <ul id="roleList"></ul>
   <ul>
-    <li>突風・射抜き・入れ替えは、安全マス・シールド・ブロックの相手には使えません。工兵の前線基地：基地がないときにスキルを使うと、スタートから半周以内の自分のコマのマスに基地を作り、基地（スタート前）のコマが1つそこへ出撃します（特殊マスと安全マスには作れません）。基地があるときにスキルを使うと、基地から一番近い相手のコマを砲撃して3マス戻します（休みなし。安全マス・シールド・ブロックの相手は狙いません）。同時に補給として、基地より後ろで一番近い自分か味方のコマが3マス進みます（休み中のコマと、進めないコマは飛ばします）。基地のマスは2コマいても壁にならず、そこにいる自分と味方のコマは取られません。自分か味方が基地に止まると、もう1回振れます（1回の番に1度）。相手が基地に止まると、6マス戻って1回休み（そのコマだけ動かせません。取られると解けます）、基地は壊れます。戻る先に壁やシールドがあると、戻れるところまで戻ります。</li>
+    <li>突風・射抜き・入れ替えは、安全マス・シールド・ブロックの相手には使えません。工兵の前線基地：基地がないときにスキルを使うと、スタートから半周以内の自分のコマのマスに基地を作り、基地（スタート前）のコマが1つそこへ出撃します（特殊マスと安全マスには作れません）。基地があるときにスキルを使うと、基地から一番近い相手のコマを砲撃して3マス戻します（休みなし。安全マス・シールド・ブロックの相手は狙いません）。基地のマスは2コマいても壁にならず、そこにいる自分と味方のコマは取られません。自分か味方が基地に止まると、もう1回振れます（1回の番に1度）。相手が基地に止まると、6マス戻って1回休み（そのコマだけ動かせません。取られると解けます）、基地は壊れます。戻る先に壁やシールドがあると、戻れるところまで戻ります。</li>
     <li>入れ替えは、自分も相手も安全マス・シールド・ブロック以外にいて、どちらも自分のスタートやゴール入口をまたがない場合だけ使えます。</li>
     <li>射抜きは、狩人のコマの前方6マスまで届きます。安全マスにいるコマからは8マス届きます（待ち伏せ）。狩人の気合が満タンになると、届くマスに小さな点が、撃てる相手のコマに照準が出ます。射抜かれた相手は、すぐ後ろの安全マスまで戻って1回休みです（⚡あふれ2つなら基地まで戻ります）。射抜いた狩人のコマは、相手のいたマスまで追撃します（進めないときは動きません）。</li>
     <li>射抜かれたコマは、すぐ後ろの安全マスまで戻ります。⚡あふれ2つで基地まで戻したときも、もう1回・賞金首のごほうびはありません（普通に移動して取ったときだけ）。</li>
@@ -872,7 +875,7 @@ dialog li{margin:2px 0}
   </details>
   <details class="rsec"><summary>💎 宝石とゴールのごほうび</summary>
   <ul><li>特殊マスがあるとき、盤に宝石がなければ約2周ごとに1つ現れます。最初に止まった人は、1の技を持っていなければ1の技を覚え、持っていればカード1枚か気合+3（どちらかランダム）をもらえます。</li>
-    <li><b>あふれ</b>：気合が満タンのときに入った気合は、ゲージの横の「あふれ」にたまり、5つたまるとカードが1枚もらえます（手札が2枚なら、空くまで待ちます）。</li>
+    <li><b>あふれ</b>：気合が満タンのときに入った気合は、ゲージの横の「あふれ」に5つまでたまり、⚡あふれ強化に使えます。</li>
     <li><b>⚡あふれ強化</b>：あふれが2つ以上あると、奇術師・走者・守護者・狩人のスキルが強くなります（勝負師は1つで強くなります）。強化が役に立つときだけ、必要な数のあふれを使います。使えるときは、スキルのボタンが金色に光ります。</li>
     <li><b>🤝おすそわけ</b>（チーム戦）：ゲージもあふれも満タンのときに入った気合は、味方のゲージに届きます。</li>
     <li>コマをゴールさせるたびに（最後の1コマ以外）、カード1枚・気合+3・このあとの移動+2のどれか1つを自動でもらえます（スキルが使えそうなら気合、手札に空きがあればカード、なければ移動+2）。</li></ul>
@@ -887,7 +890,7 @@ dialog li{margin:2px 0}
     <li>味方のコマは取らず、同じマスに止まれます。味方のブロック・シールドにも邪魔されません。</li>
     <li><b>合流</b>：自分のコマが味方のコマと同じマスに止まると、もう1回振れます（1回の番につき1度まで）。</li>
     <li>2人とも先にゴールしたチームの勝ち。順位は全員がゴールするまで続きます。</li>
-    <li><b>助っ人</b>：先にゴールした人は、自分の番に味方のために1回だけ振り、出た目で味方のコマを動かせます。6でももう1回はなく、出目を見てから「動かさない」も選べます（カードとスキルは使えません）。</li>
+    <li><b>おまけの番</b>：先にゴールした人の番は、味方の「おまけの番」になります。味方が自分で1回だけ振り、自分のコマを動かします。6でももう1回はなく、出目を見てから「動かさない」も選べます（カードとスキルは使えません）。</li>
   </ul>
   </details>
   <details class="rsec"><summary>🧱 ブロック</summary>
@@ -932,7 +935,7 @@ const RCARD={gambler:'bet',wind:'tailwind',engineer:'shortcut',magician:'quick',
 /* roles: one passive each, plus a skill that costs this much spirit */
 /* prices stay close together; strength is balanced through what the skills do */
 const ROLES={gambler:{cost:5},wind:{cost:6},engineer:{cost:4},magician:{cost:5},guardian:{cost:6},general:{cost:6},runner:{cost:5},hunter:{cost:5}};
-const TUNE={blastBack:3,supply:3,preyRest:1,baseR:26,udTeam:16,udGoal:1,ovBoost:2,farReach:20,aim:5,gust:5,reach:10,longReach:13,back:6,longBack:6,stun:1,range:10,minRange:3,jackpot:10,gGust:2,gBack:3,gStun:0};
+const TUNE={blastBack:3,preyRest:1,baseR:26,udTeam:16,udGoal:1,ovBoost:2,farReach:20,aim:5,gust:5,reach:10,longReach:13,back:6,longBack:6,stun:1,range:10,minRange:3,jackpot:10,gGust:2,gBack:3,gStun:0};
 const isRole=(s,seat,k)=>!!s.roles&&s.roles[seat]===k;
 const gauge=s=>!!(s.settings.power||s.roles);
 /* cost(): gauge needed for the seat's skill */
@@ -1028,7 +1031,7 @@ const alive=s=>[0,1,2,3].filter(i=>s.settings.seats[i]!=='none'&&!s.ranks.includ
 function gain(s,seat,n,ev,why){if(!gauge(s)||s.ranks.includes(seat))return;const b=s.power[seat];s.power[seat]=Math.min(cost(s,seat),b+n);if(s.power[seat]!==b)ev.push({e:'power',seat,v:s.power[seat],n:s.power[seat]-b,why:why||''});
   const ov=b+n-s.power[seat];if(ov>0&&s.settings.cards&&s.over){const o0=s.over[seat];s.over[seat]=Math.min(OVMAX,o0+ov);
     // team play: what spills past a full overflow goes to the partner's gauge (once, not back again)
-    const left=o0+ov-s.over[seat];if(left>0&&why!=='team'&&s.settings.teams){const q=partner(s,seat),room=s.ranks.includes(q)?0:cost(s,q)-s.power[q]+OVMAX-s.over[q];if(room>0){const m=Math.min(left,room);ev.push({e:'spill',from:seat,to:q,n:m});gain(s,q,m,ev,'team');}}if(s.over[seat]!==o0)ev.push({e:'over',seat,v:s.over[seat],n:s.over[seat]-o0});overCash(s,seat,ev);}}
+    const left=o0+ov-s.over[seat];if(left>0&&why!=='team'&&s.settings.teams){const q=partner(s,seat),room=s.ranks.includes(q)?0:cost(s,q)-s.power[q]+OVMAX-s.over[q];if(room>0){const m=Math.min(left,room);ev.push({e:'spill',from:seat,to:q,n:m});gain(s,q,m,ev,'team');}}if(s.over[seat]!==o0)ev.push({e:'over',seat,v:s.over[seat],n:s.over[seat]-o0});}}
 /* the single most advanced piece on the outer track carries the bounty */
 function bounty(s){
   if(!s.settings.bounty)return null;let b=null,bv=19,tie=false;
@@ -1246,7 +1249,7 @@ function endTurn(s,ev,extra,why){
     for(const q of s.pieces){if(q.zone!=='track'||!nearCrater(q.idx))continue;const pa=gustPath(s,q,-1,isRole(s,q.seat,'guardian')?2:3);if(pa){q.idx=pa[pa.length-1];refreshBlocks(s);hits.push({p:q.id,path:pa.map(i=>({zone:'track',idx:i}))});}}
     ev.push({e:'eruptAll',hits});
 }
-  if(s.roles)gain(s,t,1,ev,'turn');overCash(s,t,ev);
+  if(s.roles)gain(s,t,1,ev,'turn');
   if(s.startRain){s.startRain=false;happen(s,ev,null);}
   nextEvent(s,ev);gemTick(s,ev);
 }
@@ -1272,8 +1275,6 @@ function happen(s,ev,scorer){if(!s.settings.events||s.settings.plain)return;
   const live=alive(s).filter(t=>t!==scorer||goals(s,t)<need(s)),lack=live.filter(t=>!techOf(s,t));
   if(gemOn(s)&&lack.length){if(!s.gems)s.gems=[];const at=[];for(const t of lack){const i=gemFor(s,t);if(i!=null){s.gems.push(i);at.push(i);}}ev.push({e:'happen',k:'rain',seat:scorer,at});}
   else if(s.settings.cards){const to=live.filter(t=>scorer==null||!friend(s,t,scorer)).filter(t=>s.hands[t].length<2);ev.push({e:'happen',k:'post',seat:scorer,to});for(const t of to)drawCard(s,ev,t);}}
-/* overflow: gauge that arrives on a full bar is kept, three of it make a card */
-function overCash(s,seat,ev){if(s.over&&s.over[seat]>=OVMAX&&s.settings.cards&&s.hands[seat].length<2&&!s.ranks.includes(seat)){s.over[seat]=0;ev.push({e:'over',seat,v:0,cash:true});drawCard(s,ev,seat);}}
 /* the goal reward: one of these, picked by the player */
 function rewardOpts(s,seat){const o=[];if(s.settings.cards&&s.hands[seat].length<2)o.push('card');if(gauge(s)&&s.power[seat]<cost(s,seat))o.push('power');if(!helps(s,s.turn))o.push('plus');return o;}
 function giveReward(s,seat,k,ev){ev.push({e:'reward',seat,k});if(k==='card')drawCard(s,ev,seat);else if(k==='power')gain(s,seat,3,ev,'goalR');else s.gplus=2;}
@@ -1451,8 +1452,7 @@ function step(s0,a,preview){
     if(r==='wind'&&friend(s,A.seat,seat)){const path=nudge(s,A,nextSafe(s,A));A.idx=path[path.length-1];refreshBlocks(s);ev.push({e:'breeze',p:A.id,path:path.map(i=>({zone:'track',idx:i}))});}
     else if(r==='wind'){const path=gustPath(s,A,seat);A.idx=path[path.length-1];refreshBlocks(s);ev.push({e:'gust',p:A.id,path:path.map(i=>({zone:'track',idx:i}))});if(isRole(s,A.seat,'guardian'))ev.push({e:'passive',seat:A.seat,role:'guardian',k:'gust',p:A.id});hurt(s,ev,A.seat);}
     else if(r==='engineer'){const k=Object.keys(s.mines).find(k=>s.mines[k]===seat);
-      if(k!=null){blast(s,ev,seat,+k); // the base fires on the nearest opponent it can hit
-        supply(s,ev,seat,+k);}
+      if(k!=null)blast(s,ev,seat,+k); // the base fires on the nearest opponent it can hit
       else{const at=a.at!=null?a.at:A.idx;layMine(s,at,seat,A.idx);ev.push({e:'base',seat,at});
         // a piece still at home comes straight out to the new base
         const B=s.pieces.find(q=>q.seat===seat&&q.zone==='base');if(B){B.zone='track';B.idx=at;ev.push({e:'deploy',p:B.id,to:at});}refreshBlocks(s);}}
@@ -1641,9 +1641,6 @@ function value(s,seat){
 function blind(s,seat){return Object.assign({},s);} // the engineer's traps are in plain sight now
 /* mines come and go only through these two, so each mine's public zone follows it */
 /* the old trap homes in on the nearest opponent it can hit and blows it back (no rest: a piece that walks into a trap fares worse) */
-/* the base's supply: each shot also carries the nearest own or partner piece behind the base 3 squares on (the first that can make it) */
-function supply(s,ev,seat,k){const c=s.pieces.filter(p=>p.zone==='track'&&friend(s,p.seat,seat)&&!s.stun[p.id]).map(p=>({p,d:(k-p.idx+N)%N})).filter(o=>o.d>=1).sort((x,y)=>x.d-y.d);
-  for(const{p}of c){const pp=nudge(s,p,TUNE.supply);if(pp){p.idx=pp[pp.length-1];refreshBlocks(s);ev.push({e:'supply',seat,p:p.id,path:pp.map(x=>({zone:'track',idx:x}))});return;}}}
 function blast(s,ev,seat,k){let b=null,bd=1e9,bp=null;
   for(const v of s.pieces){if(v.zone!=='track'||friend(s,v.seat,seat))continue;const path=gustPath(s,v,seat,isRole(s,v.seat,'guardian')?Math.min(2,TUNE.blastBack):TUNE.blastBack);if(!path)continue;
     const d=Math.min((v.idx-k+N)%N,(k-v.idx+N)%N);if(d<bd||d===bd&&rel(v.seat,v.idx)>rel(b.seat,b.idx)){b=v;bd=d;bp=path;}}
@@ -1710,8 +1707,8 @@ function choose(s,level){
   const cards=acts.filter(a=>a.t==='card');
   if(cards.length){
     const hand=s.hands[seat],base=value(s,seat),own=s.pieces.filter(p=>p.seat===seat);
-    // a card is on its way: an item square within a roll, or overflow about to turn into a card. Then holding on makes no sense.
-    const soon=own.some(p=>p.zone==='track'&&[1,2,3,4,5,6].some(k=>rel(seat,p.idx)+k<=LAST&&TILE[(p.idx+k)%N]==='item'))||!!s.over&&s.over[seat]>=OVMAX-1&&s.power[seat]>=cost(s,seat);
+    // a card is on its way: an item square within a roll. Then holding on makes no sense.
+    const soon=own.some(p=>p.zone==='track'&&[1,2,3,4,5,6].some(k=>rel(seat,p.idx)+k<=LAST&&TILE[(p.idx+k)%N]==='item'));
     const loose=hand.length>=2||soon;
     // every level plays as often; the level changes how well: the pick among targets carries noise, the bar to clear does not
     const gain=r=>r[1]-base-5,pick=list=>{const r=best(list);return[r[0],Math.max(...list.map(val))];}; // whether to play: judged right; what to play: the level's own pick
@@ -1833,7 +1830,7 @@ function runGame(settings,seed,errors,evc,level){
       }
       if(e.e==='capture'&&!r.events.some(x=>x.e==='arrow'&&x.p===e.p)&&(s.shields[e.p]||SAFE.has(s.pieces[e.p].idx)))err('captured protected piece');
       if(!settings.power&&!settings.roles&&['aim','power','skill'].includes(e.e)||!settings.bounty&&e.e==='bounty'||!settings.events&&['event','eventEnd','happen'].includes(e.e))err('rule event while off: '+e.e);
-      if(e.e==='event')evc['event:'+e.k]=(evc['event:'+e.k]||0)+1;if(e.e==='happen')evc['happen:'+e.k]=(evc['happen:'+e.k]||0)+1;if(e.e==='over'&&e.cash)evc['over:cash']=(evc['over:cash']||0)+1;
+      if(e.e==='event')evc['event:'+e.k]=(evc['event:'+e.k]||0)+1;if(e.e==='happen')evc['happen:'+e.k]=(evc['happen:'+e.k]||0)+1;
       if(!settings.cards&&['draw','card','discard','dash','march'].includes(e.e))err('card event while off');
       if(!settings.tiles&&['warp','boost','trap','fizzle','slide','spring','erupt','eruptAll','roulette','call','tileSkip'].includes(e.e))err('tile event while off');
     }
@@ -1856,7 +1853,7 @@ function selftest(games,fair){
   fair=fair==null?600:fair;
   for(let g=0;g<fair;g++){const s=runGame(all,10000+g,errors,evc),tw=teamWinner(s);if(tw!=null)for(let u=0;u<4;u++)if(s.settings.teams[u]===tw)wins[u]++;lens.push(s.turns);}
   lens.sort((a,b)=>a-b);
-  const want=['roll','die','move','pass','threeSix','warp','boost','trap','fizzle','slide','spring','eruptAll','roulette','call','dash','deploy','rescue','draw','discard','card','capture','goal','extra','turn','shieldOff','finish','win','help','teamWin','aim','power','passive','stunOff','bounty','boom','gust','happen:rain','happen:post','learn','gem','gemOn','over','over:cash','reward','join','skill:wind','skill:engineer','skill:magician','skill:guardian','skill:general','skill:runner','skill:hunter','splitLeft',...['tweak','split','spirit','bet','tailwind','shortcut','quick','rally','march','run3','track'].map(k=>'card:'+k),...Object.keys(ROLES).map(k=>'ult:'+k),...Object.keys(ROLES).map(k=>'one:'+k)];
+  const want=['roll','die','move','pass','threeSix','warp','boost','trap','fizzle','slide','spring','eruptAll','roulette','call','dash','deploy','rescue','draw','discard','card','capture','goal','extra','turn','shieldOff','finish','win','help','teamWin','aim','power','passive','stunOff','bounty','boom','gust','happen:rain','happen:post','learn','gem','gemOn','over','reward','join','skill:wind','skill:engineer','skill:magician','skill:guardian','skill:general','skill:runner','skill:hunter','splitLeft',...['tweak','split','spirit','bet','tailwind','shortcut','quick','rally','march','run3','track'].map(k=>'card:'+k),...Object.keys(ROLES).map(k=>'ult:'+k),...Object.keys(ROLES).map(k=>'one:'+k)];
   const missing=want.filter(k=>!evc[k]);if(missing.length)errors.push('events never seen: '+missing.join(','));
   const rate=wins.map(w=>fair?Math.round(w/fair*1000)/10:0);
   if(fair>=500&&rate.some(r=>r<43||r>57))errors.push('team win rate out of 50±7%: '+rate.join('/'));
@@ -1875,7 +1872,8 @@ if(qs.has('selftest')){
   return;
 }
 /* names for the computer players, so a rival feels like someone; a group's names are one person and never meet in the same game */
-const CPUN=[['えみり','みりにゃ','みり'],['はな','はなまる'],['りさ','りさちー'],['きあら','きあーたん','きゃーたん'],['まいか','いかりんぐ','マイカ'],['ひとみ','ひとみん'],['しょこ'],['いおり','いおりん'],['さなつん','さな','つん'],['あんな','あんにゃ','あんころ']];
+const CPUN=[['えみり','みりにゃ'],['はな'],['りさ'],['きあら'],['まいか'],['ひとみ'],['しょこ'],['いおり'],['さなつん','さな'],['あんな']];
+const CPUN_OLD=['みり','はなまる','りさちー','きあーたん','きゃーたん','いかりんぐ','マイカ','ひとみん','いおりん','つん','あんにゃ','あんころ']; // retired names: still accepted from a host on an older version
 // keep: names already drawn that may stay (a seat that is still a computer keeps its name)
 function drawCpuNames(seats,keep){const out=[null,null,null,null],used=new Set(),grp=n=>CPUN.findIndex(g=>g.includes(n));
   for(let i=0;i<4;i++)if(seats[i]==='cpu'&&keep&&keep[i]&&grp(keep[i])>=0&&!used.has(grp(keep[i]))){out[i]=keep[i];used.add(grp(keep[i]));}
@@ -1898,7 +1896,7 @@ const TARGETED={rally:1,shield:1,swap:1,gust:1,mine:1,sortie:1,snipe:1,dash:1,ru
 const ROLE={
   gambler:{n:'勝負師',i:'🎲',s:'ねらい目',d:`1〜${L.TUNE.aim}の好きな出目を使う。⚡あふれ1つで6も選べる（もう1回振れる）`,p:'6が3回続いても手番が終わらない',type:'aim'},
   wind:{n:'風使い',i:'🌀',s:'突風',d:`相手のコマ1つを${L.TUNE.gust}マス（標準は${L.TUNE.gust+1}）戻す。味方のコマを選ぶと、次の安全マスまで送る。使った番は進む数+3`,p:'トラップ（−3）で戻されない',type:'gust'},
-  engineer:{n:'工兵',i:'💣',s:'前線基地',d:`基地がないとき：自分のコマのマス（スタートから半周以内）に基地を作り、基地のコマが1つそこへ出撃。基地があるとき：一番近い相手を砲撃して${L.TUNE.blastBack}マス戻し、基地の後ろで一番近い自分か味方のコマを${L.TUNE.supply}マス進める（補給）。基地に止まった味方はもう1回振れ、攻め込んだ相手は${L.TUNE.back}マス戻って${L.TUNE.stun}回休み（基地は壊れる）`,p:'相手のブロックを通り抜ける',type:'mine'},
+  engineer:{n:'工兵',i:'💣',s:'前線基地',d:`基地がないとき：自分のコマのマス（スタートから半周以内）に基地を作り、基地のコマが1つそこへ出撃。基地があるとき：一番近い相手を砲撃して${L.TUNE.blastBack}マス戻す。基地に止まった味方はもう1回振れ、攻め込んだ相手は${L.TUNE.back}マス戻って${L.TUNE.stun}回休み（基地は壊れる）`,p:'相手のブロックを通り抜ける',type:'mine'},
   magician:{n:'奇術師',i:'🎩',s:'入れ替え',d:`自分の前方${L.TUNE.reach}マス（標準は${L.TUNE.longReach}）以内の相手と入れ替わる。安全マスの上でもできる。⚡あふれ2つで${L.TUNE.farReach}マス先まで届く`,p:'相手の入れ替え（スキル・スワップ・大入れ替え）で動かされない',type:'swap'},
   guardian:{n:'守護者',i:'🛡️',s:'鉄壁',d:'盤上の自分のコマ全部を、2回先の自分の番まで守る。⚡あふれ2つで味方のコマも守る',p:`突風は${L.TUNE.gGust}マス、基地への攻め込みは${L.TUNE.gBack}マス戻るだけ（休みなし）に軽減。5の目でも出陣できる`,type:'wall'},
   general:{n:'将軍',i:'🚩',s:'伝令',d:'外周で一番後ろの自分のコマを、一番前のコマのすぐ後ろまで進める（3マス以上。相手は取らず、特殊マスも働かない）。外周のコマが1つ以下なら、基地のコマ1つを出陣させる（外周に1つあるときは、出陣したコマはその番は動かせない）',p:'動かせるコマがないとき、気合がさらに+1',type:'relay'},
@@ -1909,7 +1907,7 @@ const ROLE={
   say=(k,f,t)=>{const all=ROLE[k][f];Object.defineProperty(ROLE[k],f,{get(){const c=cur();return c?t(c):all;}});};
   say('wind','d',c=>`相手のコマ1つを${L.gustOf(c)}マス戻す`+(two(c)?'':'。この番は進む数+3'));
   say('guardian','d',c=>'盤上の自分と味方のコマ全部を、自分の次の番まで守る');
-  say('engineer','d',c=>`基地がないとき：自分のコマのマス（スタートから半周以内）に基地を作り、基地のコマが1つそこへ出撃。基地があるとき：一番近い相手を砲撃して${T.blastBack}マス戻し、基地の後ろで一番近い自分か味方のコマを${L.TUNE.supply}マス進める（補給）。基地に止まった味方はもう1回振れ、攻め込んだ相手は${L.mineBack(c)}マス戻って${T.stun}回休み（基地は壊れる）`);
+  say('engineer','d',c=>`基地がないとき：自分のコマのマス（スタートから半周以内）に基地を作り、基地のコマが1つそこへ出撃。基地があるとき：一番近い相手を砲撃して${T.blastBack}マス戻す。基地に止まった味方はもう1回振れ、攻め込んだ相手は${L.mineBack(c)}マス戻って${T.stun}回休み（基地は壊れる）`);
   say('engineer','p',c=>'相手のブロックを通り抜ける'+(two(c)?'。−3も効かない':''));
   say('magician','d',c=>`自分の前方${L.reachOf(c)}マス以内の相手と入れ替わる`);
   say('guardian','p',c=>`突風は${T.gGust}マス、基地への攻め込みは${T.gBack}マス戻るだけ（休みなし）に軽減。${two(c)?full(c)?'3・4・5':'4・5':'5'}の目でも出陣できる`);
@@ -1965,7 +1963,10 @@ const slow=()=>cpuActing&&(prefs.speed===3||prefs.speed===4); // the full tellin
 const mid=()=>cpuActing&&prefs.speed===5; /* between normal and slow: longer beats, but no preview before each move */
 const dur=ms=>ms*(ff?.15:1)*(!cpuActing?1:prefs.speed===1?.4:prefs.speed===3?1.5:prefs.speed===5?1.05:.75);
 const skipping=()=>!replaying&&cpuActing&&(prefs.speed===2||rush||NET.on&&document.hidden);
-const humansDone=()=>humans()>0&&S.settings.seats.every((k,i)=>k!=='human'||(S.ranks.includes(i)&&!L.helps(S,i)));
+const humansDone=()=>humans()>0&&S.settings.seats.every((k,i)=>k!=='human'||S.ranks.includes(i)); // a finished player's turn is played by the partner, so nothing is left to do
+/* who decides this turn: the owner of the pieces that move. A finished player's turn goes to the partner, who plays it with their own hands */
+const ctl=()=>S?L.mover(S):0;
+const actor=seat=>S&&S.settings.teams&&S.ranks.includes(seat)?L.partner(S,seat):seat; // the one who acts in a seat's turn: its partner once the seat has finished
 const teamName=(t,teams)=>'チーム'+'AB'[t]+'（'+[0,1,2,3].filter(i=>teams[i]===t).map(i=>NAMES[i]).join('・')+'）';
 const TCOL=['#26323f','#8a3fa0'];
 
@@ -2087,8 +2088,16 @@ function drawSeats(){
         const me=s===S.turn&&isHuman(s)&&!busy,use=me&&c&&canPlay(i),spent=s===S.turn&&isHuman(s)&&S.cardUsed&&S.phase!=='discard'&&S.phase!=='over',sel=me&&((ui.card&&!ui.card.skill&&ui.card.i===i)||(S.phase==='discard'&&ui.cur===i));
         h+=c?`<g class="hc ${use?'use':''} ${spent?'spent':''} ${sel?'sel':''}" data-s="${s}" data-i="${i}" transform="translate(${x} 2.02) rotate(${tilt})"><rect x="${-W/2}" y="-.5" width="${W}" height="1" fill="transparent"/><g class="hv"><rect x="${-W/2+.03}" y="-.33" width="${W}" height=".74" rx=".12" fill="#000" opacity=".22"/><rect class="edge" x="${-W/2}" y="-.37" width="${W}" height=".74" rx=".12" fill="#fffdf6" stroke="${c[0]}" stroke-width=".05"/><path d="M${-W/2+.12}-.37H${-W/2+.74}L${-W/2+.6}.37H${-W/2+.12}Q${-W/2}.37 ${-W/2}.25V-.25Q${-W/2}-.37 ${-W/2+.12}-.37Z" fill="${c[0]}"/><g transform="translate(${-W/2+.35} 0) scale(.25)">${c[2]}</g>${n>2?`<text x="${W/2-.3}" y=".02" class="cn mid" fill="${c[0]}">${c[1][0]}</text>`:`<text x="${-W/2+.78}" y=".02" class="cn" fill="${c[0]}">${c[1]}</text>`}</g></g>`
           :`<rect x="${x-W/2+.05}" y="1.7" width="${W-.1}" height=".62" rx=".12" fill="${COL[s]}" fill-opacity=".07" stroke="${DARK[s]}" opacity=".3" stroke-width=".04" stroke-dasharray=".12 .1"/>`;}}
+    {const nm=cornerName(s);if(nm){const w=Math.min(4.4,[...nm].reduce((a,c)=>a+(/[ -~]/.test(c)?.21:.36),0)+.56); // the name sits on the corner's bottom edge, like the role on its top
+      h+=`<g class="cnm"><title>${esc(nm)}</title><rect x="${-w/2}" y="2.42" width="${w}" height=".5" rx=".25" fill="#fffdf6" stroke="${DARK[s]}" stroke-width=".06"/><text x="0" y="2.685" text-anchor="middle" fill="${DARK[s]}" style="font-size:.34px;font-weight:900;dominant-baseline:central">${esc(nm)}</text></g>`;}}
     el.innerHTML=h;}
 }
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); // names typed by other players go into markup
+/* who sits in each corner, shown for the whole game: online every seat, offline the computers */
+function cornerName(s){if(S.settings.seats[s]==='none')return'';let n='';
+  if(NET.on)n=S.settings.seats[s]==='human'?(NET.names[s]||''):(S.settings.cpuNames&&S.settings.cpuNames[s]||'');
+  else if(S.settings.seats[s]!=='human')n=S.settings.cpuNames&&S.settings.cpuNames[s]||'';
+  n=String(n).trim();return[...n].length>8?[...n].slice(0,7).join('')+'…':n;}
 
 /* ---------- board ---------- */
 function star(x,y,R,cls){let p='';for(let i=0;i<10;i++){const a=Math.PI*i/5-Math.PI/2,r=i%2?R*.45:R;p+=(x+r*Math.cos(a)).toFixed(3)+','+(y+r*Math.sin(a)).toFixed(3)+' ';}return`<polygon class="star ${cls||''}" points="${p}"/>`;}
@@ -2155,7 +2164,9 @@ function buildBoard(){
   h+='<g id="gEv" pointer-events="none"></g><g id="gBlk"></g><g id="gFx"></g><g id="gPc">';
   for(const p of S.pieces){if(p.zone==='none')continue;
     const me=meOne(),own=p.seat===me,ally=!own&&me>=0&&S.settings.teams&&L.friend(S,p.seat,me);
-    h+=`<g class="pc s${p.seat}" id="pc${p.id}">`+(own?'<ellipse class="meR" cx="0" cy=".16" rx=".5" ry=".34" fill="rgba(255,210,63,.4)" stroke="#ffd23f" stroke-width=".09"/>':ally?`<ellipse cx="0" cy=".16" rx=".48" ry=".32" fill="none" stroke="${TCOL[S.settings.teams[me]]}" stroke-width=".07" stroke-dasharray=".14 .09"/>`:'')+`<ellipse cx=".03" cy=".1" rx=".37" ry=".35" fill="rgba(0,0,0,.28)"/><g class="bd">${(PSH[S.roles&&S.roles[p.seat]]||PSH[""])(p.seat)}<g class="gl">${glyph(p.seat,.13)}</g></g>${SHFX}${STFX}${FRFX}${AUFX}<circle class="ring" r=".5"/>${isHuman(p.seat)||(S.settings.teams&&isHuman(L.partner(S,p.seat)))?`<text class="no" x=".3" y=".3">${p.n+1}</text>`:''}<polygon class="crown" points="-.3,-.26 -.36,-.62 -.15,-.45 0,-.7 .15,-.45 .36,-.62 .3,-.26"/></g>`;}
+    const shp=(PSH[S.roles&&S.roles[p.seat]]||PSH[""])(p.seat);
+    h+=`<g class="pc s${p.seat}" id="pc${p.id}">`+/* a sticker edge traced around the piece's own shape: thick white for yours, thin white for your ally's */
+(own?`<g class="sil" style="--sw:.36px;--sc:#1d2433">${shp}</g><g class="sil" style="--sw:.24px;--sc:#fff">${shp}</g>`:ally?`<g class="sil" style="--sw:.24px;--sc:#1d2433">${shp}</g><g class="sil" style="--sw:.13px;--sc:#fff">${shp}</g>`:'')+`<ellipse cx=".03" cy=".1" rx=".37" ry=".35" fill="rgba(0,0,0,.28)"/><g class="bd">${(PSH[S.roles&&S.roles[p.seat]]||PSH[""])(p.seat)}<g class="gl">${glyph(p.seat,.13)}</g></g>${SHFX}${STFX}${FRFX}${AUFX}<circle class="ring" r=".5"/>${isHuman(p.seat)||(S.settings.teams&&isHuman(L.partner(S,p.seat)))?`<text class="no" x=".3" y=".3">${p.n+1}</text>`:''}<polygon class="crown" points="-.3,-.26 -.36,-.62 -.15,-.45 0,-.7 .15,-.45 .36,-.62 .3,-.26"/></g>`;}
   h+='</g><g id="gAim" pointer-events="none"></g><g id="gFxb" pointer-events="none"></g><g id="gTag" pointer-events="none"></g><g id="gMk"></g><g id="gSk" pointer-events="none"></g><g id="gPop" pointer-events="none"></g>';
   board.innerHTML=h;disp={};drawSeats();
 }
@@ -2239,6 +2250,45 @@ const at=(p,h,k,r)=>`<g transform="translate(${p.x} ${p.y}) scale(${k==null?1:k}
 const cellAt=i=>({x:L.CELL[i][1],y:L.CELL[i][0]});
 const rays=(p,u,col,n,R)=>{let h='';for(let i=0;i<n;i++){const a=i/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a),r0=R*(.25+.75*u),r1=R*Math.min(1.15,.45+.9*u);h+=`<path d="M${c*r0} ${s*r0}L${c*r1} ${s*r1}"/>`;}return at(p,`<g stroke="${col}" stroke-width="${.16*(1-u)+.02}" stroke-linecap="round">${h}</g>`);};
 const ringFx=(p,u,col,R,w)=>`<circle cx="${p.x}" cy="${p.y}" r="${R*u}" fill="none" stroke="${col}" stroke-width="${(w||.2)*(1-u)+.01}"/>`;
+/* the base's shot, in four beats: the cannon swings round and charges while a sight starts to close on the target;
+   it fires with a flash and a kick; the shell arcs over with its shadow running along the board below; then a flash,
+   a shockwave, flying debris and smoke. With no one in reach the shell pops in the air above the base. */
+async function blastFx(ev,g){
+  const c0=L.CELL[ev.at],P={x:c0[1],y:c0[0]},h0=ev.hits[0],T=h0&&disp[h0.p]?{x:disp[h0.p].x,y:disp[h0.p].y}:{x:P.x,y:P.y-1.8},tc=S.settings.teams?TCOL[S.settings.teams[ev.seat]]:COL[ev.seat];
+  const D=Math.hypot(T.x-P.x,T.y-P.y),ang=Math.atan2(T.y-P.y,T.x-P.x)*180/Math.PI,H=h0?1.2+D*.22:.4,rad=ang*Math.PI/180,M={x:P.x+Math.cos(rad)*.7,y:P.y+Math.sin(rad)*.7};
+  const cannon=(a,kick,glow)=>at(P,`<circle r=".7" fill="${tc}" opacity="${(.15+.35*glow).toFixed(3)}"/><g transform="rotate(${a})"><rect x="${-.05-kick}" y="-.16" width=".64" height=".32" rx=".09" fill="#1d2433" stroke="${tc}" stroke-width=".06"/><rect x="${.5-kick}" y="-.21" width=".13" height=".42" rx=".05" fill="${tc}"/></g><circle r=".32" fill="#2a3346" stroke="${tc}" stroke-width=".07"/><circle r=".12" fill="${glow>.6?'#ffd23f':tc}"/>`);
+  const sight=u=>{const r=1.15-.65*u;return at(T,`<g fill="none" stroke="#e5392f" stroke-width=".07" opacity="${(.35+.65*u).toFixed(3)}"><circle r="${r}"/><path d="M0 ${-r-.22}v.4M0 ${r+.22}v-.4M${-r-.22} 0h.4M${r+.22} 0h-.4"/></g>`,1,u*90);};
+  const shell=(x,y,r)=>at({x,y},`<circle r=".34" fill="#ffd23f" opacity=".3"/><circle r=".2" fill="#1d2433" stroke="#ffd23f" stroke-width=".05"/><path d="M-.08-.08l.07-.06" stroke="#fff" stroke-width=".05" stroke-linecap="round"/>`,1,r);
+  const puff=(p,r,o)=>`<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="#8b93a3" opacity="${Math.max(0,o).toFixed(3)}"/>`;
+  // 1. aim and charge
+  snd.t(220,.5,'triangle',.05,0,660);
+  await fx(g,560,u=>{const e=1-(1-u)**3;let h='';for(let i=0;i<8;i++){const a=i/8*6.283+u*2.4,r=1.4*(1-u);h+=`<circle cx="${P.x+Math.cos(a)*r}" cy="${P.y+Math.sin(a)*r}" r="${.06+.06*u}" fill="#ffd23f" opacity="${u.toFixed(3)}"/>`;}
+    return(h0?sight(u*.4):'')+cannon(-90+(ang+90)*e,0,u)+h;});if(g!==gen)return;
+  // 2 and 3. fire, then the flight
+  snd.boom();shake(110);
+  await fx(g,h0?Math.min(950,440+D*55):420,u=>{const x=P.x+(T.x-P.x)*u,y=P.y+(T.y-P.y)*u,lift=H*Math.sin(Math.PI*u);let h='';
+    if(h0)h+=`<ellipse cx="${x}" cy="${y+.05}" rx="${(.3-.12*lift/H).toFixed(3)}" ry="${(.12-.05*lift/H).toFixed(3)}" fill="#000" opacity="${(.28-.14*lift/H).toFixed(3)}"/>`+sight(.4+.6*u);
+    if(u<.35){const k=u/.35;h+=puff({x:M.x+Math.cos(rad)*.3*k,y:M.y+Math.sin(rad)*.3*k-.3*k},.25+.45*k,.55*(1-k))+(k<.4?`<circle cx="${M.x}" cy="${M.y}" r="${(.55*(1-k/.4)).toFixed(3)}" fill="#ffd23f"/><circle cx="${M.x}" cy="${M.y}" r="${(.3*(1-k/.4)).toFixed(3)}" fill="#fff"/>`:'');}
+    h+=cannon(ang,.2*Math.max(0,1-u*5),Math.max(0,1-u*2));
+    for(let k=1;k<7;k++){const v=Math.max(0,u-k*.035),tx=P.x+(T.x-P.x)*v,ty=P.y+(T.y-P.y)*v-H*Math.sin(Math.PI*v);h+=`<circle cx="${tx}" cy="${ty}" r="${(.17-.02*k).toFixed(3)}" fill="${k<3?'#ffd23f':'#f08a1c'}" opacity="${(.6-.08*k).toFixed(3)}"/>`;}
+    return h+shell(x,y-lift,u*900);});if(g!==gen)return;
+  // 4. impact
+  snd.boom();if(h0)snd.t(90,.6,'sawtooth',.06,.05,30);shake(h0?380:150);
+  const bits=Array.from({length:h0?12:6},(_,i)=>({a:i/(h0?12:6)*6.283+(i%3)*.4,v:1.2+(i%4)*.45,c:i%3?tc:'#1d2433',r:(i*47)%360}));
+  await fx(g,h0?720:420,u=>{const e=1-(1-u)**2,R=h0?1:.5;let h='';
+    if(u<.22)h+=`<circle cx="${T.x}" cy="${T.y}" r="${(R*1.1).toFixed(3)}" fill="#fff" opacity="${(1-u/.22).toFixed(3)}"/>`;
+    h+=`<circle cx="${T.x}" cy="${T.y}" r="${(R*(.35+1.1*e)).toFixed(3)}" fill="#f08a1c" opacity="${(.6*(1-u)).toFixed(3)}"/><circle cx="${T.x}" cy="${T.y}" r="${(R*(.2+.6*e)).toFixed(3)}" fill="#ffd23f" opacity="${(.7*(1-u*1.4)).toFixed(3)}"/>`;
+    h+=ringFx(T,e,'#fff',R*2.4,.32)+ringFx(T,Math.min(1,e*1.3),tc,R*1.6,.18);
+    for(const b of bits){const d=b.v*R*e,x=T.x+Math.cos(b.a)*d,y=T.y+Math.sin(b.a)*d+1.6*R*u*u;h+=at({x,y},`<rect x="-.08" y="-.08" width=".16" height=".16" rx=".03" fill="${b.c}" opacity="${(1-u).toFixed(3)}"/>`,1,b.r+u*540);}
+    for(let i=0;i<4;i++)h+=puff({x:T.x+(i-1.5)*.4*R,y:T.y-.6*R*e-i%2*.2},(.25+.45*e)*R,.4*(1-u));
+    return h;});
+}
+/* a piece knocked back by the blast: flung off its square, then tumbling back square by square, a puff of dust where it lands */
+async function knockFx(h,g){const v=S.pieces[h.p];if(!disp[h.p])return;
+  pop({x:disp[h.p].x,y:disp[h.p].y-.45},'−'+h.path.length,isHuman(v.seat)?'#d11f1f':DARK[v.seat],.8,1300);
+  for(let i=0;i<h.path.length;i++){if(g!==gen)return;await hop(h.p,L.rawXY(v.seat,v.n,h.path[i]),i?150:300,i?.22:.75);}
+  const c={x:disp[h.p].x,y:disp[h.p].y+.25};snd.t(140,.12,'triangle',.05,0,90);
+  await fx(g,320,u=>[-1,1].map(s=>`<circle cx="${c.x+s*.35*u}" cy="${c.y-.08*u}" r="${(.12+.16*u).toFixed(3)}" fill="#a89a7c" opacity="${(.5*(1-u)).toFixed(3)}"/>`).join(''));}
 const STAR='<polygon points="0,-1 .22,-.22 1,0 .22,.22 0,1 -.22,.22 -1,0 -.22,-.22"/>';
 /* the banner that announces a skill: slides in, holds, slides out */
 async function cutin(seat,role,g,bo,nm){
@@ -2273,7 +2323,7 @@ const ONE={gambler:{n:'一枚引き',d:'カードを1枚引く（手札が2枚�
   hunter:{n:'隠れ身',d:'1で動いたコマは、次の自分の番まで取られない'}};
 /* the learned 1-tech as a small die-faced badge (an empty dashed one before any is learned) */
 const gaugeBar=s=>{const n=L.cost(S,s),v=pw(s);let h=`<b class="gbar ${v>=n?'full':''}" title="気合 ${v}/${n}">${Array.from({length:n},(_,i)=>`<i class="${i<v?'f':''}"></i>`).join('')}</b>`;
-  if(S.settings.cards&&S.over&&!S.ranks.includes(s)){const bs=typeof boostable==='function'&&boostable(s)?L.ovNeed(S,s):0;h+=`<b class="obar" title="あふれた気合 ${S.over[s]}/${L.OVMAX}：${L.OVMAX}つたまるとカード1枚">${Array.from({length:L.OVMAX},(_,i)=>i).map(i=>`<i class="${i<S.over[s]?'f':''}${i<bs?' b':''}"></i>`).join('')}</b>`;}return h;};
+  if(S.settings.cards&&S.over&&!S.ranks.includes(s)){const bs=typeof boostable==='function'&&boostable(s)?L.ovNeed(S,s):0;h+=`<b class="obar" title="あふれた気合 ${S.over[s]}/${L.OVMAX}：⚡強化に使える">${Array.from({length:L.OVMAX},(_,i)=>i).map(i=>`<i class="${i<S.over[s]?'f':''}${i<bs?' b':''}"></i>`).join('')}</b>`;}return h;};
 const techBadge=s=>{if(!S||!L.gemOn(S))return'';const k=L.techOf(S,s);return k?`<i class="tk1" title="1の技「${ONE[k].n}」：${ONE[k].d}">${TIC[k]}</i>`:'<i class="tk1 no" title="1の技：まだ覚えていない（宝石を拾うと覚える）"></i>';};
 async function oneFx(ev,g){
   const O=ONE[ev.role],c=ev.p!=null&&disp[ev.p]?{x:disp[ev.p].x,y:disp[ev.p].y}:homeOf(ev.seat);
@@ -2382,20 +2432,7 @@ function stuckText(p){const w=L.stuckWhy(S,p);return w==='base'?(S.roles&&S.role
 /* a gauge gain: the new pips pop in, the number jumps, and a note says why */
 const GWHY={over:'あふれ',hit:'取られた',hunt:'狩り',miss:'空振り',pass:'動けない番',mine:'基地',luck:'ツキ',spirit:'気合の札',wheel:'ルーレット',bounty:'賞金首',erupt:'噴火',charge:'気合注入',gem:'宝石',goalR:'ゴールのごほうび',team:'おすそわけ',underdog:'逆転の追い風'};
 /* the turn's +1: a spark rises out of the seat's 〇の番 and lights the next pip of its gauge */
-/* five overflow marks become a card: the orange orbs gather, fold into a card, and the card drops into the hand */
 const toB=el=>{const r=el.getBoundingClientRect(),m=board.getScreenCTM();if(!m||!r.width)return null;const p=new DOMPoint(r.x+r.width/2,r.y+r.height/2).matrixTransform(m.inverse());return{x:p.x,y:p.y};};
-async function overCardFx(ev,g){const s=ev.seat,c=homeOf(s),hum=isHuman(s);
-  const dots=[...document.querySelectorAll(`#sd${s} .ovd`)].map(toB).filter(Boolean);
-  const from=dots.length?dots:Array.from({length:L.OVMAX},(_,i)=>({x:c.x+1.3+i*.2,y:c.y-1.76}));
-  const mid={x:from.reduce((a,p)=>a+p.x,0)/from.length,y:from[0].y+.9};
-  const slot=document.querySelector(`#sd${s} .hc[data-i="${Math.max(0,S.hands[s].length-1)}"] .edge`),to=(slot&&toB(slot))||{x:c.x,y:c.y+2.02};
-  if(hum)snd.t(660,.1,'sine',.045,0,990);
-  const card=(x,y,k,rot,glow)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">${glow?`<rect x="-.48" y="-.62" width=".96" height="1.24" rx=".2" fill="#ffd23f" opacity="${glow}"/>`:''}<rect x="-.32" y="-.44" width=".64" height=".88" rx=".12" fill="#fffdf6" stroke="#f08c00" stroke-width=".07"/><rect x="-.21" y="-.33" width=".42" height=".66" rx=".07" fill="#f08c00" opacity=".9"/><polygon points="0,-.17 .05,-.05 .17,-.04 .08,.04 .11,.16 0,.09 -.11,.16 -.08,.04 -.17,-.04 -.05,-.05" fill="#fff"/></g>`;
-  await fx(g,hum?1200:750,u=>{let h='';
-    if(u<.38){const e=u/.38,q=e*e;from.forEach((p,i)=>{const a=q*Math.PI*.9+i,r=(1-q)*.12,x=p.x+(mid.x-p.x)*q+Math.cos(a)*r,y=p.y+(mid.y-p.y)*q+Math.sin(a)*r;h+=`<circle cx="${x}" cy="${y}" r=".3" fill="#ffd23f" opacity=".4"/><circle cx="${x}" cy="${y}" r=".16" fill="#f08c00" stroke="#fff" stroke-width=".03"/>`;});}
-    else if(u<.55){const e=(u-.38)/.17;h+=ringFx(mid,e,'#f08c00',.9)+card(mid.x,mid.y,.4+1.4*e,0,.5*(1-e));}
-    else{const e=(u-.55)/.45,q=e<.5?2*e*e:1-(-2*e+2)**2/2,x=mid.x+(to.x-mid.x)*q,y=mid.y+(to.y-mid.y)*q-.9*Math.sin(Math.PI*q);h+=card(x,y,1.8-.9*q,-12+12*q,0)+(e>.85?ringFx(to,(e-.85)/.15,'#f08c00',.7):'');}
-    return h;});}
 async function turnSpark(ev,g){const s=ev.seat,n=L.cost(S,s),i=Math.min(n,ev.v)-1;if(i<0||!S.roles||!S.roles[s])return;const c=homeOf(s),a={x:c.x,y:c.y-.35},b={x:c.x+2.1-(n-1-i)*.37,y:c.y-2.08},hum=isHuman(s);
   if(hum)snd.t(880,.12,'sine',.045,0,1320);
   await fx(g,hum?560:320,u=>{const e=u<.5?2*u*u:1-(-2*u+2)**2/2,x=a.x+(b.x-a.x)*e,y=a.y+(b.y-a.y)*e-1.1*Math.sin(Math.PI*e);let tr='';
@@ -2415,30 +2452,104 @@ async function resultFx(g,title,sub,col,lines){if(g!==gen||replaying)return;let 
 /* the piece lands, squashes, the square flashes in the tile's colour, then the tile carries it on */
 async function tileBeat(g,id,col){if(skipping()||ff||g!==gen||!disp[id])return;const c={x:disp[id].x,y:disp[id].y},k=disp[id].k||1,t=slow()?360:230;
   await Promise.all([tween(t,u=>setT(id,c.x,c.y+.1*Math.sin(Math.PI*u),k*(1-.18*Math.sin(Math.PI*u)))),fx(g,t,u=>`<rect x="${c.x-.47}" y="${c.y-.47}" width=".94" height=".94" rx=".18" fill="${col}" opacity="${.5*(1-u)}"/>`+ringFx(c,u,col,1.1))]);if(g===gen)setT(id,c.x,c.y,k);}
+/* ---------- skill effects: each role plays out in a few beats, readable even on a phone ---------- */
+const f3=v=>(+v).toFixed(3),easeO=t=>1-(1-t)**3,easeIO=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,lerpP=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+const twinkle=(p,r,o,col)=>`<path transform="translate(${f3(p.x)} ${f3(p.y)}) scale(${f3(Math.max(.001,r))})" d="M0-1L.22-.22L1 0L.22 .22L0 1L-.22 .22L-1 0L-.22-.22Z" fill="${col||'#fff'}" opacity="${f3(Math.max(0,o))}"/>`;
+const SHIELD='M0-.84L.68-.6V0Q.68.56 0 .86Q-.68.56-.68 0V-.6Z';
+/* streaks of wind running past a piece the wind is carrying from o to t */
+const windTrail=(o,t,u,col)=>{const m=lerpP(o,t,u),dx=t.x-o.x,dy=t.y-o.y,n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n;let h='';
+  for(let i=0;i<3;i++){const off=(i-1)*.26,a={x:m.x-ux*(1.3-.2*i)-uy*off,y:m.y-uy*(1.3-.2*i)+ux*off},b={x:m.x-ux*.35-uy*off,y:m.y-uy*.35+ux*off};h+=`<path d="M${f3(a.x)} ${f3(a.y)}L${f3(b.x)} ${f3(b.y)}" stroke="${i===1?col:'#fff'}" stroke-width="${i===1?.11:.07}" opacity=".8" stroke-linecap="round"/>`;}return h;};
 async function skillFx(ev,events,g){
   const p=ev.a!=null?disp[ev.a]:null,P=p?{x:p.x,y:p.y}:null,q=ev.b!=null?{x:disp[ev.b].x,y:disp[ev.b].y}:null;
   switch(ev.role){
-    case'wind':snd.warp();return fx(g,650,u=>{let h='';for(let i=0;i<6;i++){const a=u*9+i*1.05,r=1.3-.8*u+.12*i;h+=`<path d="M${Math.cos(a)*r} ${Math.sin(a)*r}A${r} ${r} 0 0 1 ${Math.cos(a+1.1)*r} ${Math.sin(a+1.1)*r}"/>`;}
-      const o=Math.sin(Math.PI*u);return at(P,`<g fill="none" stroke="#1389a8" stroke-width=".2" stroke-linecap="round" opacity="${o}">${h}</g><g fill="none" stroke="#d5f6ff" stroke-width=".1" stroke-linecap="round" opacity="${o}">${h}</g>`);});
-    case'engineer':{ // building: on the chosen piece; firing: on the base itself
-      const bl=events.find(e=>e.e==='blast'),c=bl&&L.CELL[bl.at],B=P||(c?{x:c[1],y:c[0]}:null);if(!B)return;
-      await fx(g,420,u=>at({x:B.x,y:B.y-3*(1-u*u)},EMB.engineer,.6+.2*(1-u),40*(1-u)));snd.hop(0);
-      return fx(g,320,u=>ringFx(B,u,'#f08a1c',1.1)+rays(B,u,'#ffc928',8,1));}
-    case'magician':snd.warp();return fx(g,520,u=>[P,q].map((c,k)=>{let h='';for(let i=0;i<7;i++){const a=i/7*6.283+u*3*(k?-1:1),r=.25+u*.9;h+=`<g transform="translate(${Math.cos(a)*r} ${Math.sin(a)*r}) scale(${.22*Math.sin(Math.PI*u)+.02}) rotate(${u*200})" fill="${i%2?'#ffd23f':'#e052c4'}" stroke="#1d2433" stroke-width=".12">${STAR}</g>`;}return at(c,`<circle r="${.75*Math.sin(Math.PI*u)}" fill="#b0329a" opacity=".35"/>`+h);}).join(''));
-    case'guardian':{const ids=S.pieces.filter(x=>x.zone==='track'&&S.shields[x.id]).map(x=>disp[x.id]);
-      return fx(g,750,u=>ids.map(c=>at(c,`<path d="M0-.84L.68-.6V0Q.68.56 0 .86Q-.68.56-.68 0V-.6Z" fill="#9fdcff" fill-opacity="${.55*Math.sin(Math.PI*u)}" stroke="#4fd1ff" stroke-width=".1" opacity="${Math.min(1,(1-u)*3)}"/>`,1.9-1.1*Math.min(1,u*1.7))+ringFx(c,u,'#4fd1ff',1)).join(''));}
-    case'general':{const rv=events.find(x=>x.e==='relay');if(!rv||!disp[rv.p])return;const c={x:disp[rv.p].x,y:disp[rv.p].y},e=L.CELL[rv.path[rv.path.length-1].idx],d={x:e[1],y:e[0]};snd.roll();
-      return fx(g,700,u=>{const k=Math.min(1,u*2.2);return at({x:c.x,y:c.y-.5-1.8*(1-k*k)},EMB.general,.75)+ringFx(c,u,'#e5392f',1.1)+ringFx(d,Math.max(0,u*1.4-.4),'#ffd23f',1.1);});}
-    case'runner':{const cs=S.pieces.filter(x=>x.seat===ev.seat&&x.zone==='track').map(x=>disp[x.id]);snd.warp();
-      return fx(g,700,u=>cs.map(c=>{let h='';for(let i=0;i<5;i++){const y=-.4+i*.2,x=1.2-((u*2+i*.37)%1)*2.4;h+=`<path d="M${x} ${y}h-.5"/>`;}return at(c,`<g stroke="#fff" stroke-width=".1" stroke-linecap="round">${h}</g>`)+at(c,EMB.runner,.55+.35*Math.sin(Math.PI*u))+ringFx(c,u,'#f3b70f',1);}).join(''));}
-    case'hunter':{const k=events.find(x=>(x.e==='capture'||x.e==='pierce')&&x.p===ev.a),s=k&&disp[k.by]?{x:disp[k.by].x,y:disp[k.by].y}:P;
-      await fx(g,520,u=>at(P,EMB.hunter,2.4-1.6*(1-(1-u)**2),90*(1-u)));snd.boom();
-      const an=Math.atan2(P.y-s.y,P.x-s.x)*180/Math.PI;
-      await fx(g,190,u=>at(P,EMB.hunter,.8)+at({x:s.x+(P.x-s.x)*u,y:s.y+(P.y-s.y)*u},'<path d="M-.8 0H.1" stroke="#1d2433" stroke-width=".12"/><polygon points=".45,0 0,-.2 0,.2" fill="#c8322b"/><path d="M-.8 0l-.18-.16M-.8 0l-.18.16" stroke="#e5392f" stroke-width=".08"/>',1,an));
-      return fx(g,260,u=>rays(P,u,'#c8322b',10,1.2)+ringFx(P,u,'#fff',1));}
-    case'gambler':{const c={x:7.5,y:7.5};return fx(g,650,u=>rays(c,u,'#ffd23f',16,2.6)+ringFx(c,u,'#fff',2.2,.3)+[0,1,2,3].map(i=>at({x:c.x+Math.cos(u*6+i*1.571)*1.5,y:c.y+Math.sin(u*6+i*1.571)*1.5},EMB.gambler,.32*Math.sin(Math.PI*u)+.02,u*360)).join(''));}
+    case'wind':{if(!P)return;const st=events.find(x=>(x.e==='gust'||x.e==='breeze')&&x.p===ev.a),fr=!!st&&st.e==='breeze',c1=st&&st.path[0]?cellAt(st.path[0].idx):null;
+      let dx=c1?c1.x-P.x:-1,dy=c1?c1.y-P.y:0;const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;const px=-dy,py=dx,col=fr?'#2fae6a':'#1389a8',lite=fr?'#d8ffe6':'#d5f6ff';snd.warp();
+      // 1. streaks of wind rush in from upwind and sweep across the piece
+      await fx(g,560,u=>{let h='';for(let i=0;i<7;i++){const off=(i-3)*.28,t=Math.min(1,Math.max(0,u*1.6-i*.08)),hd=-3.2+5.2*t,tl=hd-1.6,a={x:P.x+dx*tl+px*off,y:P.y+dy*tl+py*off},b={x:P.x+dx*hd+px*off,y:P.y+dy*hd+py*off},m={x:(a.x+b.x)/2+px*.2*Math.sin(i*1.7),y:(a.y+b.y)/2+py*.2*Math.sin(i*1.7)};
+        h+=`<path d="M${f3(a.x)} ${f3(a.y)}Q${f3(m.x)} ${f3(m.y)} ${f3(b.x)} ${f3(b.y)}" stroke="${i%2?col:lite}" stroke-width="${i%2?.13:.08}" opacity="${f3(Math.sin(Math.PI*t))}"/>`;}return`<g fill="none" stroke-linecap="round">${h}</g>`;});if(g!==gen)return;
+      // 2. a whirlwind wraps the piece, leaves caught up in it
+      return fx(g,520,u=>{const o=f3(Math.sin(Math.PI*u));let h='',lv='';for(let i=0;i<4;i++){const r=.55+.18*i,a0=u*8+i*1.6;h+=`<path d="M${f3(Math.cos(a0)*r)} ${f3(Math.sin(a0)*r*.6)}A${r} ${f3(r*.6)} 0 0 1 ${f3(Math.cos(a0+2.2)*r)} ${f3(Math.sin(a0+2.2)*r*.6)}" stroke="${i%2?col:lite}" stroke-width=".1"/>`;}
+        for(let i=0;i<5;i++){const a=u*9+i*1.26,r=.5+.5*u;lv+=at({x:Math.cos(a)*r,y:Math.sin(a)*r*.6-u*.3},'<path d="M0-.13Q.11 0 0 .13Q-.11 0 0-.13Z" fill="#5fbf7f"/>',1,a*57);}
+        return at(P,`<g fill="none" stroke-linecap="round" opacity="${o}">${h}</g><g opacity="${o}">${lv}</g>`);});}
+    case'engineer':return; // building and firing each play out on their own events (base, blast)
+    case'magician':{if(!P||!q)return;snd.warp();const gold='#ffd23f',pur='#b0329a';
+      const ring=(c,u,k)=>{const r=.8*easeO(Math.min(1,u*1.8));let pts='';for(let i=0;i<5;i++){const a=i*2.513-1.571;pts+=`${f3(Math.cos(a)*r*.8)},${f3(Math.sin(a)*r*.8)} `;}
+        return at(c,`<circle r="${f3(r)}" fill="${pur}" opacity=".22"/><circle r="${f3(r)}" fill="none" stroke="${gold}" stroke-width=".06" stroke-dasharray=".18 .1"/><circle r="${f3(r*.8)}" fill="none" stroke="${pur}" stroke-width=".05"/><polygon points="${pts}" fill="none" stroke="${gold}" stroke-width=".05"/>`,1,u*140*(k?-1:1));};
+      // 1. magic circles open under both pieces
+      await fx(g,520,u=>ring(P,u,0)+ring(q,u,1));if(g!==gen)return;
+      // 2. a ribbon of light arcs between them, sparkles running along it (the swap itself follows)
+      const mid={x:(P.x+q.x)/2,y:(P.y+q.y)/2-Math.max(1,Math.hypot(q.x-P.x,q.y-P.y)*.35)},bz=t=>({x:(1-t)**2*P.x+2*(1-t)*t*mid.x+t*t*q.x,y:(1-t)**2*P.y+2*(1-t)*t*mid.y+t*t*q.y});
+      snd.t(1318,.3,'sine',.04,0,1975);
+      return fx(g,560,u=>{const e=easeO(Math.min(1,u*1.5));let h=ring(P,1,0)+ring(q,1,1),d='';for(let i=0;i<=20;i++){const b=bz(i/20*e);d+=(i?'L':'M')+f3(b.x)+' '+f3(b.y);}
+        h+=`<path d="${d}" fill="none" stroke="${gold}" stroke-width=".18" opacity=".45" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width=".05" stroke-linecap="round"/>`;
+        for(let i=0;i<6;i++){const t=(u*1.4+i/6)%1;if(t<=e)h+=twinkle(bz(t),.14+.06*Math.sin(u*20+i),1,i%2?gold:'#ffb3f0');}return h;});}
+    case'guardian':{const ids=S.pieces.filter(x=>x.zone==='track'&&S.shields[x.id]&&disp[x.id]).map(x=>({x:disp[x.id].x,y:disp[x.id].y})),h0=homeOf(ev.seat),src={x:h0.x,y:h0.y-.3},top={x:src.x,y:src.y-.6},sc='#4fd1ff';
+      // 1. the shield rises over the guardian's home and lights up
+      snd.t(523,.3,'sine',.05,0,784);
+      await fx(g,460,u=>{const e=easeO(u);return ringFx(src,u,sc,1.8,.25)+at({x:src.x,y:src.y-.6*e},`<path d="${SHIELD}" fill="#9fdcff" stroke="${sc}" stroke-width=".1"/><path d="${SHIELD}" fill="#fff" opacity="${f3(.6*(1-u))}"/>`,.6+.7*e);});if(g!==gen)return;
+      // 2. beams carry it out to each of the guardian's pieces
+      snd.t(784,.25,'triangle',.05,0,1175);
+      await fx(g,420,u=>{const e=easeO(u);return at(top,`<path d="${SHIELD}" fill="#9fdcff" stroke="${sc}" stroke-width=".1"/>`,1.3)+ids.map(c=>{const m=lerpP(top,c,e);return`<path d="M${f3(top.x)} ${f3(top.y)}L${f3(m.x)} ${f3(m.y)}" stroke="${sc}" stroke-width="${f3(.14*(1-u)+.03)}" opacity=".8"/><circle cx="${f3(m.x)}" cy="${f3(m.y)}" r=".18" fill="#fff"/>`;}).join('');});if(g!==gen)return;
+      // 3. a dome of hexagons closes over each piece, a glint sweeps across it, and it settles
+      snd.t(1568,.18,'sine',.04,0,2093);
+      const hx=[[0,0],[.34,.2],[-.34,.2],[0,.4],[.34,-.2],[-.34,-.2],[0,-.4]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M.17 0L.085.147H-.085L-.17 0L-.085-.147H.085Z"/>`).join('');
+      return fx(g,620,u=>ids.map(c=>{const k=1.6-.6*easeO(Math.min(1,u*1.6)),sw=-.9+1.8*u;
+        return at(c,`<g opacity="${f3(Math.min(1,(1-u)*3))}"><circle r=".72" fill="#9fdcff" opacity=".3"/><g fill="none" stroke="${sc}" stroke-width=".035">${hx}</g><circle r=".72" fill="none" stroke="${sc}" stroke-width=".07"/><path d="M${f3(sw)}-.6L${f3(sw+.2)} .6" stroke="#fff" stroke-width=".12" opacity=".7"/></g>`,k)+ringFx(c,u,'#fff',1.1,.1);}).join(''));}
+    case'general':{const rv=events.find(x=>x.e==='relay');if(!rv||!disp[rv.p])return;const c={x:disp[rv.p].x,y:disp[rv.p].y},d=cellAt(rv.path[rv.path.length-1].idx),red='#e5392f';
+      snd.t(392,.16,'square',.04,0,392);snd.t(523,.16,'square',.04,.18,523);snd.t(784,.35,'square',.045,.36,784); // a bugle call
+      const flag=(p,w)=>at(p,`<path d="M0 0V-1.3" stroke="#3a2a14" stroke-width=".08" stroke-linecap="round"/><path d="M0-1.3Q.35 ${f3(-1.42+.08*Math.sin(w))} .7-1.25Q.55-1.05 .7-.85Q.35 ${f3(-.98+.08*Math.sin(w+1))} 0-.95Z" fill="${red}" stroke="#7a1410" stroke-width=".04"/><circle cy="-1.32" r=".07" fill="#ffd23f"/>`);
+      // 1. the banner drops onto the square ahead and digs in
+      await fx(g,480,u=>{const t=Math.min(1,u*1.6),v=Math.max(0,(u-.62)/.38);return flag({x:d.x,y:d.y-3*(1-t*t)},u*12)+(t>=1?ringFx(d,v,'#c9a46a',1,.25)+`<ellipse cx="${f3(d.x)}" cy="${f3(d.y+.05)}" rx="${f3(.2+.5*v)}" ry=".12" fill="#a89a7c" opacity="${f3(.5*(1-u))}"/>`:'');});if(g!==gen)return;shake(90);
+      // 2. the call goes out from the rear piece: rings, and red chevrons racing up the road to the banner
+      const pts=rv.path.map(q=>cellAt(q.idx));
+      return fx(g,620,u=>{let h=flag(d,u*14)+ringFx(c,Math.min(1,u*1.5),red,1.3,.2)+ringFx(c,Math.max(0,u*1.5-.4),'#ffd23f',1.1,.15);
+        for(let i=0;i<pts.length;i++){const t=u*1.6-i/pts.length*.8;if(t<=0||t>=1)continue;const a=i?pts[i-1]:c,b=pts[i],an=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+          h+=`<g opacity="${f3(Math.sin(Math.PI*t))}">`+at(b,`<path d="M-.2-.22L.08 0L-.2.22" fill="none" stroke="${red}" stroke-width=".12" stroke-linecap="round" stroke-linejoin="round"/>`,1,an)+'</g>';}
+        return h;});}
+    case'runner':{const cs=S.pieces.filter(x=>x.seat===ev.seat&&x.zone==='track'&&disp[x.id]).map(x=>({x:disp[x.id].x,y:disp[x.id].y})),h0=homeOf(ev.seat),yl='#f3b70f';
+      const bolt=(a,b,sd)=>{let d=`M${f3(a.x)} ${f3(a.y)}`;for(let i=1;i<6;i++){const t=i/6,j=((sd*7+i*13)%5-2)*.18;d+=`L${f3(a.x+(b.x-a.x)*t+j)} ${f3(a.y+(b.y-a.y)*t-j)}`;}return d+`L${f3(b.x)} ${f3(b.y)}`;};
+      // 1. lightning cracks from the runner's home to each own piece
+      snd.t(1200,.1,'square',.05,0,200);shake(120);
+      await fx(g,360,u=>{const o=f3(u<.15?u/.15:1-(u-.15)/.85),fl=Math.floor(u*6);return`<rect width="15" height="15" fill="#fff6c4" opacity="${f3(.25*(1-u))}"/>`+cs.map((c,i)=>{const d=bolt(h0,c,i+fl);return`<path d="${d}" fill="none" stroke="${yl}" stroke-width=".22" opacity="${o}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width=".08" opacity="${o}"/>`;}).join('');});if(g!==gen)return;
+      // 2. each piece crackles: a jagged ring of sparks, speed lines streaming behind it
+      snd.warp();
+      return fx(g,700,u=>cs.map((c,k)=>{let z='',s='';for(let i=0;i<12;i++){const a=i/12*6.283+u*6,r=.62+((i+k+Math.floor(u*10))%2)*.12;z+=(i?'L':'M')+f3(Math.cos(a)*r)+' '+f3(Math.sin(a)*r);}
+        for(let i=0;i<5;i++){const y=-.36+i*.18,x=1.3-((u*2.2+i*.37)%1)*2.6;s+=`<path d="M${f3(x)} ${f3(y)}h-.6"/>`;}
+        return at(c,`<g stroke="#fff" stroke-width=".08" stroke-linecap="round" opacity=".85">${s}</g><path d="${z}Z" fill="none" stroke="${yl}" stroke-width=".07" opacity="${f3(Math.sin(Math.PI*u))}"/>`)+at({x:c.x,y:c.y-.95-.15*Math.sin(u*12)},EMB.runner,.38*Math.sin(Math.PI*u)+.02);}).join(''));}
+    case'hunter':{if(!P)return;const k=events.find(x=>(x.e==='capture'||x.e==='pierce')&&x.p===ev.a),s=k&&k.by!=null&&disp[k.by]?{x:disp[k.by].x,y:disp[k.by].y}:homeOf(ev.seat),red='#e5392f';
+      const an=Math.atan2(P.y-s.y,P.x-s.x)*180/Math.PI,D=Math.hypot(P.x-s.x,P.y-s.y);
+      const sight=u=>{const r=1.6-1.1*easeO(u);return at(P,`<g fill="none" stroke="${red}" stroke-width=".08"><circle r="${f3(r)}"/><circle r="${f3(r*.45)}" stroke-dasharray=".12 .1"/><path d="M${f3(-r-.3)} 0H${f3(-r*.4)}M${f3(r*.4)} 0H${f3(r+.3)}M0 ${f3(-r-.3)}V${f3(-r*.4)}M0 ${f3(r*.4)}V${f3(r+.3)}"/></g>`,1,u*120);};
+      const bow=pull=>at(s,`<path d="M-.1-.75Q.45 0-.1 .75" fill="none" stroke="#7a4a1c" stroke-width=".1" stroke-linecap="round"/><path d="M-.1-.75L${f3(-.1-pull)} 0L-.1 .75" fill="none" stroke="#f5f0e0" stroke-width=".035"/>`+(pull>0?`<g transform="translate(${f3(-pull)} 0)"><path d="M-.1 0H.7" stroke="#1d2433" stroke-width=".07"/><polygon points=".85,0 .65,-.1 .65,.1" fill="${red}"/></g>`:''),1,an);
+      // 1. the sight locks on while the hunter draws the bow
+      snd.t(300,.55,'sine',.04,0,900);
+      await fx(g,600,u=>sight(u)+bow(.45*easeO(u)));if(g!==gen)return;
+      // 2. loose: the arrow streaks over with a white trail
+      snd.t(1800,.12,'triangle',.05,0,400);
+      await fx(g,Math.min(320,140+D*22),u=>{const e=u*u,x=s.x+(P.x-s.x)*e,y=s.y+(P.y-s.y)*e,t0=Math.max(0,e-.35);
+        return sight(1)+bow(0)+`<path d="M${f3(s.x+(P.x-s.x)*t0)} ${f3(s.y+(P.y-s.y)*t0)}L${f3(x)} ${f3(y)}" stroke="#fff" stroke-width=".12" opacity=".7" stroke-linecap="round"/>`+at({x,y},`<path d="M-.9 0H.2" stroke="#1d2433" stroke-width=".09"/><polygon points=".45,0 .15,-.16 .15,.16" fill="${red}"/><path d="M-.9 0l-.2-.18M-.9 0l-.2.18M-.75 0l-.2-.18M-.75 0l-.2.18" stroke="${red}" stroke-width=".06"/>`,1.1,an);});if(g!==gen)return;
+      // 3. it hits: a flash, red rays, feathers flying off
+      snd.boom();shake(220);
+      return fx(g,480,u=>{let f='';for(let i=0;i<6;i++){const a=i*1.047+.4,r=.3+1.1*easeO(u);f+=at({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r+.6*u*u},`<path d="M0-.16Q.09 0 0 .16Q-.09 0 0-.16Z" fill="${i%2?red:'#fff'}" opacity="${f3(1-u)}"/>`,1,a*57+u*300);}
+        return(u<.2?`<circle cx="${f3(P.x)}" cy="${f3(P.y)}" r=".8" fill="#fff" opacity="${f3(1-u/.2)}"/>`:'')+rays(P,u,red,12,1.6)+ringFx(P,u,'#fff',1.4,.25)+f;});}
+    case'gambler':{const c={x:7.5,y:7.5},gold='#ffd23f',PIP={1:[[0,0]],2:[[-.2,-.2],[.2,.2]],3:[[-.2,-.2],[0,0],[.2,.2]],4:[[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]],5:[[-.2,-.2],[.2,-.2],[0,0],[-.2,.2],[.2,.2]],6:[[-.2,-.22],[.2,-.22],[-.2,0],[.2,0],[-.2,.22],[.2,.22]]};
+      const die=(p,n,k,r)=>at(p,`<rect x="-.38" y="-.38" width=".76" height=".76" rx=".14" fill="#fffdf6" stroke="#7a4a00" stroke-width=".05"/>`+PIP[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".07" fill="${n===1?'#e5392f':'#1d2433'}"/>`).join(''),k,r);
+      // 1. six dice wheel round the centre, faster and closer
+      snd.roll();
+      await fx(g,700,u=>{const e=easeIO(u);let h=`<circle cx="${c.x}" cy="${c.y}" r="${f3(2.2-1.2*e)}" fill="${gold}" opacity="${f3(.15+.2*u)}"/>`;for(let i=0;i<6;i++){const a=i*1.047+e*9,r=2.3-1.5*e;h+=die({x:c.x+Math.cos(a)*r,y:c.y+Math.sin(a)*r},i+1,.9-.3*e,a*57);}return h;});if(g!==gen)return;
+      // 2. jackpot: a flash of gold, rays, and coins bursting out
+      snd.t(1046,.12,'square',.04,0,1046);snd.t(1318,.12,'square',.04,.1,1318);snd.t(1568,.3,'square',.045,.2,2093);
+      return fx(g,620,u=>{let h=rays(c,u,gold,16,2.8)+ringFx(c,u,'#fff',2.4,.3);for(let i=0;i<10;i++){const a=i*.628+.2,r=.4+2.2*easeO(u);h+=at({x:c.x+Math.cos(a)*r,y:c.y+Math.sin(a)*r+1.2*u*u},`<ellipse rx="${f3(Math.max(.03,.2*Math.abs(Math.cos(u*12+i))))}" ry=".2" fill="${gold}" stroke="#9a6200" stroke-width=".04" opacity="${f3(1-u)}"/>`);}
+        return(u<.2?`<circle cx="${c.x}" cy="${c.y}" r="1.4" fill="#fff" opacity="${f3(1-u/.2)}"/>`:'')+h;});}
   }
 }
+/* the magician's swap: both pieces vanish in a puff of stars, two lights trade places, and the pieces pop back up */
+async function swapFx(a,b,g){const A={x:disp[a].x,y:disp[a].y},B={x:disp[b].x,y:disp[b].y},ka=disp[a].k||1,kb=disp[b].k||1;snd.warp();
+  const burst=(c,u)=>{let h=`<circle cx="${f3(c.x)}" cy="${f3(c.y)}" r="${f3(.3+.5*u)}" fill="#b0329a" opacity="${f3(.4*(1-u))}"/>`;for(let i=0;i<8;i++){const an=i*.785+.3,r=.2+.9*easeO(u);h+=twinkle({x:c.x+Math.cos(an)*r,y:c.y+Math.sin(an)*r},.16*(1-u)+.04,1-u,i%2?'#ffd23f':'#e052c4');}return h;};
+  await Promise.all([tween(260,u=>{setT(a,A.x,A.y,ka*(1-u));setT(b,B.x,B.y,kb*(1-u));}),fx(g,260,u=>burst(A,u)+burst(B,u))]);
+  if(g===gen)await fx(g,420,u=>{const e=easeIO(u),s=Math.sin(Math.PI*e);return[{x:A.x+(B.x-A.x)*e,y:A.y+(B.y-A.y)*e-1.2*s},{x:B.x+(A.x-B.x)*e,y:B.y+(A.y-B.y)*e+1.2*s}].map((m,i)=>`<circle cx="${f3(m.x)}" cy="${f3(m.y)}" r=".32" fill="${i?'#e052c4':'#ffd23f'}" opacity=".4"/><circle cx="${f3(m.x)}" cy="${f3(m.y)}" r=".14" fill="#fff"/>`).join('');});
+  disp[a].x=B.x;disp[a].y=B.y;disp[b].x=A.x;disp[b].y=A.y;if(g!==gen)return;snd.t(1568,.15,'sine',.04,0,2349);
+  await Promise.all([tween(320,u=>{const s=Math.min(1,u*1.4)*(1+.25*Math.sin(Math.PI*u));setT(a,B.x,B.y,ka*s);setT(b,A.x,A.y,kb*s);}),fx(g,320,u=>burst(B,u)+burst(A,u)+ringFx(A,u,'#ffd23f',1)+ringFx(B,u,'#ffd23f',1))]);
+  if(g===gen){setT(a,B.x,B.y,ka);setT(b,A.x,A.y,kb);}}
 /* the played card flies out of the corner, shows its face, then goes to what it affects */
 const cardFace=(k,s)=>{const c=CART[k],n=CARD[k].n;return`<rect x="-1.55" y="-2.2" width="3.1" height="4.4" rx=".34" fill="#000" opacity=".3" transform="translate(.1 .16)"/><rect x="-1.55" y="-2.2" width="3.1" height="4.4" rx=".34" fill="#fffdf6" stroke="${COL[s]}" stroke-width=".14"/><rect x="-1.28" y="-1.92" width="2.56" height="2.6" rx=".22" fill="${c[0]}"/><circle cy="-.62" r="1.06" fill="#fff" opacity=".14"/><g transform="translate(0 -.62) scale(.86)">${c[2]}</g><text y="1.2" class="cf" fill="${c[0]}" ${n.length>4?'textLength="2.6" lengthAdjust="spacingAndGlyphs"':''}>${n}</text><path d="M-.9 1.66H.9" stroke="${COL[s]}" stroke-width=".1" stroke-linecap="round"/>`;};
 async function cardFx(ev,g){
@@ -2457,7 +2568,8 @@ async function cardFx(ev,g){
     case'reverse':return fx(g,700,u=>at(q,`<g fill="none" stroke="#6b3fa8" stroke-width=".26" stroke-linecap="round" opacity="${Math.sin(Math.PI*u)}">${[0,120,240].map(r=>`<g transform="rotate(${r})"><path d="M1.5 0A1.5 1.5 0 0 0 .1-1.5"/><path d="M.1-1.5L.5-1.86M.1-1.5L.48-1.12"/></g>`).join('')}</g>`,1,-360*ease(u)));
     case'swap':return skillFx({role:'magician',a:ev.a,b:ev.b,seat:ev.seat},[],g);
     case'gust':return skillFx({role:'wind',a:ev.a,seat:ev.seat},[],g);
-    case'mine':return skillFx({role:'engineer',a:ev.a,seat:ev.seat},[],g);
+    case'mine':{const d=disp[ev.a];if(!d)return;const B={x:d.x,y:d.y};await fx(g,420,u=>at({x:B.x,y:B.y-3*(1-u*u)},EMB.engineer,.6+.2*(1-u),40*(1-u)));snd.hop(0);
+      return fx(g,320,u=>ringFx(B,u,'#f08a1c',1.1)+rays(B,u,'#ffc928',8,1));}
   }
 }
 /* a word that rises from the spot where something happened */
@@ -2606,7 +2718,7 @@ async function drawFx(ev,from,g){
 let feed=[];
 function feedAdd(ev){if(ev.e==='capture'&&ev.by!=null)feed.unshift({k:'kill',a:ev.by,v:ev.p,n:1});else if(ev.e==='goal')feed.unshift({k:'goal',p:ev.p,n:1});else if(ev.e==='finish')feed.unshift({k:'rank',s:ev.seat,r:ev.rank,n:1});else return;if(feed.length>40)feed.length=40;drawFeed();}
 function drawFeed(){const el=$('feed');if(!el||!S)return;const me=meOne(),side=s=>me<0?0:L.friend(S,s,me)?1:-1,dot=id=>`<i class="rp" style="--c:${COL[id>>2]}">${(id&3)+1}</i>`;
-  const can=cpuLog.length&&isHuman(S.turn)&&S.phase!=='over'&&!replaying;
+  const can=cpuLog.length&&isHuman(ctl())&&S.phase!=='over'&&!replaying;
   el.innerHTML=(can?'<button id="bReplay2" title="CPUの動きをもう一度見る (V)">▶ 見返す</button>':'')+'<div class="fl">'+(feed.length?feed.map(f=>{const c=f.k==='kill'?(side(f.a>>2)>0?'good':side(f.v>>2)>0?'bad':''):f.k==='goal'?(side(f.p>>2)>0?'good':side(f.p>>2)<0?'bad':''):(side(f.s)>0?'good':'');
     const h=f.k==='kill'?`${dot(f.a)}<b class="ar">💥</b>${dot(f.v)}`:f.k==='goal'?`<b class="ar">🏁</b>${dot(f.p)}`:`<b class="ar">🏆</b>${chip(f.s)}${f.r}位`;
     const tt=f.k==='kill'?`${pcName(f.a)}が${pcName(f.v)}を取った`:f.k==='goal'?`${pcName(f.p)}がゴール`:`${seatName(f.s)}が${f.r}位`;const o=`<span class="ev ${c}${f.n?' new':''}" title="${tt}">${h}</span>`;f.n=0;return o;}).join(''):'<span class="none">🏁 ゴールと 💥 捕獲（だれが だれを）が、ここに出ます</span>')+'</div>';
@@ -2635,7 +2747,7 @@ function drawRecap(){drawFeed();
   $('bReplay').onclick=replay;
 }
 async function replay(){
-  if(busy||stepWait||!S||!cpuLog.length||!isHuman(S.turn)||S.phase==='over')return;
+  if(busy||stepWait||!S||!cpuLog.length||!isHuman(ctl())||S.phase==='over')return;
   const g=gen,keep=S,list=cpuLog.slice(),act0=cpuActing;ui={sel:null,hover:null,card:null};
   busy=true;replaying=true;cpuActing=true;ff=false;$('recap').classList.add('now');refreshUI();
   try{let t=-1;for(const c of list){
@@ -2659,7 +2771,7 @@ async function play(events,g){
     const sk=skipping();
     if(['card','skill','aim','draw','discard','power','finish'].includes(ev.e))drawSeats();
     switch(ev.e){
-      case'roll':addLog(`${seatName(ev.seat)}：出目 ${ev.d.join(' と ')}`);
+      case'roll':addLog(`${seatName(actor(ev.seat))}：出目 ${ev.d.join(' と ')}`);
         if(sk)setDice(ev.d,false);else{setDice(ev.d,true);snd.roll();await sleep(dur(540));if(cpuActing){pop({x:7.5,y:6.1},ev.d.join(' と '),DARK[ev.seat],1.5,1100);await sleep(dur(slow()?520:mid()?320:120));}}break;
       case'die':setDice([ev.d],false);addLog(`${seatName(ev.seat)}：${ev.d} を使う`);break;
       case'threeSix':addLog(`${seatName(ev.seat)}：6が3連続、手番終了`);if(!sk){toast('6が3回つづいたので手番終了');await sleep(dur(900));}break;
@@ -2667,10 +2779,10 @@ async function play(events,g){
       case'splitLeft':addLog(`${seatName(ev.seat)}：分割の残り ${ev.d} マス`);break;
       case'waitDice':addLog(`${seatName(ev.seat)}：ぴったり待ちが2回続いたので、サイコロ2つ`,'good');if(!sk&&isHuman(ev.seat))toast('ぴったり待ちが2回続いたので、この番はサイコロを2つ振れます（スキルや「あと一歩」を使えば、そちらが優先）','',3000);break;
       case'stunOff':for(const id of ev.ids){setStun(id,0);if(!sk)pop({x:disp[id].x,y:disp[id].y-.4},'復帰！','#00614a',.75,1300);}break;
-      case'turn':{if(!events.some(x=>x.e==='event'||x.e==='eventEnd'))drawEvt();const same=lastSeat===ev.seat;if(!replaying){lastSeat=ev.seat;again=same&&isHuman(ev.seat)?{seat:ev.seat,why:'only'}:null;}
+      case'turn':{const es=S.settings.teams&&S.ranks.includes(ev.seat)?L.partner(S,ev.seat):ev.seat; /* a finished player's turn is the partner's bonus turn */if(!events.some(x=>x.e==='event'||x.e==='eventEnd'))drawEvt();const same=lastSeat===es;if(!replaying){lastSeat=es;again=same&&isHuman(es)?{seat:es,why:'only'}:null;}
         if(sk)break;
-        if(same&&isHuman(ev.seat)&&!replaying)await againFx(ev.seat,'only',g);
-        else{if(isHuman(ev.seat)&&!replaying)pop(homeOf(ev.seat),humans()===1?'あなたの番！':cpuNm1(ev.seat)+'の番！',DARK[ev.seat],.85,1500);await turnCue(ev.seat,g);}break;}
+        if(same&&isHuman(es)&&!replaying)await againFx(es,'only',g);
+        else{if(isHuman(es)&&!replaying)pop(homeOf(es),humans()===1?'あなたの番！'+(es!==ev.seat?'（おまけ）':''):cpuNm1(es)+'の番！',DARK[es],.85,1500);await turnCue(es,g);}break;}
       case'pass':if(ev.rescue){addLog(`${seatName(ev.seat)}：2回続けて出られなかったので出陣`,'good');if(!sk){toast(`${seatName(ev.seat)}：2回続けて出られなかったので出陣！（出目 ${ev.d}）`);await sleep(dur(isHuman(ev.seat)?700:450));}break;}addLog(`${seatName(ev.seat)}：動かせるコマなし`);if(!sk){pop(homeOf(ev.seat),'動けない',DARK[ev.seat],.95,1400);toast(`${seatName(ev.seat)}：動かせるコマがありません（出目 ${ev.d}）`);await sleep(dur(isHuman(ev.seat)?950:650));}break;
       case'card':{
         addLog(`${seatName(ev.seat)}が「${CARD[ev.card].n}」を使った`,'good');
@@ -2681,7 +2793,7 @@ async function play(events,g){
         snd.card();
         await cardFx(ev,g);if(g!==gen)return;
         if(ev.card==='shield'||ev.card==='aegis')$('pc'+ev.a).classList.add('shield');
-        if(ev.card==='swap'){const a=disp[ev.a],b=disp[ev.b],ca=[a.y,a.x],cb=[b.y,b.x];await Promise.all([hop(ev.a,cb,360,.6),hop(ev.b,ca,360,.6)]);}
+        if(ev.card==='swap')await swapFx(ev.a,ev.b,g);
         await sleep(dur(isHuman(ev.seat)?80:250));break;}
       case'skill':{const R=ROLE[ev.role],nm=ev.role==='engineer'&&events.some(x=>x.e==='blast')?'基地から砲撃':R.s;addLog(`${seatName(ev.seat)}（${R.n}）の「${nm}」！`,'good');
         if(!sk){snd.event();const ou=events.find(x=>x.e==='ovUse'&&x.seat===ev.seat);await cutin(ev.seat,ev.role,g,ou&&OVW[ou.k],nm);if(g!==gen)return;}
@@ -2691,7 +2803,7 @@ async function play(events,g){
         await skillFx(ev,events,g);if(g!==gen)return;
         if(ev.role==='guardian')for(const id in S.shields)$('pc'+id).classList.add('shield');
         if(ev.role==='engineer'&&!events.some(x=>x.e==='move'))layout();
-        if(ev.role==='magician'){const a=disp[ev.a],b=disp[ev.b],ca=[a.y,a.x],cb=[b.y,b.x];await Promise.all([hop(ev.a,cb,360,.6),hop(ev.b,ca,360,.6)]);}
+        if(ev.role==='magician')await swapFx(ev.a,ev.b,g);
         await sleep(dur(isHuman(ev.seat)?120:350));break;}
       case'one':await oneFx(ev,g);if(g!==gen)return;if(ev.role==='hunter')$('pc'+ev.p).classList.add('shield');break;
       case'wallOff':layout();break;
@@ -2730,7 +2842,7 @@ async function play(events,g){
       case'happen':if(ev.k==='rain'){addLog((ev.seat!=null?'ゴール！ ':'')+'ハプニング「宝石の雨」：1の技を持っていない人の前に宝石','good');
           if(!sk){toast('💎 宝石の雨！ 1の技を持っていない人の前に宝石が出た','',2600);snd.t(1320,.3,'sine',.05,0,1760);const cs=ev.at.map(i=>({x:L.CELL[i][1],y:L.CELL[i][0]}));await fx(g,800,u=>cs.map((c,j)=>{const v=Math.max(0,Math.min(1,u*1.6-j*.15));return at({x:c.x,y:c.y-2.2*(1-v)},'<path d="M-.32-.1L-.18-.3H.18L.32-.1L0 .34Z" fill="#ffd23f" stroke="#9a6200" stroke-width=".05"/>',.9)+(v>=1?ringFx(c,Math.min(1,u),'#ffd23f',1):'');}).join(''));}}
         else{const who=ev.to.map(seatName).join('・');addLog(`ゴール！ ハプニング「宅配便」：${who||'手札がいっぱいで、だれももらえない'}`,'good');if(!sk&&ev.to.length){toast(`📦 宅配便！ ${who}にカード`,'',2400);snd.card();await sleep(dur(500));}}break;
-      case'over':if(ev.cash){addLog(`${seatName(ev.seat)}：あふれた気合でカード1枚`,'good');if(!sk)await overCardFx(ev,g);}else if(!sk){refreshUI();drawSeats();document.querySelectorAll(`#sd${ev.seat} .ovd`).forEach((e,i)=>{if(i<ev.v&&i>=ev.v-ev.n){e.classList.remove('gainP');void e.getBoundingClientRect();e.classList.add('gainP');}});}break;
+      case'over':if(!sk){refreshUI();drawSeats();document.querySelectorAll(`#sd${ev.seat} .ovd`).forEach((e,i)=>{if(i<ev.v&&i>=ev.v-ev.n){e.classList.remove('gainP');void e.getBoundingClientRect();e.classList.add('gainP');}});}break;
       case'gemOn':addLog('宝石が現れた！ 最初に止まった人がもらえる','good');if(!sk){const c={x:L.CELL[ev.at][1],y:L.CELL[ev.at][0]};snd.t(1320,.25,'sine',.05,0,1700);pop({x:c.x,y:c.y-.5},'宝石！','#b07800',.6,1400);await fx(g,600,u=>ringFx(c,u,'#ffd23f',1.2)+rays(c,u,'#ffd23f',8,1));}break;
       case'gem':{const w=ev.k==='card'?'カード1枚':ev.k==='power'?'気合+3':ev.k==='tech'?'1の技':'';addLog(`${seatName(ev.seat)}が宝石を拾った`+(w?`（${w}）`:''),'good');if(!sk&&disp[ev.p]){const c={x:disp[ev.p].x,y:disp[ev.p].y};snd.goal();pop({x:c.x,y:c.y-.55},'宝石ゲット！'+(w?' '+w:''),'#b07800',.62,1500);await fx(g,500,u=>rays(c,u,'#ffd23f',10,1.3));}break;}
       case'join':addLog(`${seatName(ev.seat)}：味方と合流！ もう1回`,'good');if(!sk&&disp[ev.p]){const c={x:disp[ev.p].x,y:disp[ev.p].y};snd.t(880,.2,'triangle',.06,0,1320);pop({x:c.x,y:c.y-.55},'合流！もう1回','#2f74c9',.6,1400);await fx(g,450,u=>ringFx(c,u,'#2f74c9',1));}break;
@@ -2781,7 +2893,12 @@ async function play(events,g){
         for(const q of ev.path){if(g!==gen)return;const o={x:disp[ev.p].x,y:disp[ev.p].y};await Promise.all([hop(ev.p,L.rawXY(ev.p>>2,ev.p&3,q),slow()?110:75,.12),fx(g,slow()?110:75,u=>ringFx(o,u,'#e5392f',.7))]);}
         if(g!==gen)return;{const c={x:disp[ev.p].x,y:disp[ev.p].y};await fx(g,380,u=>ringFx(c,u,'#c8322b',1.1));}break;}
       case'base':{addLog(`${seatName(ev.seat)}が前線基地を${ev.moved?'移した':'作った'}`,'good');if(sk)break;const c0=L.CELL[ev.at],P={x:c0[1],y:c0[0]},tc=S.settings.teams?TCOL[S.settings.teams[ev.seat]]:COL[ev.seat];snd.t(520,.15,'square',.05,0,780);
-        await fx(g,520,u=>ringFx(P,u,tc,1.3)+rays(P,u,'#ffd23f',10,1.2)+`<g transform="translate(${P.x} ${P.y+.3*(1-u)}) scale(${.4+.6*u})" opacity="${Math.min(1,u*2)}"><path d="M.22-.2V-.62" stroke="#3a2a14" stroke-width=".045"/><path d="M.22-.62L.46-.54L.22-.46Z" fill="#ffd23f"/></g>`);break;}
+        // 1. a blueprint marks the square and three hammer blows build the base; 2. its flag runs up the pole
+        const bp=u=>`<rect x="${f3(P.x-.52)}" y="${f3(P.y-.52)}" width="1.04" height="1.04" rx=".12" fill="#2f74c9" opacity="${f3(.25*Math.min(1,u*4))}"/><rect x="${f3(P.x-.52)}" y="${f3(P.y-.52)}" width="1.04" height="1.04" rx=".12" fill="none" stroke="#cfe6ff" stroke-width=".05" stroke-dasharray=".14 .09" stroke-dashoffset="${f3(-u*2)}"/><path d="M${f3(P.x-.52)} ${f3(P.y)}H${f3(P.x+.52)}M${f3(P.x)} ${f3(P.y-.52)}V${f3(P.y+.52)}" stroke="#cfe6ff" stroke-width=".025" opacity=".7"/>`;
+        [0,.2,.4].forEach(w=>snd.t(180,.08,'square',.05,w,120));
+        await fx(g,640,u=>{const k=Math.min(2,Math.floor(u*3)),v=u*3-k,hp={x:P.x+[-.25,.25,0][k],y:P.y+[.12,-.1,.22][k]};return bp(u)+rays(hp,v,'#ffd23f',6,.55)+`<circle cx="${f3(hp.x)}" cy="${f3(hp.y)}" r="${f3(.12*(1-v))}" fill="#fff"/>`;});if(g!==gen)return;shake(90);
+        snd.t(660,.12,'triangle',.05,0,990);snd.t(990,.2,'triangle',.05,.1,1320);
+        await fx(g,520,u=>{const e=easeO(u),fy=-.2-.5*e;return bp(1-u)+ringFx(P,u,tc,1.4,.22)+rays(P,u,'#ffd23f',10,1.3)+`<g transform="translate(${f3(P.x)} ${f3(P.y)})"><path d="M.26 .05V-.75" stroke="#3a2a14" stroke-width=".05"/><path d="M.26 ${f3(fy-.08)}Q.48 ${f3(fy-.02+.04*Math.sin(u*14))} .6 ${f3(fy)}L.26 ${f3(fy+.12)}Z" fill="${tc}" stroke="#1d2433" stroke-width=".03"/></g>`;});break;}
       case'deploy':{addLog(ev.k==='call'?`${pcName(ev.p)}が援軍として出陣`:`${pcName(ev.p)}が前線基地へ出撃`,'good');if(sk)break;const p=S.pieces[ev.p];$('pc'+ev.p).parentNode.appendChild($('pc'+ev.p));snd.warp();
         await hop(ev.p,L.rawXY(p.seat,p.n,{zone:'track',idx:ev.to}),slow()?620:420,1.6);const c={x:disp[ev.p].x,y:disp[ev.p].y};pop({x:c.x,y:c.y-.55},ev.k==='call'?'📯 援軍':'⚑ 出撃','#1f8f55',.65,1300);await fx(g,380,u=>ringFx(c,u,'#5fd38d',1.1));break;}
       case'jump':{addLog(`${pcName(ev.p)}が${seatName(ev.owner)}のしかけで次の安全マスへ跳んだ`,'good');if(sk)break;const p=S.pieces[ev.p],o0={x:disp[ev.p].x,y:disp[ev.p].y};snd.warp();$('pc'+ev.p).parentNode.appendChild($('pc'+ev.p));
@@ -2789,18 +2906,13 @@ async function play(events,g){
         const to=L.rawXY(p.seat,p.n,ev.path[ev.path.length-1]);await hop(ev.p,to,slow()?520:360,1.4);
         const c={x:disp[ev.p].x,y:disp[ev.p].y};pop({x:c.x,y:c.y-.55},'⤴ +'+ev.path.length,'#1f8f55',.65,1400);await fx(g,420,u=>ringFx(c,u,'#5fd38d',1.2));break;}
       case'blast':{addLog(`${seatName(ev.seat)}の基地から砲撃`+(ev.hits.length?`：${ev.hits.map(h=>pcName(h.p)).join('・')}を${ev.hits[0].path.length}マス戻した`:'（狙える相手なし）'),ev.hits.length?'good':'');if(sk)break;
-        // the old trap lifts off, arcs over to its target and blows up there; with no one to hit it just fizzles where it lay
-        const c0=L.CELL[ev.at],P={x:c0[1],y:c0[0]},h0=ev.hits[0],T=h0&&disp[h0.p]?{x:disp[h0.p].x,y:disp[h0.p].y}:P,tc=S.settings.teams?TCOL[S.settings.teams[ev.seat]]:COL[ev.seat];
-        const bomb=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><circle r=".42" fill="#ffd23f" opacity=".35"/><circle r=".24" fill="#1d2433" stroke="${tc}" stroke-width=".07"/><circle cx="-.08" cy="-.08" r=".06" fill="#fff" opacity=".7"/></g>`;
-        if(h0){snd.warp();const D=Math.hypot(T.x-P.x,T.y-P.y);await fx(g,Math.min(900,380+D*45),u=>{const e=u<.5?2*u*u:1-(-2*u+2)**2/2,x=P.x+(T.x-P.x)*e,y=P.y+(T.y-P.y)*e-(1.2+D*.18)*Math.sin(Math.PI*e);let tr='';for(let k=1;k<6;k++){const v=Math.max(0,e-k*.05),tx=P.x+(T.x-P.x)*v,ty=P.y+(T.y-P.y)*v-(1.2+D*.18)*Math.sin(Math.PI*v);tr+=`<circle cx="${tx}" cy="${ty}" r="${.18-.025*k}" fill="#f08a1c" opacity="${.5-.08*k}"/>`;}return(u<.2?ringFx(P,u*5,tc,.9):'')+tr+bomb(x,y,1.1+.25*Math.sin(Math.PI*u));});if(g!==gen)return;}
-        snd.boom();shake(h0?320:140);
-        await fx(g,460,u=>`<circle cx="${T.x}" cy="${T.y}" r="${.3+(h0?1.6:.9)*u}" fill="#f08a1c" opacity="${.5*(1-u)}"/>`+rays(T,u,'#c8322b',14,h0?2:1.2)+ringFx(T,u,'#1d2433',h0?2:1.2,.2));if(g!==gen)return;
-        await Promise.all(ev.hits.map(async h=>{const v=S.pieces[h.p];pop({x:disp[h.p].x,y:disp[h.p].y-.45},'−'+h.path.length,isHuman(v.seat)?'#d11f1f':DARK[v.seat],.8,1300);for(const q of h.path){if(g!==gen)return;await hop(h.p,L.rawXY(v.seat,v.n,q),80,.05);}}));break;}
+        await blastFx(ev,g);if(g!==gen)return;
+        for(const h of ev.hits){await knockFx(h,g);if(g!==gen)return;}break;}
       case'gust':
         addLog(`${pcName(ev.p)}が${ev.path.length}マス押し戻された`,isHuman(ev.p>>2)?'bad':'');
         if(sk)break;
         pop({x:disp[ev.p].x,y:disp[ev.p].y-.45},'−'+ev.path.length,isHuman(ev.p>>2)?'#d11f1f':DARK[ev.p>>2],.8,1300);
-        snd.warp();for(const q of ev.path){if(g!==gen)return;await hop(ev.p,L.rawXY(ev.p>>2,ev.p&3,q),80,.05);}
+        snd.warp();for(const q of ev.path){if(g!==gen)return;const o={x:disp[ev.p].x,y:disp[ev.p].y},n=L.rawXY(ev.p>>2,ev.p&3,q),t={x:n[1],y:n[0]},ms=slow()?170:120;await Promise.all([hop(ev.p,n,ms,.2),fx(g,ms,u=>windTrail(o,t,u,'#1389a8'))]);} // blown along, wind streaming past
         break;
       case'move':case'boost':case'trap':{
         const p=S.pieces[ev.p],el=$('pc'+ev.p);
@@ -2855,7 +2967,7 @@ async function play(events,g){
         await Promise.all(ev.hits.map(async h=>{for(const q of h.path){if(g!==gen)return;await hop(h.p,L.rawXY(h.p>>2,h.p&3,q),slow()?110:60,.3);}}));break;}
       case'tileSkip':{const w=ev.why==='sprint'?'疾走中なので跳ばない':'ゴール手前なので不発';addLog(`${pcName(ev.p)}：${w}`);if(!sk){pop({x:disp[ev.p].x,y:disp[ev.p].y-.45},w,'#5b6373',.55,1600);await sleep(dur(350));}break;}
       case'waitN':{const w=ev.n>=2?'ぴったり待ち 2/2：次の番はサイコロ2つ！':`ぴったり待ち ${ev.n}/2`;addLog(`${seatName(ev.seat)}：${w}`,ev.n>=2?'good':'');if(!sk){const h=homeOf(ev.seat);pop({x:h.x,y:h.y-.9},w,DARK[ev.seat],.55,1800);if(ev.n>=2&&isHuman(ev.seat))toast('ぴったり待ちが2回続いたので、次の番はサイコロを2つ振れます','',2600);}break;}
-      case'skip':addLog(`${seatName(ev.seat)}：動かさずに番を終えた`);break;
+      case'skip':addLog(`${seatName(actor(ev.seat))}：おまけの番は動かさなかった`);break;
       case'eruptAll':{addLog(ev.hits.length?`火山が噴火！ コマ${ev.hits.length}個が戻された`:'火山が噴火！（巻き込まれたコマなし）',ev.hits.some(h=>isHuman(h.p>>2))?'bad':'good');if(sk)break;
         snd.boom();toast('🌋 火山が噴火！','',1500);
         if(!RM&&!ff){board.classList.remove('jolt');void board.getBoundingClientRect();board.classList.add('jolt');}
@@ -2877,7 +2989,7 @@ async function play(events,g){
         await fx(g,slow()?700:380,u=>ringFx(o,u,GIM.call.c,1.6,.15)+ringFx(o,Math.max(0,u*1.5-.5),'#fff',1.6,.12));if(g!==gen)return;
         {const el=$('pc'+ev.q),c=L.rawXY(ev.q>>2,ev.q&3,{zone:'track',idx:ev.to});el.parentNode.appendChild(el);disp[ev.q].k=1;await hop(ev.q,c,slow()?760:420,2.4);if(g!==gen)return;spot={x:c[1],y:c[0]};}
         break;}
-      case'relay':case'dash':case'supply':{const p=S.pieces[ev.p];addLog(ev.e==='supply'?`${pcName(ev.p)}：補給で${ev.path.length}マス進んだ`:ev.out?(ev.path.length>1?`${pcName(ev.p)}：出陣して${ev.path.length-1}マス進んだ`:`${pcName(ev.p)}：出陣`):`${pcName(ev.p)}：${ev.path.length}マス進んだ`);if(sk)break;$('pc'+ev.p).parentNode.appendChild($('pc'+ev.p));
+      case'relay':case'dash':{const p=S.pieces[ev.p];addLog(ev.out?(ev.path.length>1?`${pcName(ev.p)}：出陣して${ev.path.length-1}マス進んだ`:`${pcName(ev.p)}：出陣`):`${pcName(ev.p)}：${ev.path.length}マス進んだ`);if(sk)break;$('pc'+ev.p).parentNode.appendChild($('pc'+ev.p));
         for(const q of ev.path){if(g!==gen)return;await hop(ev.p,L.rawXY(p.seat,p.n,q),slow()?150:85,.25);}spot={x:disp[ev.p].x,y:disp[ev.p].y};break;}
       case'march':{addLog(`コマ${ev.moves.length}個が進軍`);if(sk)break;
         await Promise.all(ev.moves.map(m=>{const p=S.pieces[m.p];return hop(m.p,L.rawXY(p.seat,p.n,{zone:'track',idx:m.to}),slow()?260:160,.35);}));break;}
@@ -3016,8 +3128,6 @@ function drawMarks(){drawAim();  let mk='',fx=trailHTML;targets=[];fxb='';
     const k=Object.keys(S.mines).find(k=>S.mines[k]===S.turn);let r=null;try{r=L.step(L.blind(S,S.turn),{t:'skill'},true);}catch(e){}
     const h=r&&(r.events.find(e=>e.e==='blast')||{}).hits;if(k!=null&&h&&h.length&&disp[h[0].p]){const c=L.CELL[k],d=disp[h[0].p],mx=(c[1]+d.x)/2,my=Math.min(c[0],d.y)-1.4;
       fx+=`<path class="pv" d="M${c[1]} ${c[0]}Q${mx} ${my} ${d.x} ${d.y}" stroke="#c8322b" stroke-dasharray=".25 .15"/><g transform="translate(${d.x} ${d.y})"><circle r=".5" fill="none" stroke="#c8322b" stroke-width=".07"/><path d="M0-.62V-.4M0 .4V.62M-.62 0H-.4M.4 0H.62" stroke="#c8322b" stroke-width=".07" stroke-linecap="round"/></g>`;}
-    // and the supply: the own or partner piece it carries forward
-    const sp=r&&r.events.find(e=>e.e==='supply');if(sp)fx+=stepSvg({id:sp.p,path:sp.path.map(q=>q.idx)},COL[S.pieces[sp.p].seat],true);
   }else if(ui.card&&ui.card.skill&&ui.card.type==='relay'){ // the general's 伝令: show where the rear piece goes
     const rp=L.relayPlan(S,S.turn);if(rp){const p=rp.p,pts=[[disp[p.id].y,disp[p.id].x],...rp.path.map(i=>L.CELL[i])],d=pts[pts.length-1],ps=pts.map(q=>q[1]+','+q[0]).join(' ');
       fx+=`<polyline class="pv" stroke="${COL[S.turn]}" points="${ps}"/><polyline class="pv" stroke="${INK}" stroke-width=".04" points="${ps}"/>`;
@@ -3093,7 +3203,7 @@ function pickTarget(id,touch){
   refreshUI();
 }
 function cardClick(i,kb){
-  if(busy||!S||S.phase==='over'||!isHuman(S.turn))return;
+  if(busy||!S||S.phase==='over'||!isHuman(ctl()))return;
   const hand=S.hands[S.turn];if(i>=hand.length)return;
   // a card already played this turn: the others look locked, and only a tap on one says why
   if(S.cardUsed&&S.phase!=='discard'){toast('この番は、もうカードを使いました（1回の番に1枚）','why',2200);return;}
@@ -3131,7 +3241,7 @@ function skillWhy(){
 }
 function toggleAim(){
   if(!S||!(S.roles||S.settings.power))return;
-  if(busy||!isHuman(S.turn)||S.phase!=='roll'||!skillReady()){const w=skillWhy();if(w){toast(w,'why',2600);$('hint').textContent='⚡ '+w;hintLeft=2;}return;}
+  if(busy||!isHuman(ctl())||S.phase!=='roll'||!skillReady()){const w=skillWhy();if(w){toast(w,'why',2600);$('hint').textContent='⚡ '+w;hintLeft=2;}return;}
   ui.ult=false;
   if(aimDice().length){ui.aim=!ui.aim;ui.card=null;}
   else if(ui.card&&ui.card.skill){if(performance.now()-selAt<350)return;const c=ui.card;if(!TARGETED[c.type])return doAct(mkAct(c));ui.card=null;}
@@ -3152,7 +3262,7 @@ function ultWhy(){
 }
 function toggleUlt(){
   if(!S||!S.roles)return;
-  if(!L.legalActions(S).some(a=>a.t==='ult')||busy||!isHuman(S.turn)){const w=ultWhy();toast(w,'why',2600);$('hint').textContent='🌟 '+w;hintLeft=2;return;}
+  if(!L.legalActions(S).some(a=>a.t==='ult')||busy||!isHuman(ctl())){const w=ultWhy();toast(w,'why',2600);$('hint').textContent='🌟 '+w;hintLeft=2;return;}
   if(ui.ult){if(performance.now()-selAt<350)return;return fireUlt();}
   selAt=performance.now();
   ui.ult=true;ui.aim=false;ui.card=null;ui.sel=null;ui.cur=null;
@@ -3161,7 +3271,7 @@ function toggleUlt(){
 }
 /* what the arrow keys walk through in the current phase */
 function choices(){
-  if(busy||!S||S.phase==='over'||!isHuman(S.turn))return[];
+  if(busy||!S||S.phase==='over'||!isHuman(ctl()))return[];
   const c=ui.card;
   if(ui.aim)return aimDice();
   if(c){if(!TARGETED[c.type])return[];const acts=cardActs();
@@ -3189,7 +3299,7 @@ function primary(){
   if(stepWait){stepGo=true;return;}
   if(S.phase!=='over'&&humansDone()){rush=true;ff=true;if(busy)refreshUI();return;}
   if(busy){ff=true;return;}
-  if(S.phase==='over'||!isHuman(S.turn))return;
+  if(S.phase==='over'||!isHuman(ctl()))return;
   if(ui.ult)return fireUlt();
   const c=ui.card,ch=choices();
   if(ch.length&&!(c&&c.b!=null)){
@@ -3207,7 +3317,7 @@ function primary(){
 /* why the dice look different this turn: a tag under the dice names the rule or card behind it */
 function diceWhy(){
   if(!S||S.phase==='over')return null;const t=S.turn;
-  if(L.helps(S,t)&&(S.phase==='roll'||S.phase==='move'))return['🤝',`${seatName(t)}は味方（${seatName(L.mover(S))}）のために振る：1回だけ・動かさなくてもよい`,'#2f74c9'];
+  if(L.helps(S,t)&&(S.phase==='roll'||S.phase==='move'))return['🤝',`${seatName(t)}はゴール済み。${seatName(L.mover(S))}のおまけの番：1回だけ振る・動かさなくてもよい`,'#2f74c9'];
   if(S.phase==='pickDie'&&S.dice2){
     if(S.tweakRoll!=null)return['±1','あと一歩：そのままか、1つ上か下をえらぶ','#2f74c9'];
     if(S.waitDbl)return['🎲🎲','ぴったり待ちが2回続いたので、サイコロ2つ','#00965f'];
@@ -3237,7 +3347,13 @@ function diceWhy(){
     if(S.sprint)return['×2',`疾走：出目${S.dice}が2倍`+(L.heavy(S)?'（6でももう1回なし）':''),'#f3b70f'];}
   return null;
 }
-function drawDiceTag(){const e=$('dtag');if(!e)return;const w=diceWhy();e.hidden=!w;if(!w){e.dataset.k='';return;}
+/* what's on the dice now rides on the main button as a small badge, so the middle of the board stays clear */
+let diceMod=null;
+function modChip(main){const w=diceMod;main.querySelectorAll('.mod').forEach(x=>x.remove());if(!w||main.hidden||S.phase==='over'){modChip.k='';return;}
+  const h=w[2].replace('#',''),v=[0,2,4].map(i=>parseInt(h.substr(i,2),16)),lum=(v[0]*299+v[1]*587+v[2]*114)/1000,s=document.createElement('span');
+  const k=w.join('|');s.className='mod'+(modChip.k!==k?' in':'');modChip.k=k;s.style.background=w[2];s.style.color=lum>150?'#1d2433':'#fff';s.title=w[1];s.textContent=(/^[+×\d]/.test(w[0])?'🎲':'')+w[0];main.appendChild(s);}
+function drawDiceTag(){diceMod=diceWhy();const e=$('dtag');if(e)e.hidden=true;return; // the old badge in the middle of the board is retired
+  const w=diceMod;
   const k=w.join('|');if(e.dataset.k===k)return;e.dataset.k=k;e.style.setProperty('--dc',w[2]);e.innerHTML=`<b>${/^\+\d/.test(w[0])?'<small class="dg">🎲</small>'+w[0]:w[0]}</b><span class="tx">${w[1]}</span>`; // a move bonus carries a die, so it never reads as the +3 square
   e.classList.remove('in','mini');void e.offsetWidth;e.classList.add('in');
   // the words show for a moment, then fold away to the badge alone so the board stays clear
@@ -3258,8 +3374,8 @@ function refreshUI(){
   const main=$('bMain'),foc=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;
   if(busy){opts=[];['status','dice','bMain'].forEach(i=>$(i).classList.remove('again'));main.disabled=true;main.classList.remove('go');document.querySelectorAll('#tray button,#hand button,.dieBtn').forEach(b=>b.disabled=true);$('bAim').disabled=true;drawMarks();$('bUndo').disabled=true;
     if(S.phase!=='over'&&humansDone()){main.hidden=false;main.disabled=rush;main.textContent=rush?'早送り中…':'結果まで早送り';$('msg').textContent='あなたはゴールしました。ほかの人のゴールを待っています';}
-    keyHelp();unfocus();return;}
-  const seat=S.turn,over=S.phase==='over',hum=!over&&isHuman(seat),hand=S.hands[seat];
+    modChip(main);keyHelp();unfocus();return;}
+  const seat=ctl(),over=S.phase==='over',hum=!over&&isHuman(seat),hand=S.hands[seat]; // a finished player's turn shows as the partner's bonus turn
   const mv=L.mover(S);
   let view=hum?mv:meSeat();
   opts=[];
@@ -3279,7 +3395,7 @@ function refreshUI(){
   }
   // status
   const who=$('who');who.style.background=COL[over?S.winner:seat];who.innerHTML=`<svg viewBox="-1 -1 2 2" fill="${(over?S.winner:seat)===2?'#3a2c00':'#fff'}">${glyph(over?S.winner:seat,.6)}</svg>`;
-  const pre=(humans()===1&&isHuman(seat)?'あなたの番':`${cpuNm1(seat)}の番`)+(mv!==seat?`（助っ人：${NAMES[mv]}のコマ）`:''),c=ui.card,canCard=hum&&S.phase==='roll'&&L.legalActions(S).some(a=>a.t==='card');
+  const pre=(humans()===1&&isHuman(seat)?'あなたの番':`${cpuNm1(seat)}の番`)+(L.helps(S,S.turn)&&!over?'（おまけ）':''),c=ui.card,canCard=hum&&S.phase==='roll'&&L.legalActions(S).some(a=>a.t==='card');
   let msg,label='お待ちください',en=false;
   if(over){msg=S.settings.teams?`${teamName(L.teamWinner(S),S.settings.teams)}の勝ち！`:`${seatName(S.winner)}の勝ち！`;label='終了';}
   else if(!hum&&humansDone()){msg='あなたはゴールしました。ほかの人のゴールを待っています';label=rush?'早送り中…':'結果まで早送り';en=!rush;}
@@ -3313,7 +3429,8 @@ function refreshUI(){
   main.classList.toggle('stop',armed());
   const ag=hum&&!!again&&again.seat===seat&&S.phase==='roll';$('status').classList.toggle('again',ag);$('dice').classList.toggle('again',ag);main.classList.toggle('again',ag);
   drawRecap();$('dice').style.setProperty('--tc',COL[seat]);
-  $('msg').textContent=msg;main.textContent=label;main.disabled=!en;main.classList.toggle('go',en&&S.phase==='roll'&&!c);
+  if(diceMod&&hum&&S.phase==='roll'&&!c&&!ui.aim&&!ui.ult&&!(again&&again.seat===seat))msg=`${pre}（${diceMod[1]}）`; // the badge's meaning, in words
+  $('msg').textContent=msg;main.textContent=label;main.disabled=!en;main.classList.toggle('go',en&&S.phase==='roll'&&!c);modChip(main);
   // die choice
   document.querySelectorAll('.dieBtn').forEach(b=>b.remove());
   {const k=S.turns+':'+S.phase+':'+!!S.reroll+':'+!!ui.aim;if(k!==btnKey){btnKey=k;btnAt=performance.now();}}
@@ -3370,7 +3487,7 @@ function refreshUI(){
 /* a focused button that has become disabled would swallow key presses */
 function unfocus(){const a=document.activeElement;if(a&&a.disabled)a.blur();}
 function keyHelp(){
-  const k=t=>`<kbd>${t}</kbd>`,hum=!busy&&S.phase!=='over'&&isHuman(S.turn);let h;
+  const k=t=>`<kbd>${t}</kbd>`,hum=!busy&&S.phase!=='over'&&isHuman(ctl());let h;
   if(S.phase!=='over'&&humansDone())h=k('Space')+'結果まで早送り';
   else if(stepWait)h=k('Space')+'次のCPUの番へ';
   else if(!hum)h=k('Space')+'演出を早送り';
@@ -3389,7 +3506,7 @@ function keyHelp(){
 function save(){if(NET.on)return;if(!S||S.phase==='over')store.del('ludoPlus.v1');else store.set('ludoPlus.v1',{state:S,undo:undoSnap,feed});}
 function snapXY(){const o={};for(const id in disp)o[id]={x:disp[id].x,y:disp[id].y};return o;}
 async function act(a,told){
-  const g=gen,hum=isHuman(S.turn);
+  const g=gen,hum=isHuman(ctl());
   // undo reaches back to the last choice of piece, and only until the player acts again
   const from=S,who=S.turn;lastSeat=who;
   if(hum){cpuLog=[];if(!told&&a.t!=='discard')undoSnap=a.t==='move'&&opts.length>1&&humans()===1&&!NET.on?JSON.stringify(S):null;if(hintLeft>0&&--hintLeft===0)$('hint').textContent='';}
@@ -3415,18 +3532,18 @@ async function pump(){
     refreshUI();
     if(NET.on&&!NET.host){
       const m=NET.inbox.shift();
-      if(m){if(!isHuman(S.turn)){cpuActing=true;await sleep(skipping()?4:dur(250));if(g!==gen)return;if(NET.inbox.length>3)ff=true;}await act(null,m);if(g!==gen)return;continue;}
-      if(!isHuman(S.turn))break;
+      if(m){if(!isHuman(ctl())){cpuActing=true;await sleep(skipping()?4:dur(250));if(g!==gen)return;if(NET.inbox.length>3)ff=true;}await act(null,m);if(g!==gen)return;continue;}
+      if(!isHuman(ctl()))break;
     }
-    if(NET.host&&remote(S.turn)){
+    if(NET.host&&remote(ctl())){
       const a=netTake();if(!a)break;
       cpuActing=true;await sleep(skipping()?4:dur(150));if(g!==gen)return;await act(a);if(g!==gen)return;continue;
     }
-    if(isHuman(S.turn)){
+    if(isHuman(ctl())){
       if(cpuActing&&S.phase==='roll')readyAt=performance.now()+350;
       // the goal reward is picked for the player, by the same rule the computer uses: nothing to decide at the moment of a goal
       if(S.phase==='reward'){const a=L.choose(S,1);busy=true;$('msg').textContent=`ゴールのごほうび：${RWN[a.k]}`;await sleep(dur(350));if(g!==gen)return;busy=false;if(NET.on&&!NET.host){netSendAct(a);break;}await act(a);if(g!==gen)return;continue;}
-      if(S.phase==='move'&&prefs.auto&&opts.length===1&&!S.reroll){const a=opts[0].a;ui.sel=0;busy=true;drawMarks();$('bMain').disabled=true;
+      if(S.phase==='move'&&prefs.auto&&opts.length===1&&!S.reroll&&!L.helps(S,S.turn)){/* a bonus turn may also be passed, so it is never played for the player */const a=opts[0].a;ui.sel=0;busy=true;drawMarks();$('bMain').disabled=true;
         $('msg').textContent=`コマ${(opts[0].ids[0]&3)+1}：${opts[0].info.label}（自動）`;await sleep(dur(450));if(g!==gen)return;busy=false;if(NET.on&&!NET.host){netSendAct(a);break;}await act(a);if(g!==gen)return;continue;}
       break;
     }
@@ -3444,7 +3561,7 @@ async function pump(){
 }
 // the second press: the button shows at once that the ult is under way (no second-press prompt left over while it plays)
 function fireUlt(){ui.ult=false;ui.fire=true;refreshUI();return doAct({t:'ult'}).finally(()=>{ui.fire=false;if(S)refreshUI();});}
-async function doAct(a){if(busy||!S||S.phase==='over'||!isHuman(S.turn))return;snd.init();if(NET.on&&!NET.host)return netSendAct(a);const g=gen;await act(a);if(g===gen)pump();}
+async function doAct(a){if(busy||!S||S.phase==='over'||!isHuman(ctl()))return;snd.init();if(NET.on&&!NET.host)return netSendAct(a);const g=gen;await act(a);if(g===gen)pump();}
 /* four-sided die, one colour per face; the face that ends up towards the viewer starts */
 const TV=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(v=>v.map(x=>x/Math.sqrt(3))); // a face is named after the corner opposite to it
 const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],vunit=a=>{const l=Math.hypot(...a);return a.map(x=>x/l);};
@@ -3525,7 +3642,7 @@ function launch(settings){
   pickSt={st,who,at:0};showPick();
 }
 // one line per role for the pick screen; the full text opens from ⓘ
-const ROLE1={gambler:'好きな出目をえらぶ',wind:'相手を吹き戻す・味方を安全マスへ',engineer:'基地を作り、砲撃と補給',magician:'前の相手と入れ替わる',guardian:'自分のコマ全部を守る',general:'一番後ろのコマを前へ呼ぶ',runner:'大きな目で2倍進む',hunter:'前の相手を射抜いて追撃'};
+const ROLE1={gambler:'好きな出目をえらぶ',wind:'相手を吹き戻す・味方を安全マスへ',engineer:'基地を作り、相手を砲撃',magician:'前の相手と入れ替わる',guardian:'自分のコマ全部を守る',general:'一番後ろのコマを前へ呼ぶ',runner:'大きな目で2倍進む',hunter:'前の相手を射抜いて追撃'};
 function showPick(){
   const{st,who,at}=pickSt,seat=who[at];
   $('pickTitle').innerHTML=chip(seat)+`<span>${who.length===1?'あなた':NAMES[seat]}のロールを選ぶ${who.length>1?`（${at+1}/${who.length}）`:''}</span>`;
@@ -3556,7 +3673,7 @@ $('pickGrid').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('bPickRandom').onclick=()=>pickTwo();$('bPickAny').onclick=()=>{const f=[...$('pickGrid').querySelectorAll('button:not(:disabled)')];if(f.length)pickRole(f[Math.random()*f.length|0].dataset.r);}; // 完全おまかせ: any free role, picked at once
 $('bPickBack').onclick=()=>pickBack();
 function undo(){
-  if(!undoSnap||busy||!S||humans()!==1||!isHuman(S.turn))return;
+  if(!undoSnap||busy||!S||humans()!==1||!isHuman(ctl()))return;
   const st=JSON.parse(undoSnap);cpuLog=[];again=null;gen++;busy=false;S=st;undoSnap=null;ui={sel:null,hover:null,card:null};trailHTML='';trailBase=null;
   layout();setDice([S.dice],false);save();addLog('1手戻しました');toast('1手戻しました');pump();
 }
@@ -3611,7 +3728,7 @@ board.addEventListener('click',e=>{
   const t=nearest(e,lastTouch?.95:.62);
   if(!t.miss)return t.fn(lastTouch);
   // tapping your own corner starts the skill
-  if(S.phase==='roll'&&isHuman(S.turn)&&!ui.card&&!ui.aim&&S.roles&&!S.ranks.includes(S.turn)){const c=L.rotC([3,3],S.turn+3);if(Math.abs(t.x-c[1])<2.75&&Math.abs(t.y-c[0])<2.75)return toggleAim();}
+  if(S.phase==='roll'&&isHuman(ctl())&&!ui.card&&!ui.aim&&S.roles&&!S.ranks.includes(S.turn)){const c=L.rotC([3,3],S.turn+3);if(Math.abs(t.x-c[1])<2.75&&Math.abs(t.y-c[0])<2.75)return toggleAim();}
   for(let i=0;i<L.N;i++){const c=L.CELL[i];if(Math.abs(c[0]-t.y)<.5&&Math.abs(c[1]-t.x)<.5){const k=L.TILE[i];
     if(k&&(k==='item'?S.settings.cards:S.settings.tiles))toast(TIP[k],'',2400);else if(L.SAFE.has(i))toast(TIP.safe,'',2000);}}
 });
@@ -3680,17 +3797,17 @@ document.addEventListener('keydown',e=>{
   else if(k==='Escape'){if(busy)return;ui.card=null;ui.sel=null;ui.cur=null;ui.aim=false;ui.ult=false;refreshUI();}
   else if(k.startsWith('Arrow')){e.preventDefault();cycle(k==='ArrowRight'||k==='ArrowDown'?1:-1);}
   else if(e.repeat)return;
-  else if(S.phase==='learn'&&k>='1'&&k<=String(S.lp.opts.length)){if(!busy&&isHuman(S.turn)){ui.cur=+k-1;refreshUI();}}
-  else if(S.phase==='reward'&&k>='1'&&k<=String(S.rw.opts.length)){if(!busy&&isHuman(S.turn)){ui.cur=+k-1;refreshUI();}}
-  else if(S.phase==='pickDie'&&k>='1'&&k<=String(S.dice2.length)){if(!busy&&isHuman(S.turn)){ui.cur=+k-1;refreshUI();}}
+  else if(S.phase==='learn'&&k>='1'&&k<=String(S.lp.opts.length)){if(!busy&&isHuman(ctl())){ui.cur=+k-1;refreshUI();}}
+  else if(S.phase==='reward'&&k>='1'&&k<=String(S.rw.opts.length)){if(!busy&&isHuman(ctl())){ui.cur=+k-1;refreshUI();}}
+  else if(S.phase==='pickDie'&&k>='1'&&k<=String(S.dice2.length)){if(!busy&&isHuman(ctl())){ui.cur=+k-1;refreshUI();}}
   else if(ui.aim&&k>='1'&&k<='6'){if(!busy&&aimDice().includes(+k)){ui.cur=+k;refreshUI();}}
-  else if(k==='f'&&S&&S.reroll&&S.phase==='move'&&!busy&&isHuman(S.turn))doAct({t:'reroll'});
+  else if(k==='f'&&S&&S.reroll&&S.phase==='move'&&!busy&&isHuman(ctl()))doAct({t:'reroll'});
   else if(k==='g')toggleAim();
   else if(k==='u')toggleUlt();
-  else if(k>='1'&&k<='4'){if(busy||!isHuman(S.turn))return;const id=L.mover(S)*4+(+k-1);if(ui.card){if($('pc'+id).classList.contains('tg'))pickTarget(id);}else pickPiece(id,true);}
+  else if(k>='1'&&k<='4'){if(busy||!isHuman(ctl()))return;const id=L.mover(S)*4+(+k-1);if(ui.card){if($('pc'+id).classList.contains('tg'))pickTarget(id);}else pickPiece(id,true);}
   else if(k==='q')cardClick(0,true);else if(k==='w')cardClick(1,true);else if(k==='e')cardClick(2,true);
   else if(k==='i')openInfo();
-  else if(k==='a')openRole(S.phase!=='over'&&isHuman(S.turn)?S.turn:Math.max(0,meSeat()));
+  else if(k==='a')openRole(S.phase!=='over'&&isHuman(ctl())?S.turn:Math.max(0,meSeat()));
   else if(k==='z'||k==='Z')undo();
   else if(k==='h'){e.preventDefault();openHome();}
   else if(k==='s')$('bSpeed').onclick();
@@ -3766,7 +3883,7 @@ $('bPlain').onblur=()=>plainFace(false);
 $('bSetup').onclick=()=>openHome();
 $('bPlay').onclick=()=>{if(NET.on){netLeave();openHome();}else openSetup();};$('bBack').onclick=()=>NET.cfgMode?netCfgDone(null):openHome();
 // this build's stamp (publish.ps1 fills it in), and a look at the server's copy to see whether a newer one is out
-const BUILD='2026-12-16 23:31';
+const BUILD='2026-12-18 01:23';
 function checkUpd(){const b=$('bHomeUpd');if(!b||b.disabled)return;b.className='ghost';b.textContent='⟳ 確認中…';
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(x=>{const m=x.match(/const BUILD='([^']*)'/),v=m&&m[1];if(!v)throw 0;const now=v===BUILD;
     b.className='ghost '+(now?'ok':'new');b.textContent=now?'✓ 最新版':'⟳ 更新あり';b.title=now?`最新版です（${BUILD}）`:`新しいバージョン（${v}）があります。押すと読み込みます（対局の続きは残ります）`;})
@@ -3914,7 +4031,7 @@ function roomSave(){
 }
 const roomDrop=()=>store.del('ludoPlus.room');
 addEventListener('pagehide',roomSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)roomSave();});
-const WORD=/^[\w+:\-]{0,24}$/,CPUSET=new Set(CPUN.flat());
+const WORD=/^[\w+:\-]{0,24}$/,CPUSET=new Set(CPUN.flat().concat(CPUN_OLD));
 function plain(v,d){d=d||0;if(d>9)return false;if(typeof v==='string')return WORD.test(v)||CPUSET.has(v);/* the computers' given names are the only other words that travel */if(typeof v==='number')return isFinite(v);if(v===null||typeof v==='boolean')return true;
   return typeof v==='object'&&Object.keys(v).every(k=>k!=='__proto__'&&WORD.test(k)&&plain(v[k],d+1));}
 function okState(s){try{if(!plain(s)||s.v!==1||s.settings.seats.length!==4||!Object.hasOwn(L.STAGES,L.stageOf(s.settings)))return false;L.use(s);return L.check(s)===null;}catch(e){return false;}finally{if(S)L.use(S);}}
@@ -4034,7 +4151,7 @@ function hostMsg(l,m){
   else if(m.t==='pick')hostPick(p.seat,m.r);
   else if(m.t==='act'&&NET.phase==='play'&&S){
     if(m.n!==NET.n)l.send(syncMsg(p));
-    else if(S.turn===p.seat&&S.phase!=='over'){p.act={n:m.n,a:JSON.stringify(m.a)};netKick();}}
+    else if(ctl()===p.seat&&S.phase!=='over'){p.act={n:m.n,a:JSON.stringify(m.a)};netKick();}}
 }
 function hostLost(l){const p=NET.players.find(x=>x.l===l);if(!p||!NET.on)return;p.l=null;p.at=Date.now();if(NET.phase==='lobby')netLobby();else netOff(p);}
 function netOff(p){netWho();if(NET.phase==='play'&&S)addLog(`${p.name}の接続が切れました。戻るまでCPUが代わります`,'bad');if(NET.phase==='pick')hostPickCheck();netKick();}
@@ -4079,7 +4196,7 @@ function netStep(r){NET.n++;NET.turnAt=Date.now();for(const p of NET.players)p.a
 const netStale=p=>!p||!p.l&&Date.now()-p.at>15000||Date.now()-NET.turnAt>90000;
 /* the remote player's choice, or the computer's when that player is gone or asleep */
 function netTake(){
-  const p=playerOf(S.turn);
+  const p=playerOf(ctl());
   if(p&&p.act){const x=p.act;p.act=null;const a=x.n===NET.n&&L.legalActions(S).find(v=>JSON.stringify(v)===x.a);if(a)return a;if(p.l)p.l.send(syncMsg(p));}
   return netStale(p)?L.choose(S,S.settings.level):null;
 }
@@ -4088,7 +4205,7 @@ function netTick(){
     for(const p of NET.players)if(p.l){p.l.send({t:'ping'});if(Date.now()-p.l.seen>20000)p.l.close();}
     if(NET.phase==='lobby'&&NET.players.some(p=>!p.me&&!p.l&&Date.now()-p.at>60000)){NET.players=NET.players.filter(p=>p.me||p.l||Date.now()-p.at<=60000);netLobby();}
     if(NET.phase==='pick')hostPickCheck();
-    if(NET.phase==='play'&&S&&S.phase!=='over'&&remote(S.turn)&&!busy){const p=playerOf(S.turn);if(p&&p.act||netStale(p))netKick();}
+    if(NET.phase==='play'&&S&&S.phase!=='over'&&remote(ctl())&&!busy){const p=playerOf(ctl());if(p&&p.act||netStale(p))netKick();}
   }else if(NET.conn){NET.conn.send({t:'ping'});if(NET.conn.open&&Date.now()-NET.conn.seen>20000)NET.conn.close();}
 }
 function netKick(){if(S&&NET.phase==='play'&&S.phase!=='over'&&!busy&&!document.body.classList.contains('intro'))pump();}
