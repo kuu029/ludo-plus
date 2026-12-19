@@ -389,6 +389,7 @@ body.netcfg #setup .fld:has(.steps),body.netcfg #setup .fld:has(#seats){display:
 .base.on rect:first-child{stroke:#fff;stroke-width:.18;animation:glow 1.4s ease-in-out infinite}
 @keyframes glow{50%{stroke-opacity:.35}}
 .pc .body{stroke:rgba(0,0,0,.55);stroke-width:.06}
+.pc.fresh .sil{opacity:.5} /* a piece just sent out is see-through: keep its edge from showing through as a white blot */
 .pc .sil *{fill:var(--sc)!important;stroke:var(--sc)!important;stroke-width:var(--sw)!important;stroke-linejoin:round!important;opacity:1!important}
 .pc .gl{fill:#fff}
 .pc.s2 .gl{fill:#3a2c00}
@@ -1950,7 +1951,7 @@ const meSeat=()=>NET.on?NET.seat:S.settings.seats.indexOf('human');
 // whose eyes the board is drawn with: opponents' mines are hidden from them (-1: only CPUs, show everything)
 const mineEye=()=>{const m=L.mover(S);return isHuman(m)&&!remote(m)?m:meSeat();};
 const remote=seat=>NET.on&&seat!==NET.seat&&S.settings.seats[seat]==='human';
-const cpuNm1=s=>S&&!isHuman(s)&&!remote(s)&&S.settings.cpuNames&&S.settings.cpuNames[s]||NAMES[s]; // a computer's given name, or the colour
+const cpuNm1=s=>S&&remote(s)&&NET.names[s]||S&&!isHuman(s)&&!remote(s)&&S.settings.cpuNames&&S.settings.cpuNames[s]||NAMES[s]; // a friend's name online, a computer's given name, or the colour
 const seatName=seat=>isHuman(seat)?(humans()===1?'あなた':NAMES[seat]):remote(seat)?(NET.names[seat]||NAMES[seat]):S&&S.settings.cpuNames&&S.settings.cpuNames[seat]||NAMES[seat]+'(CPU)';
 const pcName=id=>seatName(id>>2)+'のコマ'+((id&3)+1);
 const glyph=(s,r)=>s===0?`<circle r="${r}"/>`:s===1?`<polygon points="0,${-r} ${r},${r*.8} ${-r},${r*.8}"/>`:s===2?`<rect x="${-r*.85}" y="${-r*.85}" width="${r*1.7}" height="${r*1.7}"/>`:`<polygon points="0,${-r*1.15} ${r*1.15},0 0,${r*1.15} ${-r*1.15},0"/>`;
@@ -2165,8 +2166,8 @@ function buildBoard(){
   for(const p of S.pieces){if(p.zone==='none')continue;
     const me=meOne(),own=p.seat===me,ally=!own&&me>=0&&S.settings.teams&&L.friend(S,p.seat,me);
     const shp=(PSH[S.roles&&S.roles[p.seat]]||PSH[""])(p.seat);
-    h+=`<g class="pc s${p.seat}" id="pc${p.id}">`+/* a sticker edge traced around the piece's own shape: thick white for yours, thin white for your ally's */
-(own?`<g class="sil" style="--sw:.36px;--sc:#1d2433">${shp}</g><g class="sil" style="--sw:.24px;--sc:#fff">${shp}</g>`:ally?`<g class="sil" style="--sw:.24px;--sc:#1d2433">${shp}</g><g class="sil" style="--sw:.13px;--sc:#fff">${shp}</g>`:'')+`<ellipse cx=".03" cy=".1" rx=".37" ry=".35" fill="rgba(0,0,0,.28)"/><g class="bd">${(PSH[S.roles&&S.roles[p.seat]]||PSH[""])(p.seat)}<g class="gl">${glyph(p.seat,.13)}</g></g>${SHFX}${STFX}${FRFX}${AUFX}<circle class="ring" r=".5"/>${isHuman(p.seat)||(S.settings.teams&&isHuman(L.partner(S,p.seat)))?`<text class="no" x=".3" y=".3">${p.n+1}</text>`:''}<polygon class="crown" points="-.3,-.26 -.36,-.62 -.15,-.45 0,-.7 .15,-.45 .36,-.62 .3,-.26"/></g>`;}
+    h+=`<g class="pc s${p.seat}" id="pc${p.id}">`+/* a sticker edge traced around the piece's own shape: white for yours, light blue for your ally's */
+(own?`<g class="sil" style="--sw:.36px;--sc:#1d2433">${shp}</g><g class="sil" style="--sw:.24px;--sc:#fff">${shp}</g>`:ally?`<g class="sil" style="--sw:.3px;--sc:#1d2433">${shp}</g><g class="sil" style="--sw:.19px;--sc:#7fd6ff">${shp}</g>`:'')+`<ellipse cx=".03" cy=".1" rx=".37" ry=".35" fill="rgba(0,0,0,.28)"/><g class="bd">${(PSH[S.roles&&S.roles[p.seat]]||PSH[""])(p.seat)}<g class="gl">${glyph(p.seat,.13)}</g></g>${SHFX}${STFX}${FRFX}${AUFX}<circle class="ring" r=".5"/>${isHuman(p.seat)||(S.settings.teams&&isHuman(L.partner(S,p.seat)))?`<text class="no" x=".3" y=".3">${p.n+1}</text>`:''}<polygon class="crown" points="-.3,-.26 -.36,-.62 -.15,-.45 0,-.7 .15,-.45 .36,-.62 .3,-.26"/></g>`;}
   h+='</g><g id="gAim" pointer-events="none"></g><g id="gFxb" pointer-events="none"></g><g id="gTag" pointer-events="none"></g><g id="gMk"></g><g id="gSk" pointer-events="none"></g><g id="gPop" pointer-events="none"></g>';
   board.innerHTML=h;disp={};drawSeats();
 }
@@ -2176,16 +2177,34 @@ function auras(p){const e=$('pc'+p.id);if(!e)return;const on=p.zone==='track';
   e.classList.toggle('hold',on&&!!S.sanct&&S.sanct.some((n,g)=>n>0&&L.friend(S,g,p.seat)));
   e.classList.toggle('fresh',on&&!!S.fresh&&S.fresh.id===p.id&&S.fresh.t===S.turns);}
 function setT(id,x,y,k){$('pc'+id).setAttribute('transform',`translate(${x.toFixed(3)} ${y.toFixed(3)}) scale(${k.toFixed(3)})`);}
-function layout(){
-  const groups={},O={2:[[-.17,-.17],[.17,.17]],3:[[-.2,-.2],[-.2,.2],[.2,0]],4:[[-.21,-.21],[-.21,.21],[.21,-.21],[.21,.21]]};
-  for(const p of S.pieces){if(p.zone==='none')continue;const k=p.zone==='track'?'t'+p.idx:p.zone==='home'?'h'+p.seat+'_'+p.idx:'x'+p.id;(groups[k]=groups[k]||[]).push(p);}
+/* where each piece sits when it shares a square: pieces on one square spread out and shrink */
+const STACK={2:[[-.17,-.17],[.17,.17]],3:[[-.2,-.2],[-.2,.2],[.2,0]],4:[[-.21,-.21],[-.21,.21],[.21,-.21],[.21,.21]]};
+const sqKey=p=>p.zone==='track'?'t'+p.idx:p.zone==='home'?'h'+p.seat+'_'+p.idx:'x'+p.id;
+function slots(){const groups={},out={};
+  for(const p of S.pieces){if(p.zone==='none')continue;(groups[sqKey(p)]=groups[sqKey(p)]||[]).push(p);}
   for(const k in groups){const g=groups[k],n=Math.min(g.length,4);
-    g.forEach((p,i)=>{const c=L.rawXY(p.seat,p.n,p),o=n>1?O[n][i%4]:[0,0],sc=p.zone==='goal'?.6:n===1?1:n===2?.66:.56;
-      disp[p.id]={x:c[1]+o[1],y:c[0]+o[0],k:sc};setT(p.id,disp[p.id].x,disp[p.id].y,sc);
-      $('pc'+p.id).classList.toggle('shield',!!S.shields[p.id]);setShield(p.id,S.shields[p.id]||0);setStun(p.id,S.stun[p.id]||0);auras(p);});}
+    g.forEach((p,i)=>{const c=L.rawXY(p.seat,p.n,p),o=n>1?STACK[n][i%4]:[0,0];out[p.id]={x:c[1]+o[1],y:c[0]+o[0],k:p.zone==='goal'?.6:n===1?1:n===2?.66:.56};});}
+  return out;}
+/* a piece has just landed: everyone on that square (as the game now stands) slides into place together, right away */
+async function settle(id,g){const p=S.pieces[id];if(!p||p.zone==='none'||!disp[id])return;const at=L.rawXY(p.seat,p.n,p);
+  if(Math.hypot(disp[id].x-at[1],disp[id].y-at[0])>.45)return; // it went on somewhere else after this (warp, knock-back...): leave it to those events
+  // only those that are already there on screen: a piece still on its way is set down by its own event
+  const k=sqKey(p),ids=S.pieces.filter(q=>q.zone!=='none'&&sqKey(q)===k&&disp[q.id]&&Math.hypot(disp[q.id].x-at[1],disp[q.id].y-at[0])<.45).map(q=>q.id),n=Math.min(ids.length,4);
+  const to={},fr={};ids.forEach((i,j)=>{const o=n>1?STACK[n][j%4]:[0,0];fr[i]={...disp[i]};to[i]={x:at[1]+o[1],y:at[0]+o[0],k:p.zone==='goal'?.6:n===1?1:n===2?.66:.56};});
+  if(ids.every(i=>Math.hypot(fr[i].x-to[i].x,fr[i].y-to[i].y)<.01&&Math.abs(fr[i].k-to[i].k)<.01))return; // already in place
+  await tween(160,u=>{const e=easeO(u);for(const i of ids){const a=fr[i],b=to[i];setT(i,a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e,a.k+(b.k-a.k)*e);}});
+  if(g!==gen)return;for(const i of ids){disp[i]={...to[i]};setT(i,to[i].x,to[i].y,to[i].k);}}
+function layout(){
+  const sl=slots();
+  for(const p of S.pieces){if(p.zone==='none')continue;
+    disp[p.id]={...sl[p.id]};setT(p.id,disp[p.id].x,disp[p.id].y,disp[p.id].k);
+    $('pc'+p.id).classList.toggle('shield',!!S.shields[p.id]);setShield(p.id,S.shields[p.id]||0);setStun(p.id,S.stun[p.id]||0);auras(p);}
   drawTags();
   const king=S.phase==='over'?null:L.bounty(S);
   for(const p of S.pieces)if(p.zone!=='none')$('pc'+p.id).classList.toggle('king',p.id===king);
+  drawBlk();}
+/* what sits on the squares themselves: forward bases, craters, gems, sandbags, blocks */
+function drawBlk(){
   let b='';
   // the engineer's forward base: a little fort in its team's colour with a flag (its own side rolls again there; opponents who walk in are thrown back)
   for(const k in S.mines){const c=L.CELL[k],o=S.mines[k],tc=S.settings.teams?TCOL[S.settings.teams[o]]:COL[o];b+=`<g transform="translate(${c[1]} ${c[0]+.04})"><path d="M-.4.36V-.08L-.27-.2V-.08L-.13-.2V-.08L0-.2V-.08L.13-.2V-.08L.27-.2V-.08L.4-.2V.36Z" fill="${tc}" stroke="#fff" stroke-width=".05" stroke-linejoin="round" opacity=".92"/><path d="M-.12.36V.14Q0 .02 .12.14V.36Z" fill="#1d2433" opacity=".7"/><path d="M.22-.2V-.62" stroke="#3a2a14" stroke-width=".045"/><path d="M.22-.62L.46-.54L.22-.46Z" fill="#ffd23f" stroke="#7a4a00" stroke-width=".025"/></g>`;}
@@ -2418,8 +2437,8 @@ async function ultFx(ev,events,g){
 /* everyone's ult opens at once: say so where all players look */
 async function ultOpenFx(g){
   addLog('全員のウルトが解禁された！','good');const b=$('bUlt');if(b){b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');}
-  if(skipping()||ff||g!==gen)return;snd.event();toast('🌟 ウルト解禁！ 全員、1試合に1回の切り札が使えます','',2600);
-  const c={x:7.5,y:7.5};await fx(g,1100,u=>rays(c,u,'#ffd23f',18,3.2)+ringFx(c,u,'#fff',2.6,.3)+`<g transform="translate(7.5 7.5) scale(${.6+.4*Math.min(1,u*3)})" opacity="${Math.min(1,(1-u)*3)}"><rect x="-2.6" y="-.6" width="5.2" height="1.2" rx=".6" fill="#1d2433" stroke="#ffd23f" stroke-width=".08"/><text y=".04" text-anchor="middle" fill="#ffd23f" style="font-size:.62px;font-weight:900;dominant-baseline:central">ウルト解禁！</text></g>`);
+  if(skipping()||ff||g!==gen)return;snd.event();toast('🌟 ウルト解禁！ 全員1回だけ使える','',2600);
+  const c={x:7.5,y:7.5};await midFx(g,1100,u=>rays(c,u,'#ffd23f',18,3.2)+ringFx(c,u,'#fff',2.6,.3)+`<g transform="translate(7.5 7.5) scale(${.6+.4*Math.min(1,u*3)})" opacity="${Math.min(1,(1-u)*3)}"><rect x="-2.6" y="-.6" width="5.2" height="1.2" rx=".6" fill="#1d2433" stroke="#ffd23f" stroke-width=".08"/><text y=".04" text-anchor="middle" fill="#ffd23f" style="font-size:.62px;font-weight:900;dominant-baseline:central">ウルト解禁！</text></g>`);
 }
 /* the bonuses on top of the die, each shown as its own step */
 const BON={dice:{n:'出目'},sprint:{n:'疾走',l:'疾走で2倍',c:'#f3b70f'},bet:{n:'倍賭け',l:'倍賭けで2倍',c:'#b7791f'},windEv:{n:'追い風',l:'ハプニングの追い風',c:'#0f8f86'},gust:{n:'風',l:'風に乗って',c:'#1389a8'},guard:{n:'不屈の陣',l:'不屈の陣',c:'#1270a8'},run:{n:'全力疾走',l:'全力疾走',c:'#e0a800'},card:{n:'追い風の札',l:'追い風の札',c:'#2e9e5b'},gplus:{n:'ごほうび',l:'ゴールのごほうび',c:'#2e9e5b'},underdog:{n:'逆転の追い風',l:'🍃逆転の追い風',c:'#1f8a4c'}};
@@ -2452,6 +2471,10 @@ async function resultFx(g,title,sub,col,lines){if(g!==gen||replaying)return;let 
 /* the piece lands, squashes, the square flashes in the tile's colour, then the tile carries it on */
 async function tileBeat(g,id,col){if(skipping()||ff||g!==gen||!disp[id])return;const c={x:disp[id].x,y:disp[id].y},k=disp[id].k||1,t=slow()?360:230;
   await Promise.all([tween(t,u=>setT(id,c.x,c.y+.1*Math.sin(Math.PI*u),k*(1-.18*Math.sin(Math.PI*u)))),fx(g,t,u=>`<rect x="${c.x-.47}" y="${c.y-.47}" width=".94" height=".94" rx=".18" fill="${col}" opacity="${.5*(1-u)}"/>`+ringFx(c,u,col,1.1))]);if(g===gen)setT(id,c.x,c.y,k);}
+/* a glowing frame around a player's home: just outside the panel so it also takes in the name tag on its bottom edge, and never over the track */
+const homeRing=(c,col,sw,op)=>{const w=Math.min(.16,sw);return`<rect x="${f3(c.x-2.92)}" y="${f3(c.y-2.92)}" width="5.84" height="5.84" rx=".85" fill="none" stroke="${col}" stroke-width="${f3(w)}" opacity="${f3(op==null?1:op)}"/>`;};
+/* an effect played in the middle of the board: the dice step aside so they don't cover it */
+async function midFx(g,ms,draw){const d=$('dice');d.classList.add('away');try{await fx(g,ms,draw);}finally{d.classList.remove('away');}}
 /* ---------- skill effects: each role plays out in a few beats, readable even on a phone ---------- */
 const f3=v=>(+v).toFixed(3),easeO=t=>1-(1-t)**3,easeIO=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,lerpP=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
 const twinkle=(p,r,o,col)=>`<path transform="translate(${f3(p.x)} ${f3(p.y)}) scale(${f3(Math.max(.001,r))})" d="M0-1L.22-.22L1 0L.22 .22L0 1L-.22 .22L-1 0L-.22-.22Z" fill="${col||'#fff'}" opacity="${f3(Math.max(0,o))}"/>`;
@@ -2475,14 +2498,8 @@ async function skillFx(ev,events,g){
     case'magician':{if(!P||!q)return;snd.warp();const gold='#ffd23f',pur='#b0329a';
       const ring=(c,u,k)=>{const r=.8*easeO(Math.min(1,u*1.8));let pts='';for(let i=0;i<5;i++){const a=i*2.513-1.571;pts+=`${f3(Math.cos(a)*r*.8)},${f3(Math.sin(a)*r*.8)} `;}
         return at(c,`<circle r="${f3(r)}" fill="${pur}" opacity=".22"/><circle r="${f3(r)}" fill="none" stroke="${gold}" stroke-width=".06" stroke-dasharray=".18 .1"/><circle r="${f3(r*.8)}" fill="none" stroke="${pur}" stroke-width=".05"/><polygon points="${pts}" fill="none" stroke="${gold}" stroke-width=".05"/>`,1,u*140*(k?-1:1));};
-      // 1. magic circles open under both pieces
-      await fx(g,520,u=>ring(P,u,0)+ring(q,u,1));if(g!==gen)return;
-      // 2. a ribbon of light arcs between them, sparkles running along it (the swap itself follows)
-      const mid={x:(P.x+q.x)/2,y:(P.y+q.y)/2-Math.max(1,Math.hypot(q.x-P.x,q.y-P.y)*.35)},bz=t=>({x:(1-t)**2*P.x+2*(1-t)*t*mid.x+t*t*q.x,y:(1-t)**2*P.y+2*(1-t)*t*mid.y+t*t*q.y});
-      snd.t(1318,.3,'sine',.04,0,1975);
-      return fx(g,560,u=>{const e=easeO(Math.min(1,u*1.5));let h=ring(P,1,0)+ring(q,1,1),d='';for(let i=0;i<=20;i++){const b=bz(i/20*e);d+=(i?'L':'M')+f3(b.x)+' '+f3(b.y);}
-        h+=`<path d="${d}" fill="none" stroke="${gold}" stroke-width=".18" opacity=".45" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width=".05" stroke-linecap="round"/>`;
-        for(let i=0;i<6;i++){const t=(u*1.4+i/6)%1;if(t<=e)h+=twinkle(bz(t),.14+.06*Math.sin(u*20+i),1,i%2?gold:'#ffb3f0');}return h;});}
+      // magic circles open under both pieces; the swap itself (swapFx) follows straight on
+      return fx(g,440,u=>ring(P,u,0)+ring(q,u,1));}
     case'guardian':{const ids=S.pieces.filter(x=>x.zone==='track'&&S.shields[x.id]&&disp[x.id]).map(x=>({x:disp[x.id].x,y:disp[x.id].y})),h0=homeOf(ev.seat),src={x:h0.x,y:h0.y-.3},top={x:src.x,y:src.y-.6},sc='#4fd1ff';
       // 1. the shield rises over the guardian's home and lights up
       snd.t(523,.3,'sine',.05,0,784);
@@ -2535,10 +2552,10 @@ async function skillFx(ev,events,g){
       const die=(p,n,k,r)=>at(p,`<rect x="-.38" y="-.38" width=".76" height=".76" rx=".14" fill="#fffdf6" stroke="#7a4a00" stroke-width=".05"/>`+PIP[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".07" fill="${n===1?'#e5392f':'#1d2433'}"/>`).join(''),k,r);
       // 1. six dice wheel round the centre, faster and closer
       snd.roll();
-      await fx(g,700,u=>{const e=easeIO(u);let h=`<circle cx="${c.x}" cy="${c.y}" r="${f3(2.2-1.2*e)}" fill="${gold}" opacity="${f3(.15+.2*u)}"/>`;for(let i=0;i<6;i++){const a=i*1.047+e*9,r=2.3-1.5*e;h+=die({x:c.x+Math.cos(a)*r,y:c.y+Math.sin(a)*r},i+1,.9-.3*e,a*57);}return h;});if(g!==gen)return;
+      await midFx(g,700,u=>{const e=easeIO(u);let h=`<circle cx="${c.x}" cy="${c.y}" r="${f3(2.2-1.2*e)}" fill="${gold}" opacity="${f3(.15+.2*u)}"/>`;for(let i=0;i<6;i++){const a=i*1.047+e*9,r=2.3-1.5*e;h+=die({x:c.x+Math.cos(a)*r,y:c.y+Math.sin(a)*r},i+1,.9-.3*e,a*57);}return h;});if(g!==gen)return;
       // 2. jackpot: a flash of gold, rays, and coins bursting out
       snd.t(1046,.12,'square',.04,0,1046);snd.t(1318,.12,'square',.04,.1,1318);snd.t(1568,.3,'square',.045,.2,2093);
-      return fx(g,620,u=>{let h=rays(c,u,gold,16,2.8)+ringFx(c,u,'#fff',2.4,.3);for(let i=0;i<10;i++){const a=i*.628+.2,r=.4+2.2*easeO(u);h+=at({x:c.x+Math.cos(a)*r,y:c.y+Math.sin(a)*r+1.2*u*u},`<ellipse rx="${f3(Math.max(.03,.2*Math.abs(Math.cos(u*12+i))))}" ry=".2" fill="${gold}" stroke="#9a6200" stroke-width=".04" opacity="${f3(1-u)}"/>`);}
+      return midFx(g,620,u=>{let h=rays(c,u,gold,16,2.8)+ringFx(c,u,'#fff',2.4,.3);for(let i=0;i<10;i++){const a=i*.628+.2,r=.4+2.2*easeO(u);h+=at({x:c.x+Math.cos(a)*r,y:c.y+Math.sin(a)*r+1.2*u*u},`<ellipse rx="${f3(Math.max(.03,.2*Math.abs(Math.cos(u*12+i))))}" ry=".2" fill="${gold}" stroke="#9a6200" stroke-width=".04" opacity="${f3(1-u)}"/>`);}
         return(u<.2?`<circle cx="${c.x}" cy="${c.y}" r="1.4" fill="#fff" opacity="${f3(1-u/.2)}"/>`:'')+h;});}
   }
 }
@@ -2564,9 +2581,9 @@ async function cardFx(ev,g){
   const q={x:7.5,y:7.5};
   switch(ev.card){
     case'shield':case'aegis':return fx(g,650,u=>at(p,`<path d="M0-.84L.68-.6V0Q.68.56 0 .86Q-.68.56-.68 0V-.6Z" fill="#9fdcff" fill-opacity="${.55*Math.sin(Math.PI*u)}" stroke="#4fd1ff" stroke-width=".1" opacity="${Math.min(1,(1-u)*3)}"/>`,1.9-1.1*Math.min(1,u*1.7))+ringFx(p,u,'#4fd1ff',1));
-    case'double':return fx(g,700,u=>ringFx(q,u,'#ffd23f',2,.25)+[0,1].map(i=>at({x:q.x+Math.cos(u*7+i*3.14)*(1.6-.9*u),y:q.y+Math.sin(u*7+i*3.14)*(1.6-.9*u)},tint('gambler',ev.seat),.55,u*540)).join(''));
-    case'reverse':return fx(g,700,u=>at(q,`<g fill="none" stroke="#6b3fa8" stroke-width=".26" stroke-linecap="round" opacity="${Math.sin(Math.PI*u)}">${[0,120,240].map(r=>`<g transform="rotate(${r})"><path d="M1.5 0A1.5 1.5 0 0 0 .1-1.5"/><path d="M.1-1.5L.5-1.86M.1-1.5L.48-1.12"/></g>`).join('')}</g>`,1,-360*ease(u)));
-    case'swap':return skillFx({role:'magician',a:ev.a,b:ev.b,seat:ev.seat},[],g);
+    case'double':return midFx(g,700,u=>ringFx(q,u,'#ffd23f',2,.25)+[0,1].map(i=>at({x:q.x+Math.cos(u*7+i*3.14)*(1.6-.9*u),y:q.y+Math.sin(u*7+i*3.14)*(1.6-.9*u)},tint('gambler',ev.seat),.55,u*540)).join(''));
+    case'reverse':return midFx(g,700,u=>at(q,`<g fill="none" stroke="#6b3fa8" stroke-width=".26" stroke-linecap="round" opacity="${Math.sin(Math.PI*u)}">${[0,120,240].map(r=>`<g transform="rotate(${r})"><path d="M1.5 0A1.5 1.5 0 0 0 .1-1.5"/><path d="M.1-1.5L.5-1.86M.1-1.5L.48-1.12"/></g>`).join('')}</g>`,1,-360*ease(u)));
+    case'swap':return; // the card itself just played: swapFx follows straight on
     case'gust':return skillFx({role:'wind',a:ev.a,seat:ev.seat},[],g);
     case'mine':{const d=disp[ev.a];if(!d)return;const B={x:d.x,y:d.y};await fx(g,420,u=>at({x:B.x,y:B.y-3*(1-u*u)},EMB.engineer,.6+.2*(1-u),40*(1-u)));snd.hop(0);
       return fx(g,320,u=>ringFx(B,u,'#f08a1c',1.1)+rays(B,u,'#ffc928',8,1));}
@@ -2587,7 +2604,7 @@ async function passiveFx(ev,g){
   const h=homeOf(ev.seat),o=ev.p!=null&&disp[ev.p]?{x:disp[ev.p].x,y:disp[ev.p].y}:{x:h.x,y:h.y},w=Math.max(3.4,t.length*.54+1.5),cx=Math.max(w/2+.6,Math.min(14.8-w/2,o.x)),cy=o.y>2.4?o.y-1.45:o.y+1.45;
   const bad=ev.k==='heavy';(bad?[392,330,262]:[659,880,1175]).forEach((f,i)=>snd.t(f,.12,'triangle',.05,i*.06));
   const draw=u=>{const a=1-(1-Math.min(1,u/.2))**3,q=Math.min(1,(1-u)/.18),k=a*(1+.12*Math.sin(Math.min(1,u/.35)*Math.PI));
-    return`<rect x="${h.x-2.75}" y="${h.y-2.75}" width="5.5" height="5.5" rx=".7" fill="none" stroke="${LITE[ev.seat]}" stroke-width="${.3*q}"/>`+ringFx(o,Math.min(1,u*1.6),bad?'#8a8f98':LITE[ev.seat],1.5,.25)+(bad?'':rays(o,Math.min(1,u*1.5),'#ffd23f',10,1.35))
+    return homeRing(h,LITE[ev.seat],.16*q)+ringFx(o,Math.min(1,u*1.6),bad?'#8a8f98':LITE[ev.seat],1.5,.25)+(bad?'':rays(o,Math.min(1,u*1.5),'#ffd23f',10,1.35))
       +(bad?[]:[0,1,2,3,4]).map(i=>at({x:o.x+Math.cos(i*1.257+u*2)*(.5+u*.9),y:o.y+Math.sin(i*1.257+u*2)*(.5+u*.9)},`<g fill="${i%2?'#ffd23f':LITE[ev.seat]}" stroke="${DARK[ev.seat]}" stroke-width=".1">${STAR}</g>`,.2*Math.sin(Math.PI*u)+.01,u*180)).join('')
       +`<g transform="translate(${cx} ${cy}) scale(${k})" opacity="${q}"><rect x="${-w/2}" y="-.5" width="${w}" height="1" rx=".5" fill="${bad?'#4a4f58':DARK[ev.seat]}" stroke="${bad?'#ff9d8a':'#fff'}" stroke-width=".07"/><g transform="translate(${-w/2+.3} 0)"><circle r=".66" fill="#fffdf6" stroke="${COL[ev.seat]}" stroke-width=".1"/><g transform="scale(.46) rotate(${-14+28*Math.sin(u*9)})">${tint(ev.role,ev.seat)}</g></g><text class="cf" x=".42" fill="#fff" style="font-size:.5px">${t}</text></g>`;};
   const ms=isHuman(ev.seat)?1150:slow()?1000:mid()?700:450,em=$('em'+ev.seat);
@@ -2674,7 +2691,7 @@ async function againFx(seat,why,g){
   if(me)snd.event();
   const draw=u=>{const a=1-(1-Math.min(1,u/.22))**3,b=Math.max(0,(u-.82)/.18),o=Math.min(1,u/.1,(1-u)/.14),c=homeOf(seat);
     return`<rect width="15" height="15" rx=".6" fill="#0a101e" opacity="${(me?.55:.25)*o}"/>`+(me?rays({x:7.5,y:7.5},u,'#ffd23f',20,7.2)+rays({x:7.5,y:7.5},u,LITE[seat],20,5.4):'')
-      +`<rect x="${c.x-2.75}" y="${c.y-2.75}" width="5.5" height="5.5" rx=".7" fill="none" stroke="#ffd23f" stroke-width="${.2+.14*Math.sin(u*20)}" opacity="${o}"/>`
+      +homeRing(c,'#ffd23f',.1+.06*Math.sin(u*20),o)
       +`<g transform="translate(${7.5-15*(1-a)+15*b*b} 7.5) scale(${me?1:.72})"><path d="M-6.4-1.45H6.4L5.7 0L6.4 1.45H-6.4L-5.7 0Z" fill="${COL[seat]}" stroke="#fff" stroke-width=".14" stroke-linejoin="round"/><g transform="translate(-4.1 0) scale(${.9+.08*Math.sin(u*18)}) rotate(${why==='six'?-12+24*Math.sin(u*10):0})">${icon}</g><text class="cf" x=".9" y="-.42" fill="#fff" style="font-size:1.35px;paint-order:stroke;stroke:${DARK[seat]};stroke-width:.2px">もう1回！</text><text class="cf" x=".9" y=".78" fill="#fff" style="font-size:.62px;paint-order:stroke;stroke:${DARK[seat]};stroke-width:.14px">${AGAIN[why]||''}</text></g>`;};
   $('dice').classList.add('away');
   const ms=me?1450:slow()?900:mid()?700:500;
@@ -2685,7 +2702,7 @@ async function turnCue(seat,g){
   $('dice').style.setProperty('--tc',COL[seat]);
   if(skipping()||isHuman(seat)&&humans()===1&&!replaying)return;
   const c=homeOf(seat);
-  if(slow())await fx(g,650,u=>{const a=1-(1-Math.min(1,u*3))**3,o=Math.min(1,(1-u)*4);return`<g opacity="${o}"><rect x="${c.x-2.75}" y="${c.y-2.75}" width="5.5" height="5.5" rx=".7" fill="none" stroke="#ffd23f" stroke-width="${.34*(1-u)+.06}"/><g transform="translate(${c.x} ${c.y}) scale(${.6+.4*a})"><rect x="-2.3" y="-.62" width="4.6" height="1.24" rx=".62" fill="${DARK[seat]}" stroke="#fff" stroke-width=".07"/><text class="cf" fill="#fff" style="font-size:.72px" y=".03">${NAMES[seat]}の番</text></g></g>`;});
+  if(slow())await fx(g,650,u=>{const a=1-(1-Math.min(1,u*3))**3,o=Math.min(1,(1-u)*4);return`<g opacity="${o}">${homeRing(c,'#ffd23f',.16*(1-u)+.05)}<g transform="translate(${c.x} ${c.y}) scale(${.6+.4*a})"><rect x="-2.3" y="-.62" width="4.6" height="1.24" rx=".62" fill="${DARK[seat]}" stroke="#fff" stroke-width=".07"/><text class="cf" fill="#fff" style="font-size:.72px" y=".03">${NAMES[seat]}の番</text></g></g>`;});
 }
 /* shown before a computer moves: which piece, along which way, and what waits at the end */
 async function intent(ev,events,g){
@@ -2763,8 +2780,11 @@ const boomFx=(p,g)=>{const c={x:p.x,y:p.y};return fx(g,480,u=>`<circle cx="${c.x
 
 /* ---------- event playback ---------- */
 async function play(events,g){
-  let spot={x:7.5,y:7.5};
+  let spot={x:7.5,y:7.5},moved=[];
   for(const ev of events){
+    // whatever the last event set down on a square it now shares with friends closes up with them before the next thing happens
+    for(const id of moved){await settle(id,g);if(g!==gen)return;}
+    moved=[ev.p,ev.a,ev.b].filter(x=>x!=null&&S.pieces[x]);
     if(!replaying)feedAdd(ev);
     await unpaused(g);
     if(g!==gen)return;
@@ -2802,7 +2822,7 @@ async function play(events,g){
         
         await skillFx(ev,events,g);if(g!==gen)return;
         if(ev.role==='guardian')for(const id in S.shields)$('pc'+id).classList.add('shield');
-        if(ev.role==='engineer'&&!events.some(x=>x.e==='move'))layout();
+        if(ev.role==='engineer'&&!events.some(x=>x.e==='move'||x.e==='base'))layout(); // building: the base and the sortie each play out on their own events, so nobody is moved ahead of time
         if(ev.role==='magician')await swapFx(ev.a,ev.b,g);
         await sleep(dur(isHuman(ev.seat)?120:350));break;}
       case'one':await oneFx(ev,g);if(g!==gen)return;if(ev.role==='hunter')$('pc'+ev.p).classList.add('shield');break;
@@ -2898,12 +2918,12 @@ async function play(events,g){
         [0,.2,.4].forEach(w=>snd.t(180,.08,'square',.05,w,120));
         await fx(g,640,u=>{const k=Math.min(2,Math.floor(u*3)),v=u*3-k,hp={x:P.x+[-.25,.25,0][k],y:P.y+[.12,-.1,.22][k]};return bp(u)+rays(hp,v,'#ffd23f',6,.55)+`<circle cx="${f3(hp.x)}" cy="${f3(hp.y)}" r="${f3(.12*(1-v))}" fill="#fff"/>`;});if(g!==gen)return;shake(90);
         snd.t(660,.12,'triangle',.05,0,990);snd.t(990,.2,'triangle',.05,.1,1320);
-        await fx(g,520,u=>{const e=easeO(u),fy=-.2-.5*e;return bp(1-u)+ringFx(P,u,tc,1.4,.22)+rays(P,u,'#ffd23f',10,1.3)+`<g transform="translate(${f3(P.x)} ${f3(P.y)})"><path d="M.26 .05V-.75" stroke="#3a2a14" stroke-width=".05"/><path d="M.26 ${f3(fy-.08)}Q.48 ${f3(fy-.02+.04*Math.sin(u*14))} .6 ${f3(fy)}L.26 ${f3(fy+.12)}Z" fill="${tc}" stroke="#1d2433" stroke-width=".03"/></g>`;});break;}
+        await fx(g,520,u=>{const e=easeO(u),fy=-.2-.5*e;return bp(1-u)+ringFx(P,u,tc,1.4,.22)+rays(P,u,'#ffd23f',10,1.3)+`<g transform="translate(${f3(P.x)} ${f3(P.y)})"><path d="M.26 .05V-.75" stroke="#3a2a14" stroke-width=".05"/><path d="M.26 ${f3(fy-.08)}Q.48 ${f3(fy-.02+.04*Math.sin(u*14))} .6 ${f3(fy)}L.26 ${f3(fy+.12)}Z" fill="${tc}" stroke="#1d2433" stroke-width=".03"/></g>`;});if(g===gen)drawBlk();break;} // the finished base now stands on the board
       case'deploy':{addLog(ev.k==='call'?`${pcName(ev.p)}が援軍として出陣`:`${pcName(ev.p)}が前線基地へ出撃`,'good');if(sk)break;const p=S.pieces[ev.p];$('pc'+ev.p).parentNode.appendChild($('pc'+ev.p));snd.warp();
-        await hop(ev.p,L.rawXY(p.seat,p.n,{zone:'track',idx:ev.to}),slow()?620:420,1.6);const c={x:disp[ev.p].x,y:disp[ev.p].y};pop({x:c.x,y:c.y-.55},ev.k==='call'?'📯 援軍':'⚑ 出撃','#1f8f55',.65,1300);await fx(g,380,u=>ringFx(c,u,'#5fd38d',1.1));break;}
+        await hop(ev.p,L.rawXY(p.seat,p.n,{zone:'track',idx:ev.to}),slow()?620:420,1.6);if(g!==gen)return;await settle(ev.p,g);if(g!==gen)return;const c={x:disp[ev.p].x,y:disp[ev.p].y};pop({x:c.x,y:c.y-.55},ev.k==='call'?'📯 援軍':'⚑ 出撃','#1f8f55',.65,1300);await fx(g,380,u=>ringFx(c,u,'#5fd38d',1.1));break;}
       case'jump':{addLog(`${pcName(ev.p)}が${seatName(ev.owner)}のしかけで次の安全マスへ跳んだ`,'good');if(sk)break;const p=S.pieces[ev.p],o0={x:disp[ev.p].x,y:disp[ev.p].y};snd.warp();$('pc'+ev.p).parentNode.appendChild($('pc'+ev.p));
         await fx(g,260,u=>ringFx(o0,u,'#5fd38d',1.1)+rays(o0,u,'#b8f5cf',8,1.1));if(g!==gen)return;
-        const to=L.rawXY(p.seat,p.n,ev.path[ev.path.length-1]);await hop(ev.p,to,slow()?520:360,1.4);
+        const to=L.rawXY(p.seat,p.n,ev.path[ev.path.length-1]);await hop(ev.p,to,slow()?520:360,1.4);if(g!==gen)return;await settle(ev.p,g);
         const c={x:disp[ev.p].x,y:disp[ev.p].y};pop({x:c.x,y:c.y-.55},'⤴ +'+ev.path.length,'#1f8f55',.65,1400);await fx(g,420,u=>ringFx(c,u,'#5fd38d',1.2));break;}
       case'blast':{addLog(`${seatName(ev.seat)}の基地から砲撃`+(ev.hits.length?`：${ev.hits.map(h=>pcName(h.p)).join('・')}を${ev.hits[0].path.length}マス戻した`:'（狙える相手なし）'),ev.hits.length?'good':'');if(sk)break;
         await blastFx(ev,g);if(g!==gen)return;
@@ -2920,7 +2940,9 @@ async function play(events,g){
         if(sk)break;
         if(ev.e!=='move'){const bo=ev.e==='boost';pop({x:disp[ev.p].x,y:disp[ev.p].y-.4},bo?'+'+ev.path.length+'！':'−3…',bo?'#00614a':'#d11f1f',1,1300);if(bo)snd.t(660,.18,'triangle',.07,0,1320);else snd.t(400,.25,'sawtooth',.05,0,200);await tileBeat(g,ev.p,bo?'#00965f':'#d11f1f');if(g!==gen)return;}
         else{await intent(ev,events,g);if(g!==gen)return;}
+        const left=S.pieces.filter(q=>q.id!==ev.p&&disp[q.id]&&Math.hypot(disp[q.id].x-disp[ev.p].x,disp[q.id].y-disp[ev.p].y)<.4).map(q=>q.id); // whoever shared the square it leaves
         el.parentNode.appendChild(el);disp[ev.p].k=1;
+        if(left.length)settle(left[0],g); // they close up as it sets off
         const per=ev.out?(slow()?420:mid()?320:240):slow()?Math.min(170,1250/ev.path.length):mid()?Math.min(125,880/ev.path.length):Math.min(95,620/ev.path.length);
         let o0={x:disp[ev.p].x,y:disp[ev.p].y},tc=ev.e==='boost'?'#00965f':ev.e==='trap'?'#d11f1f':null;
         const mp=ev.e==='move'&&movePlan&&movePlan.p===ev.p?movePlan:null,bnd={};if(mp)movePlan=null;
@@ -2934,7 +2956,7 @@ async function play(events,g){
           await hop(ev.p,L.rawXY(p.seat,p.n,ev.path[i]),per,ev.out?.5:.28);}
         $('gSk').innerHTML='';spot={x:disp[ev.p].x,y:disp[ev.p].y};
         if(ev.out)pop({x:spot.x,y:spot.y-.4},mp&&mp.out?`出陣！（${mp.out}）`:'出陣！',DARK[p.seat],.85,1400);
-        break;}
+        await settle(ev.p,g);break;}
       case'warp':{
         addLog(`${pcName(ev.p)}：ワープ！`);if(isHuman(ev.p>>2))hint('tile','マスの印：+3 は進む、−3 は戻る、? はカード。色つきの丸は、このステージだけの仕掛け。');
         if(sk)break;
@@ -3429,7 +3451,7 @@ function refreshUI(){
   main.classList.toggle('stop',armed());
   const ag=hum&&!!again&&again.seat===seat&&S.phase==='roll';$('status').classList.toggle('again',ag);$('dice').classList.toggle('again',ag);main.classList.toggle('again',ag);
   drawRecap();$('dice').style.setProperty('--tc',COL[seat]);
-  if(diceMod&&hum&&S.phase==='roll'&&!c&&!ui.aim&&!ui.ult&&!(again&&again.seat===seat))msg=`${pre}（${diceMod[1]}）`; // the badge's meaning, in words
+  if(diceMod&&diceMod[0]!=='🤝'&&hum&&S.phase==='roll'&&!c&&!ui.aim&&!ui.ult&&!(again&&again.seat===seat))msg=`${pre}：サイコロを振ってください（${diceMod[1]}）`; // the badge's meaning, in words, after the instruction (the bonus turn already says so in its own words)
   $('msg').textContent=msg;main.textContent=label;main.disabled=!en;main.classList.toggle('go',en&&S.phase==='roll'&&!c);modChip(main);
   // die choice
   document.querySelectorAll('.dieBtn').forEach(b=>b.remove());
@@ -3883,7 +3905,7 @@ $('bPlain').onblur=()=>plainFace(false);
 $('bSetup').onclick=()=>openHome();
 $('bPlay').onclick=()=>{if(NET.on){netLeave();openHome();}else openSetup();};$('bBack').onclick=()=>NET.cfgMode?netCfgDone(null):openHome();
 // this build's stamp (publish.ps1 fills it in), and a look at the server's copy to see whether a newer one is out
-const BUILD='2026-12-18 01:23';
+const BUILD='2026-12-19 23:03';
 function checkUpd(){const b=$('bHomeUpd');if(!b||b.disabled)return;b.className='ghost';b.textContent='⟳ 確認中…';
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(x=>{const m=x.match(/const BUILD='([^']*)'/),v=m&&m[1];if(!v)throw 0;const now=v===BUILD;
     b.className='ghost '+(now?'ok':'new');b.textContent=now?'✓ 最新版':'⟳ 更新あり';b.title=now?`最新版です（${BUILD}）`:`新しいバージョン（${v}）があります。押すと読み込みます（対局の続きは残ります）`;})
@@ -4038,14 +4060,17 @@ function okState(s){try{if(!plain(s)||s.v!==1||s.settings.seats.length!==4||!Obj
 const okCfg=c=>c&&plain(c)&&(Object.hasOwn(L.STAGES,c.stage)||c.stage==='random')&&['short','full'].includes(c.len)&&[0,1,2].includes(c.level)&&(c.teams===null||c.teams==='random'||L.PAIRS.some(p=>p.join()===String(c.teams)));
 /* broker for the first handshake only (PeerJS wire format); the game itself travels peer to peer */
 function signal(id,on){
-  const tok=rid(12);let w=null,hb=0,dead=false,tries=0;
-  const o={send:m=>{if(w&&w.readyState===1)w.send(JSON.stringify(m));},close(){dead=true;clearInterval(hb);if(w)w.close();}};
-  (function go(){
+  const tok=rid(12);let w=null,hb=0,dead=false,tries=0,rt=0;
+  const o={send:m=>{if(w&&w.readyState===1)w.send(JSON.stringify(m));},close(){dead=true;clearInterval(hb);clearTimeout(rt);if(w)w.close();},
+    /* back from the background: a socket that died meanwhile is opened again now, not after the back-off */
+    wake(){if(dead||w&&w.readyState<2)return;clearTimeout(rt);tries=0;go();}};
+  function go(){
     try{w=new WebSocket(`wss://0.peerjs.com/peerjs?key=peerjs&id=${id}&token=${tok}&version=1.5.4`);}catch(e){return on('fail');}
     w.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}if(dead||!m)return;if(m.type==='OPEN'){tries=0;on('open');}else if(m.type==='ID-TAKEN')on('taken');else on('msg',m);};
-    w.onclose=()=>{clearInterval(hb);if(dead)return;if(++tries===3)on('slow');setTimeout(()=>{if(!dead)go();},Math.min(8000,1000*tries));};
+    w.onclose=()=>{clearInterval(hb);if(dead)return;if(++tries===3)on('slow');clearTimeout(rt);rt=setTimeout(()=>{if(!dead)go();},Math.min(8000,1000*tries));};
     clearInterval(hb);hb=setInterval(()=>o.send({type:'HEARTBEAT'}),5000);
-  })();
+  }
+  go();
   return o;
 }
 /* one peer connection with a reliable channel; on(kind,data): open, msg, close */
@@ -4200,14 +4225,34 @@ function netTake(){
   if(p&&p.act){const x=p.act;p.act=null;const a=x.n===NET.n&&L.legalActions(S).find(v=>JSON.stringify(v)===x.a);if(a)return a;if(p.l)p.l.send(syncMsg(p));}
   return netStale(p)?L.choose(S,S.settings.level):null;
 }
+/* a phone that slips into another app for a moment goes quiet; only this long a silence counts as gone */
+const NET_IDLE=45000;
 function netTick(){
   if(NET.host){
-    for(const p of NET.players)if(p.l){p.l.send({t:'ping'});if(Date.now()-p.l.seen>20000)p.l.close();}
+    for(const p of NET.players)if(p.l){p.l.send({t:'ping'});if(Date.now()-p.l.seen>NET_IDLE){p.l.close();p.at-=10000;}} /* already waited long enough: the computer steps in sooner */
     if(NET.phase==='lobby'&&NET.players.some(p=>!p.me&&!p.l&&Date.now()-p.at>60000)){NET.players=NET.players.filter(p=>p.me||p.l||Date.now()-p.at<=60000);netLobby();}
     if(NET.phase==='pick')hostPickCheck();
     if(NET.phase==='play'&&S&&S.phase!=='over'&&remote(ctl())&&!busy){const p=playerOf(ctl());if(p&&p.act||netStale(p))netKick();}
-  }else if(NET.conn){NET.conn.send({t:'ping'});if(NET.conn.open&&Date.now()-NET.conn.seen>20000)NET.conn.close();}
+  }else if(NET.conn){NET.conn.send({t:'ping'});if(NET.conn.open&&Date.now()-NET.conn.seen>NET_IDLE)NET.conn.close();}
 }
+/* back from another app: don't sit out the silence, check the line at once and dial again if it died meanwhile */
+function netWake(){
+  if(!NET.on||document.hidden)return;const ep=NET.epoch;
+  if(NET.host){
+    if(NET.sig)NET.sig.wake();
+    for(const p of NET.players)if(p.l)p.l.send({t:'ping'});
+    setTimeout(()=>{if(!NET.on||!NET.host||ep!==NET.epoch)return;for(const p of NET.players)if(p.l&&p.l.open&&Date.now()-p.l.seen>3000)p.l.close();},3000);
+    return;
+  }
+  const c=NET.conn;
+  if(!c||!c.open){
+    if(c){NET.conn=null;c.close();} /* a dial begun before the pause is stale: start a fresh one */
+    if(!NET.lost)NET.lost=Date.now();if(Date.now()-NET.lost>600000)return netGone('部屋との接続が切れました。');
+    netBar('部屋主との接続が切れました。戻るのを待っています…');return netDial();}
+  c.send({t:'ping'});
+  setTimeout(()=>{if(NET.on&&!NET.host&&NET.conn===c&&c.open&&Date.now()-c.seen>3000)c.close();},3000);
+}
+document.addEventListener('visibilitychange',netWake);addEventListener('pageshow',netWake);
 function netKick(){if(S&&NET.phase==='play'&&S.phase!=='over'&&!busy&&!document.body.classList.contains('intro'))pump();}
 
 /* --- guest --- */
